@@ -136,7 +136,7 @@ export default function Index({
                 onApplyCustom={applyCustomRange}
             />
 
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
                 <SummaryCard
                     label="Uang masuk"
                     value={summary.revenue}
@@ -547,10 +547,10 @@ function SummaryCard({
 
     return (
         <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm shadow-slate-200/40">
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <p className="text-sm font-medium text-slate-500">{label}</p>
-                    <p className="mt-2 truncate text-2xl font-bold tracking-tight text-slate-900">
+                    <p className="mt-2 break-words text-xl font-bold leading-tight tracking-tight tabular-nums text-slate-900 sm:text-2xl">
                         {value}
                     </p>
                 </div>

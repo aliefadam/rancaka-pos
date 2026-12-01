@@ -128,6 +128,14 @@ export default function ProductFormModal({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [show, product]);
 
+    // Hapus pesan error sebuah kolom begitu kolom itu diubah.
+    const clearFieldErrors = (...fields) => {
+        const keys = Object.keys(errors).filter((key) =>
+            fields.some((field) => key === field || key.startsWith(`${field}.`)),
+        );
+        if (keys.length) clearErrors(...keys);
+    };
+
     const addIngredient = () => {
         setData('ingredients', [
             ...data.ingredients,
@@ -160,6 +168,7 @@ export default function ProductFormModal({
 
     const updateCost = (value) => {
         const safeValue = nonNegativeValue(value);
+        clearFieldErrors('cost', 'margin_percentage');
 
         setData((current) => ({
             ...current,
@@ -170,6 +179,7 @@ export default function ProductFormModal({
 
     const updatePrice = (value) => {
         const safeValue = nonNegativeValue(value);
+        clearFieldErrors('price', 'cost', 'margin_percentage');
 
         setData((current) => ({
             ...current,
@@ -183,6 +193,7 @@ export default function ProductFormModal({
 
     const updateMargin = (value) => {
         const safeValue = nonNegativeValue(value);
+        clearFieldErrors('margin_percentage', 'price', 'cost');
         const numericCost = Number(data.cost);
         const numericMargin = Number(safeValue);
         const price =
@@ -214,6 +225,8 @@ export default function ProductFormModal({
     };
 
     const updatePriceOption = (index, field, value) => {
+        clearFieldErrors(`price_options.${index}.${field}`);
+        if (errors.price_options) clearErrors('price_options');
         setData((current) => {
             const options = current.price_options.map((option, optionIndex) => {
                 if (field === 'is_default') {
@@ -457,9 +470,10 @@ export default function ProductFormModal({
                                 id="name"
                                 type="text"
                                 value={data.name}
-                                onChange={(e) =>
-                                    setData('name', e.target.value)
-                                }
+                                onChange={(e) => {
+                                    setData('name', e.target.value);
+                                    clearFieldErrors('name');
+                                }}
                                 className="block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                                 placeholder="Contoh: Nasi Kucing"
                             />
@@ -476,9 +490,10 @@ export default function ProductFormModal({
                             </label>
                             <Select
                                 value={data.category_id}
-                                onChange={(value) =>
-                                    setData('category_id', value)
-                                }
+                                onChange={(value) => {
+                                    setData('category_id', value);
+                                    clearFieldErrors('category_id');
+                                }}
                                 options={categoryOptions}
                                 placeholder="Pilih kategori"
                             />
@@ -519,7 +534,7 @@ export default function ProductFormModal({
                                         value={data.cost}
                                         onValueChange={updateCost}
                                         className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                                        placeholder="10.000"
+                                        placeholder="Isi modal per item"
                                     />
                                     {errors.cost && (
                                         <p className="mt-1.5 text-sm text-red-600">{errors.cost}</p>
@@ -540,7 +555,7 @@ export default function ProductFormModal({
                                     value={data.price}
                                     onValueChange={updatePrice}
                                     className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                                    placeholder="15.000"
+                                    placeholder="Isi harga jual"
                                 />
                                 {errors.price && (
                                     <p className="mt-1.5 text-sm text-red-600">
@@ -567,7 +582,7 @@ export default function ProductFormModal({
                                         onKeyDown={preventNegativeInput}
                                         onChange={(e) => updateMargin(e.target.value)}
                                         className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 pr-9 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                                        placeholder="50"
+                                        placeholder="Contoh: 50"
                                     />
                                     <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-slate-400">%</span>
                                 </div>
@@ -602,9 +617,12 @@ export default function ProductFormModal({
                                 disabled={!data.track_stock}
                                 value={data.stock}
                                 onKeyDown={preventNegativeInput}
-                                onChange={(e) => setData('stock', e.target.value)}
+                                onChange={(e) => {
+                                    setData('stock', e.target.value);
+                                    clearFieldErrors('stock');
+                                }}
                                 className="block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
-                                placeholder="0"
+                                placeholder="Isi jumlah stok"
                             />
                             {errors.stock && (
                                 <p className="mt-1.5 text-sm text-red-600">{errors.stock}</p>

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\BranchNetworkController as AdminBranchNetworkCont
 use App\Http\Controllers\Admin\CommissionPayoutController;
 use App\Http\Controllers\Admin\DeveloperController;
 use App\Http\Controllers\Admin\DevelopmentTicketController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\SalesController;
 use App\Http\Controllers\Admin\TenantController;
 use App\Http\Controllers\ApplicationManifestController;
@@ -99,6 +100,13 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('admin')->name('admin.')-
 
     Route::get('/branding', [ApplicationBrandingController::class, 'edit'])->name('branding.edit');
     Route::put('/branding', [ApplicationBrandingController::class, 'update'])->name('branding.update');
+
+    Route::get('/media', [MediaController::class, 'index'])->name('media.index');
+    Route::post('/media/folders', [MediaController::class, 'storeFolder'])->name('media.folders.store');
+    Route::post('/media/files', [MediaController::class, 'storeFiles'])->name('media.files.store');
+    Route::get('/media/{mediaEntry}/preview', [MediaController::class, 'preview'])->name('media.preview');
+    Route::get('/media/{mediaEntry}/download', [MediaController::class, 'download'])->name('media.download');
+    Route::delete('/media/{mediaEntry}', [MediaController::class, 'destroy'])->name('media.destroy');
 
     Route::resource('tenants', TenantController::class)
         ->only(['index', 'show', 'store', 'update', 'destroy'])

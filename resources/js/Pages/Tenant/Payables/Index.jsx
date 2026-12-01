@@ -6,7 +6,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
 const money = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value || 0);
-const date = (value) => value ? new Date(`${value}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const date = (value) => value ? new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 const clean = (values) => Object.fromEntries(Object.entries(values).filter(([, value]) => value !== ''));
 const dueOptions = [{ value: '', label: 'Semua jatuh tempo' }, { value: 'upcoming', label: 'Belum jatuh tempo' }, { value: 'today', label: 'Jatuh tempo hari ini' }, { value: 'overdue', label: 'Terlambat' }, { value: 'no_due', label: 'Tanpa tanggal' }];
 

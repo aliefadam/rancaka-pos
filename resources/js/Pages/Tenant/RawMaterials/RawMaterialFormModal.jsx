@@ -153,7 +153,7 @@ export default function RawMaterialFormModal({ show, onClose, rawMaterial }) {
                                         setData('stock', e.target.value)
                                     }
                                     className="block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                                    placeholder="0"
+                                    placeholder="Isi jumlah stok"
                                 />
                                 {errors.stock && (
                                     <p className="mt-1.5 text-sm text-red-600">

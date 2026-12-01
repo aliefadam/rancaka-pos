@@ -75,6 +75,12 @@ const navigationByRole = {
             group: "Sistem",
             items: [
                 {
+                    name: "Media Manager",
+                    href: "admin.media.index",
+                    activePattern: "admin.media.*",
+                    icon: "fi-rr-folder",
+                },
+                {
                     name: "Branding Aplikasi",
                     href: "admin.branding.edit",
                     icon: "fi-rr-picture",

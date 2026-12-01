@@ -154,7 +154,7 @@ export default function StockAdjustmentModal({
                                 onChange={(e) =>
                                     setData('quantity', e.target.value)
                                 }
-                                placeholder="10"
+                                placeholder="Isi jumlah"
                                 className="block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                             />
                             <p className="mt-1.5 text-xs text-slate-400">

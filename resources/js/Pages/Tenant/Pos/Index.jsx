@@ -909,7 +909,7 @@ export default function Index({
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                                 <div className="min-w-0 flex-1">
                                     <label htmlFor="opening_cash" className="mb-1.5 block text-xs font-semibold text-slate-700">Uang di laci saat mulai (Rp)</label>
-                                    <MoneyInput id="opening_cash" min="0" value={openShiftForm.data.opening_cash} onValueChange={(value) => openShiftForm.setData('opening_cash', value)} placeholder="0" className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-indigo-400 focus:ring-indigo-100" />
+                                    <MoneyInput id="opening_cash" min="0" value={openShiftForm.data.opening_cash} onValueChange={(value) => openShiftForm.setData('opening_cash', value)} placeholder="Isi uang awal" className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-indigo-400 focus:ring-indigo-100" />
                                     {openShiftForm.errors.opening_cash && <p className="mt-1 text-xs text-rose-600">{openShiftForm.errors.opening_cash}</p>}
                                 </div>
                                 <button type="submit" disabled={openShiftForm.processing} className="flex h-[42px] items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white disabled:opacity-60">

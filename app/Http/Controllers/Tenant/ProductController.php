@@ -9,6 +9,7 @@ use App\Models\StockOpnameItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -327,7 +328,7 @@ class ProductController extends Controller
             }
         }
 
-        $validated = $request->validate([
+        $validator = Validator::make($request->all(), [
             'name' => [
                 'required', 'string', 'max:255',
                 Rule::unique('products', 'name')
@@ -339,7 +340,12 @@ class ProductController extends Controller
                 Rule::exists('categories', 'id')->where('tenant_id', $tenantId),
             ],
             'price' => ['required', 'integer', 'min:0', 'max:999999999999'],
-            'cost' => ['required', 'numeric', 'decimal:0,4', 'min:0', 'max:999999999999', 'lte:price'],
+            // Bandingkan modal dengan harga jual hanya jika harga jual valid, supaya
+            // form kosong tidak memunculkan error modal yang membingungkan.
+            'cost' => array_values(array_filter([
+                'required', 'numeric', 'decimal:0,4', 'min:0', 'max:999999999999',
+                filter_var($request->input('price'), FILTER_VALIDATE_INT) !== false ? 'lte:price' : null,
+            ])),
             'margin_percentage' => ['required', 'numeric', 'min:0', 'max:999999.99'],
             'track_stock' => ['boolean'],
             'stock' => ['nullable', 'integer', 'min:0'],
@@ -356,7 +362,27 @@ class ProductController extends Controller
             'price_options.*.price' => ['required_with:price_options', 'integer', 'min:0', 'max:999999999999'],
             'price_options.*.is_default' => ['required_with:price_options', 'boolean'],
             'price_options.*.is_active' => ['required_with:price_options', 'boolean'],
+        ], [
+            'cost.lte' => 'Modal per item tidak boleh lebih besar dari harga jual.',
         ]);
+
+        if ($validator->fails()) {
+            $errors = $validator->errors();
+
+            // Harga pilihan default hanyalah salinan "Harga jual". Jika harga jual
+            // sudah bermasalah, jangan tampilkan error yang sama di pengaturan tambahan.
+            if ($errors->has('price') && is_array($submittedOptions)) {
+                foreach ($submittedOptions as $index => $option) {
+                    if (filter_var($option['is_default'] ?? false, FILTER_VALIDATE_BOOL)) {
+                        $errors->forget("price_options.{$index}.price");
+                    }
+                }
+            }
+
+            throw ValidationException::withMessages($errors->toArray());
+        }
+
+        $validated = $validator->validated();
 
         $priceOptions = $validated['price_options'] ?? null;
         unset($validated['price_options']);

@@ -9,7 +9,7 @@ import { useState } from 'react';
 const money = (value) => new Intl.NumberFormat('id-ID', {
     style: 'currency', currency: 'IDR', maximumFractionDigits: 0,
 }).format(value || 0);
-const date = (value) => value ? new Date(`${value}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const date = (value) => value ? new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 const statusMeta = {
     paid: ['Lunas', 'bg-emerald-50 text-emerald-700 ring-emerald-200'],
     unpaid: ['Belum dibayar', 'bg-amber-50 text-amber-800 ring-amber-200'],

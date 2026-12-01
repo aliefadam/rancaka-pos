@@ -228,7 +228,7 @@ export default function CloseShiftModal({ show, onClose, summary, heldCount = 0 
                                 onValueChange={(value) => setData('closing_cash', value)}
                                 onFocus={(event) => event.currentTarget.select()}
                                 className="block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                                placeholder="0"
+                                placeholder="Hitung uang di laci"
                             />
                             {difference !== null && !isCashMatched && (
                                 <div className="mt-2 flex items-center gap-2 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
