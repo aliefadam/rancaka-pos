@@ -5,7 +5,8 @@ import { useToast } from '@/Contexts/ToastContext';
 import AdminLayout from '@/Layouts/AdminLayout';
 import usePermission from '@/Hooks/usePermission';
 import RawMaterialFormModal from '@/Pages/Tenant/RawMaterials/RawMaterialFormModal';
-import { Head, router } from '@inertiajs/react';
+import { businessExamples } from '@/utils/businessExamples';
+import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
 const statusFilterOptions = [
@@ -53,6 +54,7 @@ function StockBadge({ stock, unit, lowStock }) {
 }
 
 export default function Index({ rawMaterials, filters }) {
+    const examples = businessExamples(usePage().props.tenant_ui?.business_type);
     const toast = useToast();
     const can = usePermission();
 
@@ -145,8 +147,7 @@ export default function Index({ rawMaterials, filters }) {
                         Bahan Baku
                     </h2>
                     <p className="mt-1 text-sm text-slate-500">
-                        Kelola kemasan &amp; bahan baku (cup, sedotan,
-                        sterofoam, dll).
+                        {examples.materialDescription}
                     </p>
                 </div>
 

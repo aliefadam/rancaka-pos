@@ -1,5 +1,7 @@
 import MoneyInput from '@/Components/MoneyInput';
 import Select from '@/Components/Select';
+import { businessExamples } from '@/utils/businessExamples';
+import { usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
 function initials(name) {
@@ -109,6 +111,7 @@ export default function CartPanel({
     onHold,
     onPay,
 }) {
+    const examples = businessExamples(usePage().props.tenant_ui?.business_type);
     const [creditPaymentChoice, setCreditPaymentChoice] =
         useState('full-credit');
     const [openItemDetails, setOpenItemDetails] = useState([]);
@@ -317,7 +320,7 @@ export default function CartPanel({
                                                                 e.target.value,
                                                             )
                                                         }
-                                                        placeholder="Catatan (contoh: pedas)"
+                                                        placeholder={examples.cartNote}
                                                         className="mt-2 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                                                     />
 
@@ -635,7 +638,7 @@ export default function CartPanel({
                                 className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                             />
                             <p className="-mt-1.5 text-xs text-slate-400">
-                                Contoh: biaya layanan, bungkus, atau ongkir
+                                {examples.extraCharge}
                                 lokal.
                             </p>
 

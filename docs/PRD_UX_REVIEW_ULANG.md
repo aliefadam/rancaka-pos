@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 11, Belum 18)
+- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 12, Belum 17)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -29,9 +29,9 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 | Prioritas | Selesai | Perlu diuji | Belum | Total |
 |---|---|---|---|---|
 | Tinggi | 15 | 1 | 0 | 16 |
-| Sedang | 6 | 7 | 10 | 23 |
+| Sedang | 6 | 8 | 9 | 23 |
 | Rendah | 0 | 3 | 8 | 11 |
-| **Total** | 21 | 11 | 18 | 50 |
+| **Total** | 21 | 12 | 17 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -110,10 +110,11 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BHS-03 — Contoh isian sesuai jenis usaha
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Sedang
 - Kriteria diterima: Petshop tidak melihat contoh "pedas", "Cup 16oz", "(cup, sedotan, sterofoam)"
 - Catatan: Gbr. 8, 19
+- Implementasi: `businessExamples.js` menjadi satu sumber contoh berdasarkan jenis usaha dengan cadangan netral. Dipakai pada catatan Kasir, nama/opsi harga Produk, serta nama dan deskripsi Bahan baku. Contoh usaha jasa/petshop memakai istilah perawatan, sampo hewan, dan layanan ke rumah; diuji di `business-examples.test.mjs`.
 
 #### BHS-04 — Kontras warna cukup di semua kotak
 
@@ -449,3 +450,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | PRD-05 diimplementasikan: kategori dapat dibuat dan dipilih dari form Produk tanpa mengubah kewajiban mengisi kategori. Status Perlu diuji. |
 | 2 Des 2026 | PRD-06 diimplementasikan: satuan, foto, barcode unik per toko, pencarian barcode Kasir, dan penyalinan katalog cabang. Status Perlu diuji. Migrasi database lokal dijalankan; tes fokus, build, dan Pint lulus. |
 | 2 Des 2026 | KSR-04 diimplementasikan: foto tampil di kartu produk Kasir; produk tanpa foto memiliki inisial unik dalam daftar. Status Perlu diuji. Tes fokus dan build lulus. |
+| 2 Des 2026 | BHS-03 diimplementasikan: contoh isian Kasir, Produk, dan Bahan baku mengikuti jenis usaha, dengan cadangan netral. Status Perlu diuji. Tes frontend dan build lulus; suite penuh tetap 15 gagal + 3 error pada Auth, Profile, Example. |

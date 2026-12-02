@@ -3,8 +3,9 @@ import MoneyInput from '@/Components/MoneyInput';
 import Select from '@/Components/Select';
 import { useToast } from '@/Contexts/ToastContext';
 import { optimizeImageFile } from '@/utils/optimizeImageFile';
+import { businessExamples } from '@/utils/businessExamples';
 import usePermission from '@/Hooks/usePermission';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
 function initials(name) {
@@ -59,6 +60,7 @@ export default function ProductFormModal({
     categories,
     rawMaterials,
 }) {
+    const examples = businessExamples(usePage().props.tenant_ui?.business_type);
     const isEdit = Boolean(product);
     const toast = useToast();
     const canCreateCategory = usePermission()('categories.create');
@@ -461,7 +463,7 @@ export default function ProductFormModal({
                                                     type="text"
                                                     value={option.name}
                                                     onChange={(event) => updatePriceOption(index, 'name', event.target.value)}
-                                                    placeholder="Contoh: Diantar"
+                                                    placeholder={examples.priceOption}
                                                     className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                                                 />
                                                 {errors[`price_options.${index}.name`] && (
@@ -550,7 +552,7 @@ export default function ProductFormModal({
                                     clearFieldErrors('name');
                                 }}
                                 className="block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                                placeholder="Contoh: Nasi Kucing"
+                                placeholder={examples.productName}
                             />
                             {errors.name && (
                                 <p className="mt-1.5 text-sm text-red-600">

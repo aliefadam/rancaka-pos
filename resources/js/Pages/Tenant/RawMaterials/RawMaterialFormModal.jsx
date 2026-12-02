@@ -2,7 +2,8 @@ import Modal from '@/Components/Modal';
 import MoneyInput from '@/Components/MoneyInput';
 import Select from '@/Components/Select';
 import { useToast } from '@/Contexts/ToastContext';
-import { useForm } from '@inertiajs/react';
+import { businessExamples } from '@/utils/businessExamples';
+import { useForm, usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 
 const unitOptions = [
@@ -25,6 +26,7 @@ const emptyForm = {
 };
 
 export default function RawMaterialFormModal({ show, onClose, rawMaterial }) {
+    const examples = businessExamples(usePage().props.tenant_ui?.business_type);
     const isEdit = Boolean(rawMaterial);
     const toast = useToast();
 
@@ -107,7 +109,7 @@ export default function RawMaterialFormModal({ show, onClose, rawMaterial }) {
                                     setData('name', e.target.value)
                                 }
                                 className="block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                                placeholder="Contoh: Cup 16oz"
+                                placeholder={examples.materialName}
                             />
                             {errors.name && (
                                 <p className="mt-1.5 text-sm text-red-600">
