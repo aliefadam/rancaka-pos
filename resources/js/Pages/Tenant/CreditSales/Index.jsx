@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const statusOptions = [
     { value: '', label: 'Semua Status' },
-    { value: 'outstanding', label: 'Outstanding' },
+    { value: 'outstanding', label: 'Belum lunas' },
     { value: 'paid', label: 'Lunas' },
 ];
 const rupiah = (value) => `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
@@ -20,7 +20,7 @@ function CreditStatusBadge({ status }) {
     return (
         <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${isPaid ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${isPaid ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-            {isPaid ? 'Lunas' : 'Outstanding'}
+            {isPaid ? 'Lunas' : 'Belum lunas'}
         </span>
     );
 }
@@ -78,7 +78,7 @@ export default function Index({ creditSales, filters, summary }) {
                         <p className="mt-2 text-2xl font-bold text-slate-900">{rupiah(summary.outstanding)}</p>
                     </div>
                     <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm shadow-slate-200/40">
-                        <p className="text-xs text-slate-500">Pelanggan outstanding</p>
+                        <p className="text-xs text-slate-500">Pelanggan dengan bon belum lunas</p>
                         <p className="mt-2 text-2xl font-bold text-slate-900">
                             {summary.customers}{' '}
                             <span className="text-sm font-medium text-slate-400">pelanggan</span>
@@ -96,7 +96,7 @@ export default function Index({ creditSales, filters, summary }) {
                                 type="text"
                                 value={search}
                                 onChange={(event) => setSearch(event.target.value)}
-                                placeholder="Cari nama atau invoice..."
+                                placeholder="Cari nama atau nomor transaksi..."
                                 className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                             />
                         </div>
@@ -108,7 +108,7 @@ export default function Index({ creditSales, filters, summary }) {
                             <thead>
                                 <tr className="border-b border-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">
                                     <th className="px-6 py-3.5">Pelanggan</th>
-                                    <th className="px-6 py-3.5">Invoice</th>
+                                    <th className="px-6 py-3.5">Nomor transaksi</th>
                                     <th className="px-6 py-3.5">Tanggal</th>
                                     <th className="px-6 py-3.5 text-right">Total</th>
                                     <th className="px-6 py-3.5 text-right">Sisa</th>

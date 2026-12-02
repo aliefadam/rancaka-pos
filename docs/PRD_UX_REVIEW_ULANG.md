@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 7, Belum 22)
+- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 8, Belum 21)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -29,9 +29,9 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 | Prioritas | Selesai | Perlu diuji | Belum | Total |
 |---|---|---|---|---|
 | Tinggi | 15 | 1 | 0 | 16 |
-| Sedang | 6 | 3 | 14 | 23 |
+| Sedang | 6 | 4 | 13 | 23 |
 | Rendah | 0 | 3 | 8 | 11 |
-| **Total** | 21 | 7 | 22 | 50 |
+| **Total** | 21 | 8 | 21 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -309,10 +309,11 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### PJB-01 — Penjualan bon berbahasa Indonesia
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Sedang
 - Kriteria diterima: "Outstanding" diganti "Belum lunas"
 - Catatan: Gbr. 11
+- Implementasi: Status/filter bon menjadi Belum lunas; label Invoice menjadi Nomor transaksi pada `CreditSales/Index.jsx` dan `CreditSales/Show.jsx`. Bukti bayar, laporan, ekspor, dan pesan pembayaran diaudit; identifier `outstanding` tetap. Tes terkait bon/struk 17 lulus.
 
 ### Belanja & Biaya
 
@@ -441,3 +442,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | AKS-02 diimplementasikan: empat izin kasir dan penjualan bon, migrasi role lama, pembatasan akses, contoh akses, serta istilah pembatalan. Status Perlu diuji. Tes terkait 50 lulus, tes browser 1 lulus, build dan Pint lulus; suite penuh tetap 15 gagal + 3 error pada Auth, Profile, Example. Migrasi lokal batch 22 berhasil; database lokal belum memiliki role karyawan. |
 | 2 Des 2026 | KSR-02, KSR-03, KSR-05, KSR-06, dan KSR-07 diimplementasikan, termasuk pengaturan sesi wajib/opsional serta penjelasan izin kasir hanya-lihat. Status Perlu diuji. Tes fitur 25 lulus; suite penuh tetap 15 gagal + 3 error pada Auth, Profile, Example. |
 | 2 Des 2026 | TRX-02 diimplementasikan: aksi transaksi diperjelas, pembatalan masuk menu Lainnya, dan izin pembatalan diuji. Status Perlu diuji. Build dan Pint lulus; suite penuh tetap 15 gagal + 3 error pada Auth, Profile, Example. |
+| 2 Des 2026 | PJB-01 diimplementasikan: status bon menjadi Belum lunas dan label terkait berbahasa Indonesia. Status Perlu diuji. Tes terkait bon/struk 17 lulus, build dan Pint lulus; suite penuh tetap 15 gagal + 3 error pada Auth, Profile, Example. |

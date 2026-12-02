@@ -55,7 +55,7 @@ export default function Show({ creditSale }) {
                             </div>
                         </div>
                         <div className="flex items-center justify-between gap-6 border-t border-slate-100 pt-4 sm:block sm:border-0 sm:pt-0 sm:text-right">
-                            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${creditSale.status === 'paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}><span className={`h-1.5 w-1.5 rounded-full ${creditSale.status === 'paid' ? 'bg-emerald-500' : 'bg-amber-500'}`} />{creditSale.status === 'paid' ? 'LUNAS' : 'OUTSTANDING'}</span>
+                            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${creditSale.status === 'paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}><span className={`h-1.5 w-1.5 rounded-full ${creditSale.status === 'paid' ? 'bg-emerald-500' : 'bg-amber-500'}`} />{creditSale.status === 'paid' ? 'Lunas' : 'Belum lunas'}</span>
                             <div className="sm:mt-2"><p className="text-xs text-slate-500">Sisa hutang</p><p className="text-xl font-bold text-slate-900">{rupiah(remaining)}</p></div>
                         </div>
                     </div>
