@@ -122,7 +122,7 @@ function AttentionRow({ item }) {
             </span>
             <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-slate-800">{item.label}</p>
-                <p className="mt-0.5 truncate text-xs text-slate-400">{item.detail}</p>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-300">{item.detail}</p>
             </div>
             {item.href && <i className="fi fi-rr-angle-small-right text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-500" />}
         </div>
@@ -331,6 +331,13 @@ export default function Dashboard({
 
                 <OutletScopeFilter scope={outletScope} onChange={changeScope} className="mt-6" />
 
+                {activeShift && !activeShift.is_stale && (
+                    <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div><p className="text-sm font-bold text-slate-800">Sesi kasir aktif · {activeShift.cashier}</p><p className="text-xs text-slate-500">Dibuka {activeShift.opened_at} · {activeShift.duration}</p></div>
+                        {capabilities.can_view_shift_reports && <Link href={route('tenant.reports.shifts.index')} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">Lihat sesi kasir →</Link>}
+                    </div>
+                )}
+
                 {onboarding && (
                     <OnboardingChecklist
                         onboarding={onboarding}
@@ -348,6 +355,13 @@ export default function Dashboard({
                         </div>
                         <button type="button" onClick={() => setConfirmSampleRemoval(true)} className="shrink-0 text-left text-xs font-bold text-rose-600 hover:text-rose-700 sm:text-right">Hapus data contoh</button>
                     </div>
+                )}
+
+                {!hasDashboardData && attentionItems.some((item) => item.key === 'shift') && (
+                    <aside className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950/40" aria-label="Perlu perhatian">
+                        <h2 className="text-sm font-bold text-amber-800 dark:text-amber-200">Perlu perhatian</h2>
+                        <AttentionRow item={attentionItems.find((item) => item.key === 'shift')} />
+                    </aside>
                 )}
 
                 {hasDashboardData ? (
@@ -369,22 +383,6 @@ export default function Dashboard({
                         </button>
                     ))}
                 </div>
-
-                {activeShift && (
-                    <div className={`mt-5 flex flex-col gap-3 rounded-2xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${activeShift.is_stale ? 'border-amber-200 bg-amber-50/70' : 'border-emerald-100 bg-emerald-50/60'}`}>
-                        <div className="flex items-center gap-3">
-                            <span className={`relative flex h-9 w-9 items-center justify-center rounded-full ${activeShift.is_stale ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}`}>
-                                {!activeShift.is_stale && <span className="absolute inset-0 animate-ping rounded-full bg-emerald-300 opacity-20" />}
-                                <i className="fi fi-rr-time-check relative" />
-                            </span>
-                            <div>
-                                <p className="text-sm font-bold text-slate-800">Sesi Kasir aktif · {activeShift.cashier}</p>
-                                <p className="text-xs text-slate-500">Dibuka {activeShift.opened_at} · {activeShift.duration}</p>
-                            </div>
-                        </div>
-                        {canViewPos && <Link href={route('tenant.pos.index')} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">Lihat sesi kasir →</Link>}
-                    </div>
-                )}
 
                 <section className="mt-5 grid gap-3 md:grid-cols-3 lg:gap-4" aria-label="Ringkasan performa">
                     {summary.map((item) => <SummaryCard key={item.key} item={item} />)}

@@ -24,7 +24,7 @@ class TenantDashboardTest extends TestCase
 
     public function test_dashboard_uses_completed_transactions_from_the_authenticated_tenant(): void
     {
-        $tenant = Tenant::factory()->create();
+        $tenant = Tenant::factory()->create(['require_cashier_shift' => true]);
         $otherTenant = Tenant::factory()->create();
         $owner = User::factory()->create([
             'tenant_id' => $tenant->id,
@@ -191,6 +191,73 @@ class TenantDashboardTest extends TestCase
         $tenant->update(['enabled_modules' => []]);
         $owner = User::factory()->create(['tenant_id' => $tenant->id, 'role' => UserRole::Owner]);
         $this->actingAs($owner)->get(route('tenant.dashboard'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->has('attentionItems', 0));
+    }
+
+    public function test_dashboard_reminds_about_open_cashier_shift_from_before_today(): void
+    {
+        $tenant = Tenant::factory()->create(['require_cashier_shift' => true]);
+        $otherTenant = Tenant::factory()->create(['require_cashier_shift' => true]);
+        $owner = User::factory()->create(['tenant_id' => $tenant->id, 'role' => UserRole::Owner]);
+        $otherOwner = User::factory()->create(['tenant_id' => $otherTenant->id, 'role' => UserRole::Owner]);
+
+        Shift::factory()->create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $owner->id,
+            'opened_at' => today('Asia/Jakarta')->subDay()->setTime(23, 30),
+            'closed_at' => null,
+        ]);
+        Shift::factory()->create([
+            'tenant_id' => $otherTenant->id,
+            'user_id' => $otherOwner->id,
+            'opened_at' => today('Asia/Jakarta')->subDays(2),
+            'closed_at' => null,
+        ]);
+
+        $this->actingAs($owner)->get(route('tenant.dashboard'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('activeShift.cashier', $owner->name)
+                ->where('activeShift.is_stale', true)
+                ->where('attentionItems.0.key', 'shift')
+                ->where('attentionItems.0.detail', $owner->name.' · Dibuka 01 Des 2026, 23:30 WIB · Tutup sesi agar laporan sesi akurat.')
+                ->where('attentionItems.0.href', route('tenant.reports.shifts.index')));
+    }
+
+    public function test_dashboard_does_not_remind_about_today_closed_or_other_tenant_shifts(): void
+    {
+        $tenant = Tenant::factory()->create(['require_cashier_shift' => true]);
+        $otherTenant = Tenant::factory()->create(['require_cashier_shift' => true]);
+        $owner = User::factory()->create(['tenant_id' => $tenant->id, 'role' => UserRole::Owner]);
+        $otherOwner = User::factory()->create(['tenant_id' => $otherTenant->id, 'role' => UserRole::Owner]);
+
+        Shift::factory()->create(['tenant_id' => $tenant->id, 'user_id' => $owner->id, 'opened_at' => now(), 'closed_at' => null]);
+        Shift::factory()->create(['tenant_id' => $tenant->id, 'user_id' => $owner->id, 'opened_at' => now()->subDays(2), 'closed_at' => now()->subDay()]);
+        Shift::factory()->create(['tenant_id' => $otherTenant->id, 'user_id' => $otherOwner->id, 'opened_at' => now()->subDays(2), 'closed_at' => null]);
+
+        $this->actingAs($owner)->get(route('tenant.dashboard'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('activeShift.is_stale', false)
+                ->where('attentionItems', fn ($items) => collect($items)->doesntContain('key', 'shift')));
+    }
+
+    public function test_dashboard_shift_reminder_requires_enabled_feature_and_report_permission(): void
+    {
+        $tenant = Tenant::factory()->create(['require_cashier_shift' => true]);
+        $role = Role::create(['tenant_id' => $tenant->id, 'name' => 'Kasir', 'permissions' => ['dashboard.view']]);
+        $employee = User::factory()->create(['tenant_id' => $tenant->id, 'role' => UserRole::Employee, 'employee_role_id' => $role->id]);
+        Shift::factory()->create(['tenant_id' => $tenant->id, 'user_id' => $employee->id, 'opened_at' => now()->subDay(), 'closed_at' => null]);
+
+        $this->actingAs($employee)->get(route('tenant.dashboard'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('activeShift.cashier', $employee->name)->has('attentionItems', 0));
+        $this->get(route('tenant.reports.shifts.index'))->assertForbidden();
+
+        $role->update(['permissions' => ['dashboard.view', 'shift-reports.view']]);
+        $this->actingAs($employee->fresh())->get(route('tenant.dashboard'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('attentionItems.0.key', 'shift'));
+        $this->get(route('tenant.reports.shifts.index'))->assertOk();
+
+        $tenant->update(['require_cashier_shift' => false]);
+        $this->actingAs($employee->fresh())->get(route('tenant.dashboard'))->assertOk()
             ->assertInertia(fn (Assert $page) => $page->has('attentionItems', 0));
     }
 

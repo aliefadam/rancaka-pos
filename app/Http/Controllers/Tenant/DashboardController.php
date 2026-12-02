@@ -91,9 +91,11 @@ class DashboardController extends Controller
             ],
         ];
 
+        $canViewShiftReports = $user->hasPermission('shift-reports.view');
         $activeShift = $isOwnOutletScope
-            ? Shift::query()->where('tenant_id', $tenantId)->whereNull('closed_at')->with('user:id,name')->first()
+            ? Shift::query()->where('tenant_id', $tenantId)->whereNull('closed_at')->oldest('opened_at')->with('user:id,name')->first()
             : null;
+        $canRemindShift = $user->tenant->require_cashier_shift && $canViewShiftReports;
 
         return Inertia::render('Tenant/Dashboard', [
             'greetingName' => $user->name,
@@ -119,19 +121,20 @@ class DashboardController extends Controller
             'trendTotal' => $this->formatRupiah($revenue),
             'topProducts' => $this->topProducts($tenantIds, $start, $end),
             'paymentMethods' => $this->paymentMethods(clone $transactions, $revenue),
-            'attentionItems' => $isOwnOutletScope ? $this->attentionItems($user, $tenantId, $activeShift) : [],
+            'attentionItems' => $isOwnOutletScope ? $this->attentionItems($user, $tenantId, $canRemindShift ? $activeShift : null) : [],
             'activeShift' => $activeShift ? [
                 'id' => $activeShift->id,
                 'cashier' => $activeShift->user?->name,
                 'opened_at' => $activeShift->opened_at?->translatedFormat('d M Y, H:i'),
                 'duration' => $activeShift->opened_at?->diffForHumans(now(), true),
-                'is_stale' => $activeShift->opened_at?->lt(Carbon::today()) ?? false,
+                'is_stale' => $activeShift->opened_at?->lt(Carbon::today('Asia/Jakarta')) ?? false,
             ] : null,
             'capabilities' => [
                 'can_view_profit' => $canViewProfit,
                 'can_view_financial_report' => $user->hasPermission('financial-reports.view'),
                 'can_view_stock' => $user->hasPermission('stock-products.view'),
                 'can_view_products' => $user->hasPermission('products.view'),
+                'can_view_shift_reports' => $canViewShiftReports,
             ],
         ]);
     }
@@ -310,6 +313,14 @@ class DashboardController extends Controller
     private function attentionItems(User $user, int $tenantId, ?Shift $activeShift): array
     {
         $items = [];
+        if ($activeShift?->opened_at?->lt(Carbon::today('Asia/Jakarta'))) {
+            $items[] = [
+                'key' => 'shift', 'label' => 'Sesi kasir belum ditutup',
+                'detail' => $activeShift->user?->name.' · Dibuka '.$activeShift->opened_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i').' WIB · Tutup sesi agar laporan sesi akurat.', 'icon' => 'fi-rr-time-check',
+                'tone' => 'amber', 'href' => route('tenant.reports.shifts.index'),
+            ];
+        }
+
         $lowStock = Product::query()->where('tenant_id', $tenantId)->where('is_active', true)
             ->where('track_stock', true)->where('stock', '<=', 5)->orderBy('stock')->get(['name', 'stock']);
         if ($lowStock->isNotEmpty()) {
@@ -355,14 +366,6 @@ class DashboardController extends Controller
                 'key' => 'held', 'label' => $heldCount.' transaksi ditahan',
                 'detail' => 'Masih menunggu diselesaikan atau dibatalkan', 'icon' => 'fi-rr-clock',
                 'tone' => 'blue', 'href' => route('tenant.pos.index'),
-            ];
-        }
-
-        if ($activeShift?->opened_at?->lt(Carbon::today())) {
-            $items[] = [
-                'key' => 'shift', 'label' => 'Sesi kasir belum ditutup',
-                'detail' => 'Dibuka '.$activeShift->opened_at->diffForHumans(), 'icon' => 'fi-rr-time-check',
-                'tone' => 'amber', 'href' => route('tenant.pos.index'),
             ];
         }
 

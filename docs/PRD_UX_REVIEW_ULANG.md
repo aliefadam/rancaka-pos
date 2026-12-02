@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 27, Belum 2)
+- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 28, Belum 1)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -30,8 +30,8 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 |---|---|---|---|---|
 | Tinggi | 15 | 1 | 0 | 16 |
 | Sedang | 6 | 17 | 0 | 23 |
-| Rendah | 0 | 9 | 2 | 11 |
-| **Total** | 21 | 27 | 2 | 50 |
+| Rendah | 0 | 10 | 1 | 11 |
+| **Total** | 21 | 28 | 1 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -179,10 +179,11 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BRD-03 — Pengingat sesi kasir yang terbuka terlalu lama
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Rendah
-- Kriteria diterima: Beranda memberi tanda bila sesi kasir terbuka lebih dari 1 hari
-- Catatan: Perlu keputusan: temuan dari Gbr. 3, belum ada di tabel review
+- Kriteria diterima: Beranda memberi tanda bila sesi kasir masih terbuka sejak sebelum hari ini (zona waktu Asia/Jakarta); hanya untuk toko sendiri saat fitur sesi diwajibkan dan pengguna memiliki izin melihat laporan sesi; pengingat menaut ke halaman Sesi kasir yang boleh dibuka
+- Catatan: Temuan dari Gbr. 3, belum ada di tabel review. Batas diputuskan pada pergantian hari agar sesi kemarin langsung terlihat, sesuai permintaan implementasi.
+- Implementasi: `DashboardController.php` membatasi pengingat pada sesi terbuka tertua milik toko, fitur sesi wajib, izin `shift-reports.view`, dan batas hari Asia/Jakarta. `Dashboard.jsx` menampilkan nama kasir, tanggal dan jam pembukaan WIB, serta ajakan menutup sesi dalam Perlu perhatian dengan tautan laporan, termasuk saat Beranda belum memiliki transaksi; tampilan sesi aktif hari ini tetap ada. `TenantDashboardTest.php` menguji sesi kemarin, sesi hari ini/tertutup/toko lain, fitur, izin, dan tautan.
 
 ### Produk & Stok
 
@@ -481,3 +482,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | BHS-05: Seluruh isian tanggal halaman tenant dan ReportPeriodPicker memakai LocalizedDateInput dengan tampilan dd/mm/yyyy dan nilai server Y-m-d. Isian dapat dikosongkan, menghormati batas tanggal dan disabled, serta meneruskan atribut aksesibilitas. Diuji di localized-date-input.test.mjs. Status Perlu diuji. |
 | 2 Des 2026 | NAV-05: Menu Produk & Stok kini memiliki satu entri Bahan baku dengan tab Data bahan dan Stok bahan; menu Stok khusus produk. Kedua URL lama dan izin terpisah tetap berlaku, termasuk tautan Perlu Perhatian dari Beranda. Diuji di PermissionViewAccessTest.php dan raw-material-navigation.test.mjs. Status Perlu diuji. |
 | 2 Des 2026 | BHS-02: Teks pengguna laporan belanja, pengaturan, karyawan, tagihan, akun, dan jaringan toko memakai istilah Indonesia seperti umur hutang, nilai persediaan, Unduh, toko, dan Cetak otomatis. Contoh isian memakai Contoh:. Status internal dan nama route tidak diubah. Diuji di tenant-language.test.mjs. Status Perlu diuji. |
+| 2 Des 2026 | BRD-03: Beranda mengingatkan sesi kasir toko sendiri yang masih terbuka sejak sebelum hari ini Asia/Jakarta saat sesi diwajibkan dan pengguna boleh melihat laporan sesi. Status Perlu diuji. |
