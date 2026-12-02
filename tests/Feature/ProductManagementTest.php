@@ -17,6 +17,25 @@ class ProductManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_product_metadata_validation_and_tenant_barcode_uniqueness(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $other = Tenant::factory()->create();
+        $owner = User::factory()->create(['tenant_id' => $tenant->id, 'role' => UserRole::Owner]);
+        $otherOwner = User::factory()->create(['tenant_id' => $other->id, 'role' => UserRole::Owner]);
+        $category = Category::factory()->create(['tenant_id' => $tenant->id]);
+        $otherCategory = Category::factory()->create(['tenant_id' => $other->id]);
+        $payload = ['name' => 'Susu', 'category_id' => $category->id, 'price' => 10000, 'cost' => 0, 'margin_percentage' => 0, 'unit' => 'botol', 'barcode' => '001234'];
+        $this->actingAs($owner)->post(route('tenant.products.store'), $payload)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('products', ['tenant_id' => $tenant->id, 'unit' => 'botol', 'barcode' => '001234']);
+        $this->actingAs($owner)->post(route('tenant.products.store'), [...$payload, 'name' => 'Susu lain'])->assertSessionHasErrors('barcode');
+        $this->actingAs($otherOwner)->post(route('tenant.products.store'), [...$payload, 'category_id' => $otherCategory->id])->assertSessionHasNoErrors();
+        $product = Product::where('tenant_id', $tenant->id)->sole();
+        $this->actingAs($owner)->put(route('tenant.products.update', $product), [...$payload, 'unit' => 'liter', 'barcode' => '000987'])->assertSessionHasNoErrors();
+        $this->assertSame('liter', $product->fresh()->unit);
+        $this->assertSame('000987', $product->fresh()->barcode);
+    }
+
     public function test_tenant_can_store_product_without_stock_tracking_when_stock_is_empty(): void
     {
         $tenant = Tenant::factory()->create();

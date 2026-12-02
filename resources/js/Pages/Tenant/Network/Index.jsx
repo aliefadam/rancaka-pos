@@ -117,6 +117,7 @@ function CatalogMigrationCard({ relationship, migration }) {
                     <h3 className="font-black text-slate-950">{hasMigrated ? 'Migrasi ini pernah dijalankan' : 'Siapkan katalog cabang'}</h3>
                 </Modal.Header>
                 <Modal.Body>
+                    {form.errors.catalog && <p className="mb-4 text-sm text-rose-600">{form.errors.catalog}</p>}
                     <div className={`rounded-2xl p-4 ring-1 ${hasMigrated ? 'bg-amber-50 text-amber-950 ring-amber-200' : 'bg-emerald-50 text-emerald-950 ring-emerald-200'}`}>
                         <div className="flex gap-3">
                             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${hasMigrated ? 'bg-amber-400' : 'bg-emerald-400'}`}>

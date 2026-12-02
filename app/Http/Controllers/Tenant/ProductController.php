@@ -6,6 +6,9 @@ use App\Enums\StockOpnameStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\StockOpnameItem;
+use App\Services\OptimizedUploadService;
+use App\Support\UploadRules;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,21 +48,33 @@ class ProductController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, OptimizedUploadService $uploads): RedirectResponse
     {
         ['product' => $validated, 'price_options' => $priceOptions] = $this->validated($request);
         $ingredients = $this->ingredientsMap($request);
+        if ($request->hasFile('image')) {
+            $validated['image_path'] = $uploads->store($request->file('image'), "products/{$request->user()->tenant_id}", 'public');
+        }
+        unset($validated['image'], $validated['remove_image']);
 
-        DB::transaction(function () use ($request, $validated, $ingredients, $priceOptions) {
-            $product = $request->user()->tenant->products()->create($validated);
-            $product->rawMaterials()->sync($ingredients);
-            $this->syncPriceOptions($product, $priceOptions ?? [[
-                'name' => 'Harga utama',
-                'price' => $product->price,
-                'is_default' => true,
-                'is_active' => true,
-            ]]);
-        });
+        try {
+            DB::transaction(function () use ($request, $validated, $ingredients, $priceOptions) {
+                $product = $request->user()->tenant->products()->create($validated);
+                $product->rawMaterials()->sync($ingredients);
+                $this->syncPriceOptions($product, $priceOptions ?? [[
+                    'name' => 'Harga utama',
+                    'price' => $product->price,
+                    'is_default' => true,
+                    'is_active' => true,
+                ]]);
+            });
+        } catch (\Throwable $error) {
+            Product::deleteUnusedImage($validated['image_path'] ?? null);
+            if ($error instanceof UniqueConstraintViolationException && ! empty($validated['barcode']) && Product::where('tenant_id', $request->user()->tenant_id)->where('barcode', $validated['barcode'])->exists()) {
+                throw ValidationException::withMessages(['barcode' => 'Barcode sudah dipakai produk lain di toko ini.']);
+            }
+            throw $error;
+        }
 
         return redirect()->route('tenant.products.index')->with('success', 'Produk berhasil ditambahkan.');
     }
@@ -253,7 +268,7 @@ class ProductController extends Controller
         return redirect()->route('tenant.products.index')->with('success', count($validRows).' produk berhasil diimport.');
     }
 
-    public function update(Request $request, Product $product): RedirectResponse
+    public function update(Request $request, Product $product, OptimizedUploadService $uploads): RedirectResponse
     {
         $this->authorizeTenant($request, $product);
 
@@ -264,20 +279,36 @@ class ProductController extends Controller
             throw ValidationException::withMessages(['stock' => 'Stok tidak dapat diubah dari data toko selama cek stok aktif. Gunakan transaksi atau selesaikan sesi opname.']);
         }
 
-        DB::transaction(function () use ($product, $validated, $ingredients, $priceOptions) {
-            $product->update($validated);
-            $product->rawMaterials()->sync($ingredients);
-            if ($priceOptions !== null) {
-                $this->syncPriceOptions($product, $priceOptions);
-            } elseif (! $product->priceOptions()->exists()) {
-                $this->syncPriceOptions($product, [[
-                    'name' => 'Harga utama',
-                    'price' => $product->price,
-                    'is_default' => true,
-                    'is_active' => true,
-                ]]);
+        if ($request->hasFile('image')) {
+            $validated['image_path'] = $uploads->store($request->file('image'), "products/{$product->tenant_id}", 'public');
+        } elseif ($request->boolean('remove_image')) {
+            $validated['image_path'] = null;
+        }
+        unset($validated['image'], $validated['remove_image']);
+
+        try {
+            DB::transaction(function () use ($product, $validated, $ingredients, $priceOptions) {
+                $product = Product::lockForUpdate()->findOrFail($product->id);
+                $product->update($validated);
+                $product->rawMaterials()->sync($ingredients);
+                if ($priceOptions !== null) {
+                    $this->syncPriceOptions($product, $priceOptions);
+                } elseif (! $product->priceOptions()->exists()) {
+                    $this->syncPriceOptions($product, [[
+                        'name' => 'Harga utama',
+                        'price' => $product->price,
+                        'is_default' => true,
+                        'is_active' => true,
+                    ]]);
+                }
+            });
+        } catch (\Throwable $error) {
+            Product::deleteUnusedImage($validated['image_path'] ?? null);
+            if ($error instanceof UniqueConstraintViolationException && ! empty($validated['barcode']) && Product::where('tenant_id', $request->user()->tenant_id)->where('barcode', $validated['barcode'])->exists()) {
+                throw ValidationException::withMessages(['barcode' => 'Barcode sudah dipakai produk lain di toko ini.']);
             }
-        });
+            throw $error;
+        }
 
         return redirect()->route('tenant.products.index')->with('success', 'Produk berhasil diperbarui.');
     }
@@ -349,6 +380,10 @@ class ProductController extends Controller
             'margin_percentage' => ['required', 'numeric', 'min:0', 'max:999999.99'],
             'track_stock' => ['boolean'],
             'stock' => ['nullable', 'integer', 'min:0'],
+            'unit' => ['nullable', 'string', 'max:50'],
+            'barcode' => ['nullable', 'string', 'max:100', Rule::unique('products', 'barcode')->where('tenant_id', $tenantId)->ignore($product?->id)],
+            'image' => UploadRules::image(false),
+            'remove_image' => ['boolean'],
             'is_active' => ['boolean'],
             'ingredients' => ['nullable', 'array'],
             'ingredients.*.raw_material_id' => [
@@ -364,6 +399,11 @@ class ProductController extends Controller
             'price_options.*.is_active' => ['required_with:price_options', 'boolean'],
         ], [
             'cost.lte' => 'Modal per item tidak boleh lebih besar dari harga jual.',
+            'barcode.unique' => 'Barcode sudah dipakai produk lain di toko ini.',
+            'barcode.max' => 'Barcode maksimal 100 karakter.',
+            'barcode.string' => 'Barcode harus berupa teks.',
+            'unit.max' => 'Satuan maksimal 50 karakter.',
+            'unit.string' => 'Satuan harus berupa teks.',
         ]);
 
         if ($validator->fails()) {
@@ -383,6 +423,10 @@ class ProductController extends Controller
         }
 
         $validated = $validator->validated();
+
+        if (array_key_exists('unit', $validated)) {
+            $validated['unit'] ??= 'pcs';
+        }
 
         $priceOptions = $validated['price_options'] ?? null;
         unset($validated['price_options']);

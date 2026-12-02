@@ -40,7 +40,7 @@ function StatusBadge({ active }) {
     );
 }
 
-function StockBadge({ trackStock, stock }) {
+function StockBadge({ trackStock, stock, unit }) {
     if (!trackStock) {
         return (
             <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-500">
@@ -59,7 +59,7 @@ function StockBadge({ trackStock, stock }) {
                     : 'bg-emerald-50 text-emerald-700'
             }`}
         >
-            {stock} pcs
+            {stock} {unit || 'pcs'}
         </span>
     );
 }
@@ -286,6 +286,7 @@ export default function Index({ products, categories, rawMaterials, filters }) {
                                         <StockBadge
                                             trackStock={product.track_stock}
                                             stock={product.stock}
+                                            unit={product.unit}
                                         />
                                     </td>
                                     <td className="px-6 py-4">
@@ -379,6 +380,7 @@ export default function Index({ products, categories, rawMaterials, filters }) {
                                         <StockBadge
                                             trackStock={product.track_stock}
                                             stock={product.stock}
+                                            unit={product.unit}
                                         />
                                     </dd>
                                 </div>

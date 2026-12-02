@@ -33,6 +33,9 @@ class BranchCatalogMigrationTest extends TestCase
             'margin_percentage' => 50,
             'track_stock' => true,
             'stock' => 99,
+            'unit' => 'cup',
+            'barcode' => '899100000001',
+            'image_path' => 'products/shared.webp',
         ]);
         $product->priceOptions()->where('is_default', true)->update([
             'name' => 'Reguler',
@@ -58,6 +61,9 @@ class BranchCatalogMigrationTest extends TestCase
         $this->assertSame($product->id, $branchProduct->source_product_id);
         $this->assertSame($branchCategory->id, $branchProduct->category_id);
         $this->assertSame(0, $branchProduct->stock);
+        $this->assertSame('cup', $branchProduct->unit);
+        $this->assertSame('899100000001', $branchProduct->barcode);
+        $this->assertSame('products/shared.webp', $branchProduct->image_path);
         $this->assertSame(18_000, $branchProduct->price);
         $this->assertSame('12000.0000', $branchProduct->cost);
         $this->assertSame(['Reguler', 'Large'], $branchProduct->priceOptions()->pluck('name')->all());
@@ -88,6 +94,9 @@ class BranchCatalogMigrationTest extends TestCase
             'price' => 17_000,
             'cost' => 9_000,
             'stock' => 7,
+            'unit' => 'bungkus',
+            'barcode' => 'LOCAL-01',
+            'image_path' => 'products/local.webp',
         ]);
         $firstSource->update(['name' => 'Roti Bakar Pusat Baru', 'price' => 19_000, 'cost' => 10_000]);
 
@@ -112,6 +121,9 @@ class BranchCatalogMigrationTest extends TestCase
             'price' => 17_000,
             'cost' => 9_000,
             'stock' => 7,
+            'unit' => 'bungkus',
+            'barcode' => 'LOCAL-01',
+            'image_path' => 'products/local.webp',
         ]);
         $this->assertDatabaseHas('products', [
             'tenant_id' => $branch->id,
@@ -159,6 +171,19 @@ class BranchCatalogMigrationTest extends TestCase
             'stock' => 4,
         ]);
         $this->assertSame($centralCategory->id, $branchCategory->fresh()->source_category_id);
+    }
+
+    public function test_conflicting_branch_barcode_aborts_copy_without_overwriting_existing_product(): void
+    {
+        [$central, $branch, $relationship, $branchOwner] = $this->network();
+        $category = Category::factory()->create(['tenant_id' => $central->id]);
+        Product::factory()->create(['tenant_id' => $central->id, 'category_id' => $category->id, 'name' => 'Kopi pusat', 'barcode' => '123']);
+        $branchCategory = Category::factory()->create(['tenant_id' => $branch->id]);
+        Product::factory()->create(['tenant_id' => $branch->id, 'category_id' => $branchCategory->id, 'name' => 'Kopi lain', 'barcode' => '123']);
+
+        $this->actingAs($branchOwner)->post(route('tenant.network.catalog.migrate', $relationship))->assertSessionHasErrors('catalog');
+        $this->assertDatabaseMissing('products', ['tenant_id' => $branch->id, 'name' => 'Kopi pusat']);
+        $this->assertDatabaseCount('branch_catalog_migrations', 0);
     }
 
     public function test_migration_is_restricted_to_owner_of_an_approved_branch(): void

@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\TenantBranchRelationship;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class BranchCatalogMigrationService
 {
@@ -38,6 +39,7 @@ class BranchCatalogMigrationService
             $centralProducts = Product::query()
                 ->where('tenant_id', $relationship->parent_tenant_id)
                 ->with('priceOptions')
+                ->lockForUpdate()
                 ->orderBy('id')
                 ->get();
 
@@ -108,11 +110,21 @@ class BranchCatalogMigrationService
                     continue;
                 }
 
+                if ($sourceProduct->barcode && Product::query()->where('tenant_id', $relationship->branch_tenant_id)->where('barcode', $sourceProduct->barcode)->exists()) {
+                    throw ValidationException::withMessages([
+                        'catalog' => "Barcode {$sourceProduct->barcode} sudah dipakai produk lain di cabang. Ubah barcode tersebut sebelum menyalin katalog.",
+                    ]);
+                }
+
                 $branchProduct = Product::query()->create([
                     'tenant_id' => $relationship->branch_tenant_id,
                     'source_product_id' => $sourceProduct->id,
                     'category_id' => $categoryMap[$sourceProduct->category_id],
                     'name' => $sourceProduct->name,
+                    'unit' => $sourceProduct->unit,
+                    'barcode' => $sourceProduct->barcode,
+                    // Shared reference: Product cleanup keeps the file until no product uses it.
+                    'image_path' => $sourceProduct->image_path,
                     'price' => $sourceProduct->price,
                     'cost' => $sourceProduct->cost,
                     'margin_percentage' => $sourceProduct->margin_percentage,

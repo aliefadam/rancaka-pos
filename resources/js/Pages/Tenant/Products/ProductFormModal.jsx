@@ -2,6 +2,7 @@ import Modal from '@/Components/Modal';
 import MoneyInput from '@/Components/MoneyInput';
 import Select from '@/Components/Select';
 import { useToast } from '@/Contexts/ToastContext';
+import { optimizeImageFile } from '@/utils/optimizeImageFile';
 import usePermission from '@/Hooks/usePermission';
 import { useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
@@ -29,6 +30,10 @@ function preventNegativeInput(event) {
 const emptyForm = {
     name: '',
     category_id: '',
+    unit: 'pcs',
+    barcode: '',
+    image: null,
+    remove_image: false,
     price: '',
     cost: 0,
     margin_percentage: 0,
@@ -60,8 +65,11 @@ export default function ProductFormModal({
     const [showAdvanced, setShowAdvanced] = useState(false);
     const [createdCategories, setCreatedCategories] = useState([]);
     const [creatingCategory, setCreatingCategory] = useState(false);
+    const [optimizing, setOptimizing] = useState(false);
+    const [customUnits, setCustomUnits] = useState([]);
+    const [imagePreview, setImagePreview] = useState(null);
 
-    const { data, setData, post, put, processing, errors, reset, clearErrors } =
+    const { data, setData, post, transform, processing, errors, reset, clearErrors } =
         useForm(emptyForm);
 
     const categoryOptions = [
@@ -73,6 +81,22 @@ export default function ProductFormModal({
             label: category.name,
         }),
     );
+
+    const unitOptions = [...new Set([
+        'pcs', 'porsi', 'cup', 'botol', 'bungkus', 'kg', 'gram', 'liter', 'ml', 'lusin', 'pack',
+        ...customUnits, ...[data.unit].filter(Boolean),
+    ])].map((unit) => ({ value: unit, label: unit }));
+
+    useEffect(() => {
+        if (!data.image) {
+            setImagePreview(null);
+            return;
+        }
+
+        const url = URL.createObjectURL(data.image);
+        setImagePreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [data.image]);
 
     const rawMaterialOptions = rawMaterials.map((rawMaterial) => ({
         value: String(rawMaterial.id),
@@ -100,6 +124,10 @@ export default function ProductFormModal({
                 ? {
                       name: product.name,
                       category_id: String(product.category_id),
+                      unit: product.unit ?? 'pcs',
+                      barcode: product.barcode ?? '',
+                      image: null,
+                      remove_image: false,
                       price: product.price,
                       cost: product.cost ?? 0,
                       margin_percentage: product.margin_percentage ?? 0,
@@ -306,18 +334,35 @@ export default function ProductFormModal({
         }
     };
 
+    const chooseImage = async (file) => {
+        if (!file) return;
+        setOptimizing(true);
+        clearFieldErrors('image');
+        try {
+            const image = await optimizeImageFile(file);
+            setData((current) => ({ ...current, image, remove_image: false }));
+        } catch {
+            setData((current) => ({ ...current, image: file, remove_image: false }));
+            toast.error('Kompresi di perangkat gagal. Foto tetap akan dikompresi saat disimpan.');
+        } finally {
+            setOptimizing(false);
+        }
+    };
+
     const submit = (e) => {
         e.preventDefault();
-        if (creatingCategory) return;
+        if (creatingCategory || optimizing) return;
+        transform((formData) => isEdit ? { ...formData, _method: 'put' } : formData);
 
         if (isEdit) {
-            put(route('tenant.products.update', product.id), {
+            post(route('tenant.products.update', product.id), {
+                forceFormData: true,
                 preserveScroll: true,
                 onSuccess: () => onClose(),
                 onError: (formErrors) => {
                     if (
                         Object.keys(formErrors).some((key) =>
-                            /^(cost|margin_percentage|track_stock|is_active|ingredients|price_options)/.test(key),
+                            /^(cost|margin_percentage|track_stock|is_active|ingredients|price_options|unit|barcode|image|remove_image)/.test(key),
                         )
                     ) {
                         setShowAdvanced(true);
@@ -329,6 +374,7 @@ export default function ProductFormModal({
             });
         } else {
             post(route('tenant.products.store'), {
+                forceFormData: true,
                 preserveScroll: true,
                 onSuccess: () => {
                     onClose();
@@ -337,7 +383,7 @@ export default function ProductFormModal({
                 onError: (formErrors) => {
                     if (
                         Object.keys(formErrors).some((key) =>
-                            /^(cost|margin_percentage|track_stock|is_active|ingredients|price_options)/.test(key),
+                            /^(cost|margin_percentage|track_stock|is_active|ingredients|price_options|unit|barcode|image|remove_image)/.test(key),
                         )
                     ) {
                         setShowAdvanced(true);
@@ -641,7 +687,7 @@ export default function ProductFormModal({
                                 htmlFor="stock"
                                 className="mb-1.5 block text-sm font-medium text-slate-700"
                             >
-                                Stok awal (pcs)
+                                Stok awal ({data.unit || 'pcs'})
                             </label>
                             <input
                                 id="stock"
@@ -672,12 +718,34 @@ export default function ProductFormModal({
                         >
                             <span>
                                 <span className="block text-sm font-semibold text-slate-800">Pengaturan tambahan</span>
-                                <span className="mt-0.5 block text-xs text-slate-500">Modal, keuntungan, pilihan harga, status, dan resep bahan baku.</span>
+                                <span className="mt-0.5 block text-xs text-slate-500">Satuan, foto, barcode, modal, pilihan harga, status, dan resep bahan baku.</span>
                             </span>
                             <i className={`fi fi-rr-angle-small-down text-xl text-slate-400 transition ${showAdvanced ? 'rotate-180' : ''}`} />
                         </button>
 
-                        {showAdvanced && <div id="product-advanced-settings" className="order-8 space-y-2.5 rounded-xl border border-slate-200 p-4">
+                        {showAdvanced && <div id="product-advanced-settings" className="order-8 space-y-4 rounded-xl border border-slate-200 p-4">
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label htmlFor="product-unit" className="mb-1.5 block text-sm font-medium text-slate-700">Satuan</label>
+                                    <Select id="product-unit" value={data.unit} options={unitOptions} searchPlaceholder="Cari atau ketik satuan" onChange={(value) => { setData('unit', value); clearFieldErrors('unit'); }} onCreateOption={(unit) => { const value = unit.trim(); if (!value) return; setCustomUnits((current) => [...current, value]); setData('unit', value); clearFieldErrors('unit'); }} createLabel={(unit) => `+ Pakai satuan “${unit}”`} />
+                                    {errors.unit && <p className="mt-1.5 text-sm text-red-600">{errors.unit}</p>}
+                                </div>
+                                <div>
+                                    <label htmlFor="barcode" className="mb-1.5 block text-sm font-medium text-slate-700">Barcode</label>
+                                    <input id="barcode" type="text" value={data.barcode} onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }} onChange={(event) => { setData('barcode', event.target.value); clearFieldErrors('barcode'); }} placeholder="Isi atau scan barcode" className="block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+                                    {errors.barcode && <p className="mt-1.5 text-sm text-red-600">{errors.barcode}</p>}
+                                </div>
+                            </div>
+                            <div>
+                                <label htmlFor="product-image" className="mb-1.5 block text-sm font-medium text-slate-700">Foto produk</label>
+                                {(imagePreview || (product?.image_url && !data.remove_image)) && <img src={imagePreview ?? product.image_url} alt="Pratinjau foto produk" className="mb-2 h-24 w-24 rounded-xl object-cover" />}
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <input id="product-image" type="file" accept="image/jpeg,image/png,image/webp" disabled={optimizing} onChange={(event) => chooseImage(event.target.files?.[0])} className="block max-w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-semibold file:text-indigo-700" />
+                                    {(data.image || (product?.image_url && !data.remove_image)) && <button type="button" onClick={() => setData((current) => ({ ...current, image: null, remove_image: true }))} className="text-sm font-semibold text-rose-600">Hapus foto</button>}
+                                </div>
+                                {optimizing && <p className="mt-1 text-xs text-slate-500">Menyiapkan foto...</p>}
+                                {errors.image && <p className="mt-1.5 text-sm text-red-600">{errors.image}</p>}
+                            </div>
                             <p className="text-sm font-semibold text-slate-800">Status produk</p>
                             <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
                                 <input
@@ -823,7 +891,7 @@ export default function ProductFormModal({
                     </button>
                     <button
                         type="submit"
-                        disabled={processing}
+                        disabled={processing || optimizing}
                         className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70"
                     >
                         {processing && (

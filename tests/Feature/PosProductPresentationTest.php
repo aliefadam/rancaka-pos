@@ -40,6 +40,8 @@ class PosProductPresentationTest extends TestCase
             'name' => 'Air Mineral',
             'track_stock' => true,
             'stock' => 7,
+            'unit' => 'botol',
+            'barcode' => '00012345',
         ]);
 
         $this->actingAs($owner)->get(route('tenant.pos.index'))
@@ -48,6 +50,9 @@ class PosProductPresentationTest extends TestCase
                 ->component('Tenant/Pos/Index')
                 ->has('products', 2)
                 ->where('products.0.name', 'Air Mineral')
+                ->where('products.0.barcode', '00012345')
+                ->where('products.0.unit', 'botol')
+                ->where('products.0.image_url', null)
                 ->where('products.0.track_stock', true)
                 ->where('products.0.available_quantity', 7)
                 ->has('products.0.price_options', 1)

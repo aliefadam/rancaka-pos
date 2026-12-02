@@ -78,7 +78,7 @@ class PurchaseController extends Controller
         return Inertia::render('Tenant/Purchases/Create', [
             'suppliers' => Supplier::where('tenant_id', $tenantId)->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'products' => Product::where('tenant_id', $tenantId)->where('is_active', true)->where('track_stock', true)
-                ->select(['id', 'name', 'stock', 'cost'])
+                ->select(['id', 'name', 'unit', 'stock', 'cost'])
                 ->selectSub($this->lastUnitCost($tenantId, (new Product)->getMorphClass(), 'products.id'), 'last_unit_cost')
                 ->orderBy('name')->get(),
             'rawMaterials' => RawMaterial::where('tenant_id', $tenantId)->where('is_active', true)

@@ -6,6 +6,7 @@ import { useToast } from '@/Contexts/ToastContext';
 import CartPanel from '@/Pages/Tenant/Pos/CartPanel';
 import CloseShiftModal from '@/Pages/Tenant/Pos/CloseShiftModal';
 import HeldPanel from '@/Pages/Tenant/Pos/HeldPanel';
+import { exactBarcodeProduct, matchesProductSearch } from '@/Pages/Tenant/Pos/productSearch.mjs';
 import { Dialog, Transition } from '@headlessui/react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -329,10 +330,8 @@ export default function Index({
     ]);
 
     const filteredProducts = useMemo(() => {
-        const q = search.trim().toLowerCase();
-
         return products.filter((product) => {
-            const matchesSearch = !q || product.name.toLowerCase().includes(q);
+            const matchesSearch = matchesProductSearch(product, search);
             const matchesCategory =
                 !selectedCategory ||
                 String(product.category_id) === selectedCategory;
@@ -948,7 +947,16 @@ export default function Index({
                                 type="search"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Cari nama produk..."
+                                onKeyDown={(event) => {
+                                    if (event.key !== 'Enter' || !canCreate || requiresOpenShift) return;
+                                    const product = exactBarcodeProduct(products, search);
+                                    if (product) {
+                                        event.preventDefault();
+                                        addToCart(product);
+                                        setSearch('');
+                                    }
+                                }}
+                                placeholder="Cari nama atau scan barcode..."
                                 aria-label="Cari produk"
                                 autoComplete="off"
                                 className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3 text-sm text-slate-900 placeholder-slate-400 shadow-sm shadow-slate-200/40 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"

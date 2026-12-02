@@ -26,14 +26,14 @@ class ProductStockController extends Controller
         $products = Product::where('tenant_id', $tenantId)
             ->when($search, fn ($query, $search) => $query->where('name', 'like', "%{$search}%"))
             ->orderBy('name')
-            ->get(['id', 'name', 'stock', 'track_stock']);
+            ->get(['id', 'name', 'stock', 'track_stock', 'unit']);
 
         return Inertia::render('Tenant/Stock/Products/Index', [
             'items' => $products,
             'filters' => ['search' => $search],
             'history' => Inertia::lazy(fn () => StockMovement::where('tenant_id', $tenantId)
                 ->where('stockable_type', Product::class)
-                ->with(['stockable:id,name', 'user:id,name'])
+                ->with(['stockable:id,name,unit', 'user:id,name'])
                 ->when($historySearch, function ($query, $historySearch) {
                     $query->whereHasMorph('stockable', [Product::class], fn ($q) => $q->where('name', 'like', "%{$historySearch}%"));
                 })
