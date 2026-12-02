@@ -14,6 +14,7 @@ use App\Models\Shift;
 use App\Models\Tenant;
 use App\Models\Transaction;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -196,6 +197,8 @@ class TenantDashboardTest extends TestCase
 
     public function test_dashboard_reminds_about_open_cashier_shift_from_before_today(): void
     {
+        $this->travelTo(Carbon::parse('2026-12-02 00:30:00', 'Asia/Jakarta'));
+
         $tenant = Tenant::factory()->create(['require_cashier_shift' => true]);
         $otherTenant = Tenant::factory()->create(['require_cashier_shift' => true]);
         $owner = User::factory()->create(['tenant_id' => $tenant->id, 'role' => UserRole::Owner]);
