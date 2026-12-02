@@ -153,7 +153,7 @@ export default function Index() {
                     <p className="font-semibold">Pembaruan dikelola terpusat</p>
                     <p className="mt-1 leading-6 text-indigo-700">
                         Nomor versi berubah setelah pembaruan sistem dirilis.
-                        Tenant tidak perlu melakukan pembaruan secara manual.
+                        Toko tidak perlu melakukan pembaruan secara manual.
                     </p>
                 </div>
             </div>

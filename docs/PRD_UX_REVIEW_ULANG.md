@@ -112,7 +112,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 - Prioritas: Rendah
 - Kriteria diterima: Tidak ada lagi "Breakdown", "aging", "Export Ringkasan", "Valuasi stok", "tenant", "Outstanding", "Void"
 - Catatan: Outstanding & Void juga di PJB-01 dan AKS-02
-- Implementasi: Teks pengguna laporan belanja, pengaturan, karyawan, tagihan, akun, dan jaringan toko memakai istilah Indonesia seperti umur hutang, nilai persediaan, Unduh, toko, dan Cetak otomatis. Contoh isian memakai Contoh:. Status internal dan nama route tidak diubah. Diuji di tenant-language.test.mjs.
+- Implementasi: Teks pengguna laporan belanja, pengaturan, karyawan, tagihan, akun, jaringan toko, dan halaman Versi Aplikasi memakai istilah Indonesia seperti umur hutang, nilai persediaan, Unduh, dan toko. Contoh isian memakai Contoh:. Audit ulang Profile, Langganan, Cabang, dan komponen bersama tidak menemukan sisa kata tenant pada teks tampilan; status internal dan nama route tidak diubah. Diuji di tenant-language.test.mjs.
 
 #### BHS-03 — Contoh isian sesuai jenis usaha
 
@@ -487,3 +487,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | BRD-03: Beranda mengingatkan sesi kasir toko sendiri yang masih terbuka sejak sebelum hari ini Asia/Jakarta saat sesi diwajibkan dan pengguna boleh melihat laporan sesi. Status Perlu diuji. |
 | 2 Des 2026 | BHS-08: Versi web dan aplikasi cetak Android diselaraskan ke v1.3.0; catatan pembaruan ditambahkan ke halaman Versi Aplikasi dan dokumen rilis. APK Android masih harus dibangun ulang. Tes fokus versi/Beranda 20 lulus (319 asersi), build dan Pint lulus; suite penuh 278 tes: 260 lulus, tetap 15 gagal + 3 error pada Auth, Profile, Example. Status Perlu diuji. |
 | 3 Des 2026 | BRD-03 diperbaiki: pengingat sesi lama berlaku untuk sesi wajib maupun opsional, tetap dibatasi per toko dan izin laporan sesi. Catatan rilis 1.3.0 disesuaikan. Status tetap Perlu diuji. |
+| 3 Des 2026 | BHS-02: istilah Tenant pada Versi Aplikasi diganti Toko; audit ulang Profile, Langganan, Cabang, dan komponen bersama tidak menemukan sisa pada teks tampilan. Tes bahasa diperluas ke halaman bersama Versi Aplikasi dan Akun. Status tetap Perlu diuji; versi tidak diubah. |

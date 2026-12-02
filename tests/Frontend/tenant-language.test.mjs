@@ -4,6 +4,8 @@ import test from 'node:test';
 import { parse } from '@babel/parser';
 
 const pages = new URL('../../resources/js/Pages/Tenant/', import.meta.url);
+const sharedStorePages = ['Version/Index.jsx', 'Account/Edit.jsx']
+    .map((file) => new URL(`../../resources/js/Pages/${file}`, import.meta.url));
 const banned = /\b(?:breakdown|aging|valuasi\s+(?:stok|persediaan)|tenant|outstanding|void|auto\s+cetak)\b|\bcth\.|^\s*export(?:\s|$)/i;
 const visibleProp = /^(?:aria-label|alt|header|label|message|note|placeholder|title)$/;
 
@@ -36,8 +38,10 @@ function checkCopy(node, file, visible = false) {
 
 test('teks halaman toko tidak memakai sisa istilah Inggris BHS-02', async () => {
     const files = await readdir(pages, { recursive: true });
-    for (const file of files.filter((name) => name.endsWith('.jsx'))) {
-        const source = await readFile(new URL(file.replaceAll('\\', '/'), pages), 'utf8');
-        checkCopy(parse(source, { sourceType: 'module', plugins: ['jsx'] }), file);
+    const storePages = files.filter((name) => name.endsWith('.jsx'))
+        .map((file) => new URL(file.replaceAll('\\', '/'), pages));
+    for (const file of [...storePages, ...sharedStorePages]) {
+        const source = await readFile(file, 'utf8');
+        checkCopy(parse(source, { sourceType: 'module', plugins: ['jsx'] }), file.pathname);
     }
 });
