@@ -127,6 +127,33 @@ class TransactionVoidTest extends TestCase
         $this->assertSame(7, $secondProduct->fresh()->stock);
     }
 
+    public function test_employee_without_delete_permission_cannot_void_single_transaction(): void
+    {
+        [$transaction] = $this->sale(now()->subHour());
+        $employee = $this->employeeWithoutVoidPermission($transaction->tenant);
+
+        $this->actingAs($employee)
+            ->patch(route('tenant.reports.transactions.void', $transaction), $this->voidPayload())
+            ->assertForbidden();
+
+        $this->assertSame(TransactionStatus::Completed, $transaction->fresh()->status);
+    }
+
+    public function test_employee_without_delete_permission_cannot_bulk_void_transactions(): void
+    {
+        [$transaction] = $this->sale(now()->subHour());
+        $employee = $this->employeeWithoutVoidPermission($transaction->tenant);
+
+        $this->actingAs($employee)
+            ->patch(route('tenant.reports.transactions.bulk-void'), [
+                ...$this->voidPayload(),
+                'ids' => [$transaction->id],
+            ])
+            ->assertForbidden();
+
+        $this->assertSame(TransactionStatus::Completed, $transaction->fresh()->status);
+    }
+
     public function test_bulk_void_rejects_cross_tenant_selection_without_partial_changes(): void
     {
         [$ownTransaction, $ownProduct] = $this->sale(now()->subHour());
@@ -222,6 +249,21 @@ class TransactionVoidTest extends TestCase
             'tenant_id' => $tenant->id,
             'name' => 'Supervisor',
             'permissions' => ['transactions.view', 'transactions.delete'],
+        ]);
+
+        return User::factory()->create([
+            'tenant_id' => $tenant->id,
+            'role' => UserRole::Employee,
+            'employee_role_id' => $role->id,
+        ]);
+    }
+
+    private function employeeWithoutVoidPermission(Tenant $tenant): User
+    {
+        $role = Role::create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Kasir',
+            'permissions' => ['transactions.view'],
         ]);
 
         return User::factory()->create([

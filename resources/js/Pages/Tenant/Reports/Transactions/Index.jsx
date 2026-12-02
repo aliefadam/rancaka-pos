@@ -8,6 +8,7 @@ import { useToast } from '@/Contexts/ToastContext';
 import usePermission from '@/Hooks/usePermission';
 import AdminLayout from '@/Layouts/AdminLayout';
 import TransactionDetailModal from '@/Pages/Tenant/Reports/Transactions/TransactionDetailModal';
+import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -72,9 +73,42 @@ function StatusBadge({ status }) {
     );
 }
 
+function TransactionActions({ transaction, onView, onPrint, onVoid }) {
+    const actionClass = 'flex h-8 items-center justify-center gap-1.5 rounded-lg px-2 text-slate-600 transition hover:bg-slate-100 hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-indigo-300';
+
+    return (
+        <div className="flex items-center justify-end gap-1.5">
+            <button type="button" onClick={() => onView(transaction)} aria-label={`Lihat transaksi ${transaction.invoice_number}`} className={actionClass}>
+                <i className="fi fi-rr-eye" aria-hidden="true" />
+                <span className="hidden lg:inline">Lihat</span>
+            </button>
+            <button type="button" onClick={() => onPrint(transaction)} aria-label={`Cetak transaksi ${transaction.invoice_number}`} className={actionClass}>
+                <i className="fi fi-rr-print" aria-hidden="true" />
+                <span className="hidden lg:inline">Cetak</span>
+            </button>
+            {onVoid && transaction.status === 'completed' && (
+                <Menu>
+                    <MenuButton type="button" aria-label={`Aksi lainnya untuk transaksi ${transaction.invoice_number}`} className={`${actionClass} w-8`}>
+                        <i className="fi fi-rr-menu-dots-vertical" aria-hidden="true" />
+                    </MenuButton>
+                    <MenuItems anchor="bottom end" portal className="z-40 w-52 rounded-lg border border-slate-200 bg-white p-1 shadow-lg [--anchor-gap:4px] dark:border-slate-700 dark:bg-slate-800">
+                        <MenuItem disabled={!transaction.can_be_voided}>
+                            <button type="button" onClick={() => onVoid(transaction)} disabled={!transaction.can_be_voided} className="block w-full rounded-md px-3 py-2 text-left text-sm font-medium text-rose-700 data-[focus]:bg-rose-50 disabled:cursor-not-allowed disabled:text-slate-500 dark:text-rose-300 dark:data-[focus]:bg-rose-950 dark:disabled:text-slate-400">
+                                Batalkan transaksi
+                                {!transaction.can_be_voided && <span className="block text-xs font-normal">Batas 1x24 jam telah lewat</span>}
+                            </button>
+                        </MenuItem>
+                    </MenuItems>
+                </Menu>
+            )}
+        </div>
+    );
+}
+
 export default function Index({ transactions, paymentSummary, filters, limitedToOwnToday = false, outletScope }) {
     const toast = useToast();
     const can = usePermission();
+    const canVoid = can('transactions.delete');
 
     const [search, setSearch] = useState(filters.search ?? '');
     const [dateFrom, setDateFrom] = useState(filters.date_from ?? filters.date ?? '');
@@ -375,14 +409,14 @@ export default function Index({ transactions, paymentSummary, filters, limitedTo
                     </div>
                 </section>
 
-                <BulkSelectionBar
+                {canVoid && <BulkSelectionBar
                     count={selected.length}
                     totalLabel={formatRupiah(selectedTotal)}
                     actionLabel="Batalkan transaksi"
                     icon="fi-rr-cross-circle"
                     onClear={() => setSelected([])}
                     onAction={() => requestVoid(selectedTransactions)}
-                />
+                />}
 
                 <div className="scrollbar-thin hidden overflow-x-auto md:block">
                     <table className="w-full min-w-[900px] text-left text-sm">
@@ -444,44 +478,7 @@ export default function Index({ transactions, paymentSummary, filters, limitedTo
                                         />
                                     </td>
                                     <td className="px-6 py-4">
-                                        <div className="flex items-center justify-end gap-1.5">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setDetailTransaction(
-                                                        transaction,
-                                                    )
-                                                }
-                                                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600"
-                                            >
-                                                <i className="fi fi-rr-eye" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => openReceiptFrom(transaction)}
-                                                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600"
-                                            >
-                                                <i className="fi fi-rr-print" />
-                                            </button>
-                                            {transaction.status === 'completed' &&
-                                                can('transactions.delete') && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        requestVoid(transaction)
-                                                    }
-                                                    disabled={!transaction.can_be_voided}
-                                                    title={
-                                                        transaction.can_be_voided
-                                                            ? 'Batalkan transaksi'
-                                                            : 'Batas pembatalan 1x24 jam telah lewat'
-                                                    }
-                                                    className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition enabled:hover:bg-rose-50 enabled:hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-35"
-                                                >
-                                                    <i className="fi fi-rr-cross-circle" />
-                                                </button>
-                                            )}
-                                        </div>
+                                        <TransactionActions transaction={transaction} onView={setDetailTransaction} onPrint={openReceiptFrom} onVoid={canVoid ? requestVoid : null} />
                                     </td>
                                 </tr>
                             ))}
@@ -549,41 +546,8 @@ export default function Index({ transactions, paymentSummary, filters, limitedTo
                                 </div>
                             </dl>
 
-                            <div className="mt-3 flex items-center justify-end gap-1.5">
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setDetailTransaction(transaction)
-                                    }
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600"
-                                >
-                                    <i className="fi fi-rr-eye" />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => openReceiptFrom(transaction)}
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600"
-                                >
-                                    <i className="fi fi-rr-print" />
-                                </button>
-                                {transaction.status === 'completed' &&
-                                    can('transactions.delete') && (
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            requestVoid(transaction)
-                                        }
-                                        disabled={!transaction.can_be_voided}
-                                        title={
-                                            transaction.can_be_voided
-                                                ? 'Batalkan transaksi'
-                                                : 'Batas pembatalan 1x24 jam telah lewat'
-                                        }
-                                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition enabled:hover:bg-rose-50 enabled:hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-35"
-                                    >
-                                        <i className="fi fi-rr-cross-circle" />
-                                    </button>
-                                )}
+                            <div className="mt-3">
+                                <TransactionActions transaction={transaction} onView={setDetailTransaction} onPrint={openReceiptFrom} onVoid={canVoid ? requestVoid : null} />
                             </div>
                         </div>
                     ))}
