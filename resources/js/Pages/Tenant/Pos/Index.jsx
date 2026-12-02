@@ -7,6 +7,7 @@ import CartPanel from '@/Pages/Tenant/Pos/CartPanel';
 import CloseShiftModal from '@/Pages/Tenant/Pos/CloseShiftModal';
 import HeldPanel from '@/Pages/Tenant/Pos/HeldPanel';
 import { exactBarcodeProduct, matchesProductSearch } from '@/Pages/Tenant/Pos/productSearch.mjs';
+import { uniqueProductInitials } from '@/Pages/Tenant/Pos/productInitials.mjs';
 import { Dialog, Transition } from '@headlessui/react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -86,16 +87,6 @@ function restoreCartDraft(activeShift, products, tenantId) {
     }
 }
 
-function initials(name) {
-    return name
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((word) => word[0])
-        .join('')
-        .toUpperCase();
-}
-
 function formatRupiah(value) {
     return `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
 }
@@ -122,7 +113,7 @@ function itemDiscountAmount(item) {
     );
 }
 
-function ProductCard({ product, quantityInCart, onAdd }) {
+function ProductCard({ product, initials, quantityInCart, onAdd }) {
     const tracksAvailability = product.available_quantity !== null;
     const outOfStock = tracksAvailability && product.available_quantity <= 0;
     const limitReached = tracksAvailability
@@ -161,9 +152,18 @@ function ProductCard({ product, quantityInCart, onAdd }) {
             )}
 
             <div className="flex h-24 items-center justify-center pt-4">
-                <span className="text-4xl font-extrabold text-indigo-600">
-                    {initials(product.name)}
-                </span>
+                {product.image_url ? (
+                    <img
+                        src={product.image_url}
+                        alt={product.name}
+                        loading="lazy"
+                        className="h-full w-full rounded-lg bg-white object-contain dark:bg-slate-900"
+                    />
+                ) : (
+                    <span className="break-all text-center text-2xl font-extrabold text-indigo-600 dark:text-indigo-300">
+                        {initials}
+                    </span>
+                )}
             </div>
 
             <p className="mt-3 truncate text-sm font-semibold text-slate-800">
@@ -339,6 +339,10 @@ export default function Index({
             return matchesSearch && matchesCategory;
         });
     }, [products, search, selectedCategory]);
+    const productInitials = useMemo(
+        () => uniqueProductInitials(filteredProducts),
+        [filteredProducts],
+    );
 
     const subtotal = cart.reduce((sum, item) =>
         sum + item.price * item.quantity - itemDiscountAmount(item), 0);
@@ -1000,6 +1004,7 @@ export default function Index({
                             <ProductCard
                                 key={product.id}
                                 product={product}
+                                initials={productInitials.get(product.id)}
                                 quantityInCart={
                                     cart.filter(
                                         (i) => i.product_id === product.id,
