@@ -6,11 +6,13 @@ use App\Enums\StockMovementType;
 use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Role;
 use App\Models\StockTransfer;
 use App\Models\Tenant;
 use App\Models\TenantBranchRelationship;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class StockTransferWorkflowTest extends TestCase
@@ -110,6 +112,63 @@ class StockTransferWorkflowTest extends TestCase
 
         $this->actingAs($outsider)->get(route('tenant.stock-transfers.show', $transfer))->assertForbidden();
         $this->actingAs($outsider)->post(route('tenant.stock-transfers.receive', $transfer))->assertForbidden();
+    }
+
+    public function test_direct_index_without_branches_shares_hidden_navigation_and_friendly_message(): void
+    {
+        $this->withoutVite();
+
+        foreach (['standalone', 'central', 'branch'] as $type) {
+            $tenant = Tenant::factory()->create(['tenant_type' => $type]);
+            $owner = User::factory()->create(['tenant_id' => $tenant->id, 'role' => UserRole::Owner]);
+
+            $this->actingAs($owner)->get(route('tenant.stock-transfers.index'))
+                ->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->component('Tenant/StockTransfers/Index')
+                ->where('auth.network.has_active_branches', false)
+                ->where('branchMessage', 'Fitur ini untuk toko yang punya cabang.')
+                ->has('destinations', 0));
+        }
+    }
+
+    public function test_only_active_relationships_show_transfer_navigation_for_head_and_branch(): void
+    {
+        [$central, $owner, $branch, $branchOwner] = $this->networkProducts();
+        $relationship = TenantBranchRelationship::firstOrFail();
+
+        foreach (['pending_parent_approval', 'pending_admin_approval', 'approved_pending_billing', 'exit_requested', 'detached_pending', 'detached', 'rejected', 'active'] as $status) {
+            $relationship->update(['status' => $status, 'billing_effective_at' => now()->addMonth()]);
+            $this->assertSame($status, $relationship->fresh()->status);
+            foreach ([$owner, $branchOwner] as $user) {
+                $user->unsetRelation('tenant');
+                $this->actingAs($user)->get(route('tenant.stock-transfers.index'))
+                    ->assertOk()->assertInertia(fn (Assert $page) => $page
+                    ->where('auth.network.has_active_branches', $status === 'active')
+                    ->where('branchMessage', $status === 'active' ? null : 'Fitur ini untuk toko yang punya cabang.'));
+            }
+        }
+
+        // A stale relationship must not expose the menu after a tenant becomes independent.
+        $branch->update(['tenant_type' => 'standalone']);
+        $this->actingAs($branchOwner->fresh())->get(route('tenant.stock-transfers.index'))
+            ->assertInertia(fn (Assert $page) => $page->where('auth.network.has_active_branches', false));
+    }
+
+    public function test_transfer_index_keeps_employee_view_and_create_permissions_separate(): void
+    {
+        [$central] = $this->networkProducts();
+        $role = Role::create(['tenant_id' => $central->id, 'name' => 'Petugas stok', 'permissions' => []]);
+        $employee = User::factory()->create([
+            'tenant_id' => $central->id, 'role' => UserRole::Employee, 'employee_role_id' => $role->id,
+        ]);
+        $this->actingAs($employee)->get(route('tenant.stock-transfers.index'))->assertForbidden();
+
+        $role->update(['permissions' => ['stock-transfers.view']]);
+        $this->actingAs($employee->fresh())->get(route('tenant.stock-transfers.index'))
+            ->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('auth.network.has_active_branches', true)
+            ->where('auth.permissions', ['stock-transfers.view']));
+        $this->actingAs($employee->fresh())->post(route('tenant.stock-transfers.store'), [])->assertForbidden();
     }
 
     /** @return array{Tenant, User, Tenant, User, Product, Product} */

@@ -28,12 +28,14 @@ class StockTransferController extends Controller
             ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('number', 'like', "%{$search}%"))
             ->latest('id')->paginate(12)->withQueryString();
 
-        $destinations = $service->destinations($tenant);
+        $hasActiveBranches = (Inertia::getShared('auth.network.has_active_branches'))();
+        $destinations = $hasActiveBranches ? $service->destinations($tenant) : collect();
 
         return Inertia::render('Tenant/StockTransfers/Index', [
             'transfers' => $transfers,
             'filters' => ['status' => $filters['status'] ?? '', 'search' => $filters['search'] ?? ''],
             'tenantId' => $tenant->id,
+            'branchMessage' => $hasActiveBranches ? null : 'Fitur ini untuk toko yang punya cabang.',
             'destinations' => $destinations->map(fn ($destination) => [
                 'id' => $destination->id,
                 'name' => $destination->name,
@@ -54,7 +56,7 @@ class StockTransferController extends Controller
         ]);
         $transfer = $service->create($request->user(), $data);
 
-        return redirect()->route('tenant.stock-transfers.show', $transfer)->with('success', "Transfer {$transfer->number} berhasil dikirim.");
+        return redirect()->route('tenant.stock-transfers.show', $transfer)->with('success', "Pindah stok {$transfer->number} berhasil dikirim.");
     }
 
     public function show(Request $request, StockTransfer $stockTransfer): Response
@@ -75,7 +77,7 @@ class StockTransferController extends Controller
     {
         $service->receive($request->user(), $stockTransfer);
 
-        return back()->with('success', 'Transfer diterima dan stok tujuan berhasil ditambahkan.');
+        return back()->with('success', 'Kiriman diterima dan stok tujuan berhasil ditambahkan.');
     }
 
     public function cancel(Request $request, StockTransfer $stockTransfer, StockTransferService $service): RedirectResponse
@@ -83,7 +85,7 @@ class StockTransferController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:1000']]);
         $service->cancel($request->user(), $stockTransfer, $data['reason']);
 
-        return back()->with('success', 'Transfer dibatalkan dan stok dikembalikan.');
+        return back()->with('success', 'Kiriman dibatalkan dan stok dikembalikan.');
     }
 
     public function reject(Request $request, StockTransfer $stockTransfer, StockTransferService $service): RedirectResponse
@@ -91,7 +93,7 @@ class StockTransferController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:1000']]);
         $service->reject($request->user(), $stockTransfer, $data['reason']);
 
-        return back()->with('success', 'Transfer ditolak dan stok dikembalikan ke pengirim.');
+        return back()->with('success', 'Kiriman ditolak dan stok dikembalikan ke pengirim.');
     }
 
     private function authorizeParticipant(Request $request, StockTransfer $transfer): void

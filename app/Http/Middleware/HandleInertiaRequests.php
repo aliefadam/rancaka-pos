@@ -38,6 +38,8 @@ class HandleInertiaRequests extends Middleware
             ? User::query()->find($originalUserId)
             : null;
         $branding = ApplicationBranding::query()->first();
+        $tenant = $user?->tenant;
+        $hasActiveBranches = null;
 
         return [
             ...parent::share($request),
@@ -62,9 +64,16 @@ class HandleInertiaRequests extends Middleware
                         'tenant_name' => $user->tenant->name,
                     ]
                     : null,
-                'network' => $user?->tenant ? [
+                'network' => $tenant ? [
                     'enabled' => (bool) config('billing.branch_network_enabled'),
-                    'tenant_type' => $user->tenant->tenant_type,
+                    'tenant_type' => $tenant->tenant_type,
+                    'has_active_branches' => function () use ($tenant, &$hasActiveBranches): bool {
+                        return $hasActiveBranches ??= match ($tenant->tenant_type) {
+                            'central' => $tenant->branchRelationships()->where('status', 'active')->exists(),
+                            'branch' => $tenant->parentRelationships()->where('status', 'active')->exists(),
+                            default => false,
+                        };
+                    },
                     'unread_notifications' => $user->unreadNotifications()->count(),
                 ] : null,
                 'supplier_payable_notifications' => $user?->tenant

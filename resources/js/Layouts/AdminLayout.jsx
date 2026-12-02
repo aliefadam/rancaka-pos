@@ -148,7 +148,7 @@ const tenantNavigation = [
             { name: "Stok", href: "tenant.stock.products.index", activePatterns: ["tenant.stock.products.*", "tenant.stock.raw-materials.*"], permissions: ["stock-products.view", "stock-raw-materials.view"], alternateHref: "tenant.stock.raw-materials.index", alternatePermission: "stock-raw-materials.view" },
             { name: "Bahan baku", href: "tenant.raw-materials.index", permission: "raw-materials.view", module: "inventory" },
             { name: "Cek stok", href: "tenant.stock-opnames.index", activePattern: "tenant.stock-opnames.*", permission: "stock-opnames.view", module: "inventory" },
-            { name: "Pindah stok", href: "tenant.stock-transfers.index", activePattern: "tenant.stock-transfers.*", permission: "stock-transfers.view", module: "inventory" },
+            { name: "Pindah stok", href: "tenant.stock-transfers.index", activePattern: "tenant.stock-transfers.*", permission: "stock-transfers.view", module: "inventory", activeBranchesOnly: true },
         ],
     },
     {
@@ -277,6 +277,7 @@ export default function AdminLayout({ children }) {
             const canOpen = (item) => {
                 if (item.ownerOnly && user.role !== "owner") return false;
                 if (item.networkOnly && !page.props.features?.branch_network) return false;
+                if (item.activeBranchesOnly && !auth.network?.has_active_branches) return false;
                 if (!moduleIsVisible(item)) return false;
                 if (!route().has(item.href)) return false;
                 if (user.role !== "employee") return true;
@@ -321,7 +322,7 @@ export default function AdminLayout({ children }) {
             .filter((section) => section.items.length > 0);
 
         return availableSections;
-    }, [auth.permissions, page.props.features?.branch_network, page.props.tenant_ui, user.role]);
+    }, [auth.network?.has_active_branches, auth.permissions, page.props.features?.branch_network, page.props.tenant_ui, user.role]);
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
