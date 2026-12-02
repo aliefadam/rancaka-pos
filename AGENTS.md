@@ -43,7 +43,8 @@ Jika diminta "kerjakan PRD", "lanjutkan perbaikan UX", atau sejenisnya tanpa ID 
    - tambahkan baris `- Implementasi: <ringkasan singkat, file utama yang diubah, tes yang ditambahkan>`;
    - perbarui tabel "Ringkasan per Prioritas" dan jumlah di "Status Dokumen";
    - tambahkan satu baris di "Riwayat Perubahan".
-8. Laporkan item yang dikerjakan, file yang diubah, dan hal yang perlu dicek manual.
+8. Setelah tes dan build lolos, langsung commit per item dengan pesan berawalan ID PRD (mis. 'TRX-02: ...'). Jangan push. Jangan pernah menandai item Selesai di PRD.
+9. Laporkan item yang dikerjakan, file yang diubah, dan hal yang perlu dicek manual.
 
 Aturan status:
 

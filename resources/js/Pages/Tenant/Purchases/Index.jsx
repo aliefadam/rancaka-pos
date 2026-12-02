@@ -250,7 +250,7 @@ export default function Index({
                                 />
                             </label>
                             {[
-                                ['due_from', 'Jatuh tempo mulai'],
+                                ['due_from', 'Jatuh tempo dari'],
                                 ['due_to', 'Jatuh tempo sampai'],
                             ].map(([key, label]) => (
                                 <label key={key}>

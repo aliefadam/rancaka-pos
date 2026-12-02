@@ -36,7 +36,7 @@ class ErrorPageTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertForbidden()
             ->assertSee('Akses ke halaman ini dibatasi')
-            ->assertSee('Ke Dashboard')
+            ->assertSee('Ke halaman utama')
             ->assertSee('href="'.route('home').'"', false);
     }
 

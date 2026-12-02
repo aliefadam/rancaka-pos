@@ -199,7 +199,7 @@
                     <div class="actions">
                         <a class="button button-primary" href="{{ $homeUrl }}">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10v10h13V10"></path><path d="M9.5 20v-6h5v6"></path></svg>
-                            {{ $isAuthenticated ? 'Ke Dashboard' : 'Ke Beranda' }}
+                            {{ $isAuthenticated ? 'Ke halaman utama' : 'Ke Beranda' }}
                         </a>
                         <button class="button" type="button" onclick='if (history.length > 1) { history.back(); } else { location.href = @js($homeUrl); }'>
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
