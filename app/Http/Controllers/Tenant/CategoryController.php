@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,11 +32,23 @@ class CategoryController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
-        $validated = $this->validated($request);
+        try {
+            $validated = $this->validated($request);
+        } catch (ValidationException $exception) {
+            if ($request->expectsJson()) {
+                return response()->json(['errors' => $exception->errors()], 422);
+            }
 
-        $request->user()->tenant->categories()->create($validated);
+            throw $exception;
+        }
+
+        $category = $request->user()->tenant->categories()->create($validated);
+
+        if ($request->expectsJson()) {
+            return response()->json($category->only('id', 'name'), 201);
+        }
 
         return redirect()->route('tenant.categories.index')->with('success', 'Kategori berhasil ditambahkan.');
     }

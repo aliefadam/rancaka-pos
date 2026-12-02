@@ -2,6 +2,7 @@ import Modal from '@/Components/Modal';
 import MoneyInput from '@/Components/MoneyInput';
 import Select from '@/Components/Select';
 import { useToast } from '@/Contexts/ToastContext';
+import usePermission from '@/Hooks/usePermission';
 import { useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
@@ -55,15 +56,23 @@ export default function ProductFormModal({
 }) {
     const isEdit = Boolean(product);
     const toast = useToast();
+    const canCreateCategory = usePermission()('categories.create');
     const [showAdvanced, setShowAdvanced] = useState(false);
+    const [createdCategories, setCreatedCategories] = useState([]);
+    const [creatingCategory, setCreatingCategory] = useState(false);
 
     const { data, setData, post, put, processing, errors, reset, clearErrors } =
         useForm(emptyForm);
 
-    const categoryOptions = categories.map((category) => ({
-        value: String(category.id),
-        label: category.name,
-    }));
+    const categoryOptions = [
+        ...categories,
+        ...createdCategories.filter((created) => !categories.some((category) => category.id === created.id)),
+    ].map(
+        (category) => ({
+            value: String(category.id),
+            label: category.name,
+        }),
+    );
 
     const rawMaterialOptions = rawMaterials.map((rawMaterial) => ({
         value: String(rawMaterial.id),
@@ -278,8 +287,28 @@ export default function ProductFormModal({
         setData('price_options', options);
     };
 
+    const createCategory = async (name) => {
+        if (creatingCategory) return;
+        setCreatingCategory(true);
+        try {
+            const { data: category } = await window.axios.post(
+                route('tenant.categories.store'),
+                { name, icon: 'fi-rr-tags', is_active: true },
+                { headers: { Accept: 'application/json' } },
+            );
+            setCreatedCategories((current) => [...current, category]);
+            setData('category_id', String(category.id));
+            clearFieldErrors('category_id');
+        } catch (error) {
+            toast.error(error.response?.data?.errors?.name?.[0] ?? 'Gagal membuat kategori. Coba lagi.');
+        } finally {
+            setCreatingCategory(false);
+        }
+    };
+
     const submit = (e) => {
         e.preventDefault();
+        if (creatingCategory) return;
 
         if (isEdit) {
             put(route('tenant.products.update', product.id), {
@@ -495,7 +524,11 @@ export default function ProductFormModal({
                                     clearFieldErrors('category_id');
                                 }}
                                 options={categoryOptions}
+                                disabled={creatingCategory}
+                                searchPlaceholder={canCreateCategory ? 'Cari atau ketik kategori baru' : 'Cari kategori'}
                                 placeholder="Pilih kategori"
+                                onCreateOption={canCreateCategory ? createCategory : undefined}
+                                createLabel={(name) => `+ Buat kategori baru “${name}”`}
                             />
                             {errors.category_id && (
                                 <p className="mt-1.5 text-sm text-red-600">
