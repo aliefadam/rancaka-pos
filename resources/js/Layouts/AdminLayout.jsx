@@ -165,9 +165,9 @@ const tenantNavigation = [
         name: "Laporan",
         icon: "fi-rr-chart-histogram",
         children: [
-            { name: "Untung-rugi", href: "tenant.reports.financial.index", inactiveHashes: ["#penjualan"] , permission: "financial-reports.view", module: "reports" },
+            { name: "Untung-rugi", href: "tenant.reports.financial.index", permission: "financial-reports.view", module: "reports" },
             { name: "Laporan belanja", href: "tenant.reports.purchases.index", activePattern: "tenant.reports.purchases.*", permission: "purchases.view", module: "purchases" },
-            { name: "Laporan penjualan", href: "tenant.reports.financial.index", hash: "#penjualan", permission: "financial-reports.view", module: "reports" },
+            { name: "Laporan penjualan", href: "tenant.reports.sales.index", activePattern: "tenant.reports.sales.*", permission: "transactions.view", module: "reports" },
         ],
     },
     {

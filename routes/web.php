@@ -33,6 +33,7 @@ use App\Http\Controllers\Tenant\RawMaterialController as TenantRawMaterialContro
 use App\Http\Controllers\Tenant\ReceiptController as TenantReceiptController;
 use App\Http\Controllers\Tenant\Reports\FinancialReportController as TenantFinancialReportController;
 use App\Http\Controllers\Tenant\Reports\PurchaseReportController as TenantPurchaseReportController;
+use App\Http\Controllers\Tenant\Reports\SalesReportController as TenantSalesReportController;
 use App\Http\Controllers\Tenant\Reports\ShiftHistoryController as TenantShiftHistoryController;
 use App\Http\Controllers\Tenant\Reports\TransactionHistoryController as TenantTransactionHistoryController;
 use App\Http\Controllers\Tenant\RoleController as TenantRoleController;
@@ -297,6 +298,10 @@ Route::middleware(['auth', 'role:owner,employee', 'tenant.onboarded', 'subscript
         Route::get('/purchases/export', [TenantPurchaseReportController::class, 'export'])
             ->name('purchases.export')
             ->middleware('permission:purchases.view');
+
+        Route::get('/sales', [TenantSalesReportController::class, 'index'])
+            ->name('sales.index')
+            ->middleware('permission:transactions.view');
 
         Route::get('/financial', [TenantFinancialReportController::class, 'index'])
             ->name('financial.index')

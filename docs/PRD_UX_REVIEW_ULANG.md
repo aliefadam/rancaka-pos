@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 15, Belum 14)
+- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 16, Belum 13)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -29,9 +29,9 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 | Prioritas | Selesai | Perlu diuji | Belum | Total |
 |---|---|---|---|---|
 | Tinggi | 15 | 1 | 0 | 16 |
-| Sedang | 6 | 11 | 6 | 23 |
+| Sedang | 6 | 12 | 5 | 23 |
 | Rendah | 0 | 3 | 8 | 11 |
-| **Total** | 21 | 15 | 14 | 50 |
+| **Total** | 21 | 16 | 13 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -68,10 +68,11 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### NAV-04 — Tab "Laporan penjualan" punya halaman sendiri
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Sedang
 - Kriteria diterima: Isi dan judul berbeda dari Laporan Untung-Rugi
 - Catatan: Gbr. 18
+- Implementasi: `Reports/Sales/Index.jsx` dan `SalesReportController.php` menyediakan laporan khusus omzet, transaksi, rata-rata transaksi, produk terlaris, metode bayar, dan tren waktu dengan filter yang sama. Memakai izin `transactions.view` karena tidak membuka modal, biaya, atau untung. `SalesReportTest.php` menguji izin, cakupan toko, periode, dan data.
 
 #### NAV-05 — Bahan baku tidak muncul dua kali
 
@@ -457,3 +458,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | BBK-01 diimplementasikan: contoh usaha mengikuti BHS-03 dan kotak modal bahan baku diperjelas, termasuk mode gelap dan penjelasan nilai terkunci. Status Perlu diuji. |
 | 2 Des 2026 | STK-02 diimplementasikan: Cek stok menjadi tiga tahap, sesi langsung siap dihitung, angka dirapikan, dan Samakan semua mengisi baris kosong. Status Perlu diuji. |
 | 2 Des 2026 | NAV-06 diimplementasikan: Pindah stok disembunyikan tanpa relasi cabang aktif, URL langsung memberi pesan ramah, dan sisa teks pengguna diterjemahkan. Status Perlu diuji. Tes fitur, build, dan Pint lulus; suite penuh tetap 15 gagal + 3 error pada Auth, Profile, Example (266 tes, 248 lulus). |
+| 2 Des 2026 | NAV-04 diimplementasikan: Laporan Penjualan mendapat halaman sendiri dengan filter periode dan cakupan toko, memakai izin transactions.view. Status Perlu diuji. |

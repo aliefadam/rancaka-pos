@@ -35,6 +35,7 @@ class PermissionViewAccessTest extends TestCase
             'tenant.stock.raw-materials.index' => 'stock-raw-materials.view',
             'tenant.reports.transactions.index' => 'transactions.view',
             'tenant.reports.financial.index' => 'financial-reports.view',
+            'tenant.reports.sales.index' => 'transactions.view',
             'tenant.reports.shifts.index' => 'shift-reports.view',
         ];
 

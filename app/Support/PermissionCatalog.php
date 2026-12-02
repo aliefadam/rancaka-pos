@@ -142,7 +142,7 @@ class PermissionCatalog
             ],
             [
                 'key' => 'transactions',
-                'label' => 'Riwayat Transaksi',
+                'label' => 'Riwayat Transaksi & Laporan Penjualan',
                 'actions' => [
                     ['key' => 'view', 'label' => 'Lihat'],
                     ['key' => 'delete', 'label' => 'Batalkan transaksi'],
