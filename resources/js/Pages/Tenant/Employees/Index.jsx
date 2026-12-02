@@ -1,3 +1,4 @@
+import useRefreshOnFocus from '@/Hooks/useRefreshOnFocus';
 import Breadcrumb from '@/Components/Breadcrumb';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 import Pagination from '@/Components/Pagination';
@@ -18,12 +19,13 @@ export default function Index({ employees, filters, roles }) {
     const toast = useToast();
 
     const [search, setSearch] = useState(filters.search ?? '');
-    const [refreshing, setRefreshing] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [editingEmployee, setEditingEmployee] = useState(null);
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const isFirstRun = useRef(true);
+
+    useRefreshOnFocus(!modalOpen && !deleteTarget && !deleting, ['employees']);
 
     useEffect(() => {
         if (isFirstRun.current) {
@@ -61,14 +63,6 @@ export default function Index({ employees, filters, roles }) {
     };
 
     const closeModal = () => setModalOpen(false);
-
-    const refresh = () => {
-        setRefreshing(true);
-        router.reload({
-            only: ['employees'],
-            onFinish: () => setRefreshing(false),
-        });
-    };
 
     const requestDelete = (employee) => setDeleteTarget(employee);
 
@@ -114,16 +108,6 @@ export default function Index({ employees, filters, roles }) {
                         <i className="fi fi-rr-shield-check" />
                         <span className="hidden sm:inline">Akses Karyawan</span>
                     </Link>
-                    <button
-                        type="button"
-                        onClick={refresh}
-                        className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-                    >
-                        <i
-                            className={`fi fi-rr-refresh ${refreshing ? 'animate-spin' : ''}`}
-                        />
-                        <span className="hidden sm:inline">Refresh</span>
-                    </button>
                     <button
                         type="button"
                         onClick={openCreateModal}

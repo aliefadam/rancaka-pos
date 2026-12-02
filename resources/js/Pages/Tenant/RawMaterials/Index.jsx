@@ -1,3 +1,4 @@
+import useRefreshOnFocus from '@/Hooks/useRefreshOnFocus';
 import Breadcrumb from '@/Components/Breadcrumb';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 import Select from '@/Components/Select';
@@ -60,12 +61,13 @@ export default function Index({ rawMaterials, filters }) {
 
     const [search, setSearch] = useState(filters.search ?? '');
     const [status, setStatus] = useState(filters.status ?? '');
-    const [refreshing, setRefreshing] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [editingRawMaterial, setEditingRawMaterial] = useState(null);
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const isFirstRun = useRef(true);
+
+    useRefreshOnFocus(!modalOpen && !deleteTarget && !deleting, ['rawMaterials']);
 
     useEffect(() => {
         if (isFirstRun.current) {
@@ -104,14 +106,6 @@ export default function Index({ rawMaterials, filters }) {
     };
 
     const closeModal = () => setModalOpen(false);
-
-    const refresh = () => {
-        setRefreshing(true);
-        router.reload({
-            only: ['rawMaterials'],
-            onFinish: () => setRefreshing(false),
-        });
-    };
 
     const requestDelete = (rawMaterial) => setDeleteTarget(rawMaterial);
 
@@ -152,16 +146,6 @@ export default function Index({ rawMaterials, filters }) {
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2.5">
-                    <button
-                        type="button"
-                        onClick={refresh}
-                        className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-                    >
-                        <i
-                            className={`fi fi-rr-refresh ${refreshing ? 'animate-spin' : ''}`}
-                        />
-                        <span className="hidden sm:inline">Refresh</span>
-                    </button>
                     {can('raw-materials.create') && (
                         <button
                             type="button"

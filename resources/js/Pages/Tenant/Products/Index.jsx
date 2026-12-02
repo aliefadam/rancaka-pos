@@ -1,3 +1,4 @@
+import useRefreshOnFocus from '@/Hooks/useRefreshOnFocus';
 import Breadcrumb from '@/Components/Breadcrumb';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 import Select from '@/Components/Select';
@@ -71,13 +72,14 @@ export default function Index({ products, categories, rawMaterials, filters }) {
 
     const [search, setSearch] = useState(filters.search ?? '');
     const [categoryId, setCategoryId] = useState(filters.category_id ?? '');
-    const [refreshing, setRefreshing] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [importModalOpen, setImportModalOpen] = useState(false);
     const [editingProduct, setEditingProduct] = useState(null);
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const isFirstRun = useRef(true);
+
+    useRefreshOnFocus(!modalOpen && !importModalOpen && !deleteTarget && !deleting, ['products']);
 
     useEffect(() => {
         if (flash?.import_errors?.length) setImportModalOpen(true);
@@ -129,14 +131,6 @@ export default function Index({ products, categories, rawMaterials, filters }) {
 
     const closeModal = () => setModalOpen(false);
 
-    const refresh = () => {
-        setRefreshing(true);
-        router.reload({
-            only: ['products'],
-            onFinish: () => setRefreshing(false),
-        });
-    };
-
     const requestDelete = (product) => setDeleteTarget(product);
 
     const cancelDelete = () => {
@@ -176,16 +170,6 @@ export default function Index({ products, categories, rawMaterials, filters }) {
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2.5">
-                    <button
-                        type="button"
-                        onClick={refresh}
-                        className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-                    >
-                        <i
-                            className={`fi fi-rr-refresh ${refreshing ? 'animate-spin' : ''}`}
-                        />
-                        <span className="hidden sm:inline">Refresh</span>
-                    </button>
                     {can('products.create') && (
                         <button
                             type="button"

@@ -1,3 +1,4 @@
+import useRefreshOnFocus from '@/Hooks/useRefreshOnFocus';
 import Breadcrumb from '@/Components/Breadcrumb';
 import BulkSelectionBar from '@/Components/BulkSelectionBar';
 import Pagination from '@/Components/Pagination';
@@ -36,7 +37,6 @@ export default function Index({
     const toast = useToast();
     const can = usePermission();
     const [search, setSearch] = useState(filters.search ?? '');
-    const [refreshing, setRefreshing] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [editingExpense, setEditingExpense] = useState(null);
     const [selected, setSelected] = useState([]);
@@ -44,6 +44,8 @@ export default function Index({
     const [deleting, setDeleting] = useState(false);
     const [deleteErrors, setDeleteErrors] = useState({});
     const isFirstRun = useRef(true);
+
+    useRefreshOnFocus(!modalOpen && !deleteTarget && !deleting && selected.length === 0, ['expenses', 'monthlyTotal']);
     const selectedExpenses = expenses.data.filter((expense) => selected.includes(expense.id));
     const selectedTotal = selectedExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
     const pageSelectionKey = expenses.data.map((expense) => expense.id).join(',');
@@ -81,14 +83,6 @@ export default function Index({
     const openEditModal = (expense) => {
         setEditingExpense(expense);
         setModalOpen(true);
-    };
-
-    const refresh = () => {
-        setRefreshing(true);
-        router.reload({
-            only: ['expenses', 'monthlyTotal'],
-            onFinish: () => setRefreshing(false),
-        });
     };
 
     const toggleSelected = (id) => setSelected((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
@@ -151,16 +145,6 @@ export default function Index({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2.5">
-                    <button
-                        type="button"
-                        onClick={refresh}
-                        className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-                    >
-                        <i
-                            className={`fi fi-rr-refresh ${refreshing ? 'animate-spin' : ''}`}
-                        />
-                        <span className="hidden sm:inline">Refresh</span>
-                    </button>
                     {can('expenses.create') && (
                         <button
                             type="button"

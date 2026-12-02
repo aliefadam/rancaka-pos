@@ -1,3 +1,4 @@
+import useRefreshOnFocus from '@/Hooks/useRefreshOnFocus';
 import Breadcrumb from '@/Components/Breadcrumb';
 import usePermission from '@/Hooks/usePermission';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -64,13 +65,14 @@ export default function StockPage({
 }) {
     const can = usePermission();
     const [search, setSearch] = useState(filters.search ?? '');
-    const [refreshing, setRefreshing] = useState(false);
     const [inOpen, setInOpen] = useState(false);
     const [adjustOpen, setAdjustOpen] = useState(false);
     const [historyOpen, setHistoryOpen] = useState(false);
     const [historyLoading, setHistoryLoading] = useState(false);
     const [historySearch, setHistorySearch] = useState('');
     const isFirstRun = useRef(true);
+
+    useRefreshOnFocus(!inOpen && !adjustOpen && !historyOpen, ['items']);
     const isHistoryFirstRun = useRef(true);
 
     useEffect(() => {
@@ -128,14 +130,6 @@ export default function StockPage({
         loadHistory(historySearch, 1);
     };
 
-    const refresh = () => {
-        setRefreshing(true);
-        router.reload({
-            only: ['items'],
-            onFinish: () => setRefreshing(false),
-        });
-    };
-
     return (
         <AdminLayout header={title}>
             <Head title={title} />
@@ -176,16 +170,6 @@ export default function StockPage({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
-                    <button
-                        type="button"
-                        onClick={refresh}
-                        className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-                    >
-                        <i
-                            className={`fi fi-rr-refresh ${refreshing ? 'animate-spin' : ''}`}
-                        />
-                        <span className="hidden sm:inline">Refresh</span>
-                    </button>
                     {can(`${permissionKey}.create`) && (
                         <button
                             type="button"

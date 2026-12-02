@@ -1,3 +1,4 @@
+import useRefreshOnFocus from '@/Hooks/useRefreshOnFocus';
 import AdminLayout from '@/Layouts/AdminLayout';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 import Modal from '@/Components/Modal';
@@ -249,12 +250,13 @@ export default function Dashboard({
     sampleData,
 }) {
     const canViewPos = usePermission()('pos.view');
-    const [refreshing, setRefreshing] = useState(false);
     const [tourOpen, setTourOpen] = useState(false);
     const [tourIndex, setTourIndex] = useState(0);
     const [sampleProcessing, setSampleProcessing] = useState(false);
     const [confirmSampleRemoval, setConfirmSampleRemoval] = useState(false);
     const [showAnalysis, setShowAnalysis] = useState(false);
+
+    useRefreshOnFocus(!tourOpen && !sampleProcessing && !confirmSampleRemoval);
 
     useEffect(() => {
         if (!onboarding || window.localStorage.getItem('rancaka-onboarding-tour-seen')) return;
@@ -302,11 +304,6 @@ export default function Dashboard({
         });
     };
 
-    const refresh = () => {
-        setRefreshing(true);
-        router.reload({ onFinish: () => setRefreshing(false) });
-    };
-
     return (
         <AdminLayout header="Beranda">
             <Head title="Beranda" />
@@ -322,15 +319,6 @@ export default function Dashboard({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={refresh}
-                            disabled={refreshing}
-                            aria-label="Perbarui beranda"
-                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-slate-300 hover:text-slate-800 disabled:opacity-60"
-                        >
-                            <i className={`fi fi-rr-refresh ${refreshing ? 'animate-spin' : ''}`} />
-                        </button>
                         {canViewPos && <Link
                             href={route('tenant.pos.index')}
                             className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-indigo-200 transition hover:bg-indigo-700 active:scale-[0.98]"

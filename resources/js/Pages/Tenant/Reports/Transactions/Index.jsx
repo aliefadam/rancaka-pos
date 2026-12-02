@@ -1,3 +1,4 @@
+import useRefreshOnFocus from '@/Hooks/useRefreshOnFocus';
 import Breadcrumb from '@/Components/Breadcrumb';
 import BulkSelectionBar from '@/Components/BulkSelectionBar';
 import Pagination from '@/Components/Pagination';
@@ -118,7 +119,6 @@ export default function Index({ transactions, paymentSummary, filters, limitedTo
     const [showFilters, setShowFilters] = useState(Boolean(
         filters.date_from || filters.date_to || filters.status || filters.payment_method,
     ));
-    const [refreshing, setRefreshing] = useState(false);
     const [detailTransaction, setDetailTransaction] = useState(null);
     const [selected, setSelected] = useState([]);
     const [voidTarget, setVoidTarget] = useState(null);
@@ -126,6 +126,8 @@ export default function Index({ transactions, paymentSummary, filters, limitedTo
     const [voidErrors, setVoidErrors] = useState({});
     const isFirstRun = useRef(true);
     const selectableTransactions = transactions.data.filter(
+
+    useRefreshOnFocus(!detailTransaction && !voidTarget && !voiding && selected.length === 0, ['transactions', 'paymentSummary']);
         (transaction) => transaction.status === 'completed' && transaction.can_be_voided && can('transactions.delete'),
     );
     const selectedTransactions = transactions.data.filter((transaction) => selected.includes(transaction.id));
@@ -176,14 +178,6 @@ export default function Index({ transactions, paymentSummary, filters, limitedTo
             preserveState: true,
             preserveScroll: true,
             replace: true,
-        });
-    };
-
-    const refresh = () => {
-        setRefreshing(true);
-        router.reload({
-            only: ['transactions', 'paymentSummary'],
-            onFinish: () => setRefreshing(false),
         });
     };
 
@@ -272,16 +266,6 @@ export default function Index({ transactions, paymentSummary, filters, limitedTo
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={refresh}
-                    className="flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-                >
-                    <i
-                        className={`fi fi-rr-refresh ${refreshing ? 'animate-spin' : ''}`}
-                    />
-                    <span className="hidden sm:inline">Refresh</span>
-                </button>
             </div>
 
             {limitedToOwnToday && (
