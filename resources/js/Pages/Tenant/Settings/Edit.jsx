@@ -264,9 +264,9 @@ export default function Edit({ tenant }) {
                     </div>
                 </section>
 
-                <section className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm shadow-slate-200/40">
-                    <h2 className="text-base font-semibold text-slate-900">Tampilan &amp; fitur usaha</h2>
-                    <p className="mt-1 text-sm text-slate-500">Atur menu agar sesuai dengan pekerjaan yang paling sering dilakukan.</p>
+                <section className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm shadow-slate-200/40 dark:border-slate-700 dark:bg-slate-900">
+                    <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Tampilan &amp; fitur usaha</h2>
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Atur menu agar sesuai dengan pekerjaan yang paling sering dilakukan.</p>
 
                     <div className="mt-5 grid gap-4 sm:grid-cols-2">
                         <label>
@@ -288,21 +288,21 @@ export default function Edit({ tenant }) {
                         </div>
                     </div>
 
-                    <div className="mt-5 rounded-xl border border-slate-200 p-4">
+                    <div className="mt-5 rounded-xl border border-slate-300 bg-white p-4 dark:border-slate-600 dark:bg-slate-900">
                         <div className="flex items-start gap-3">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600"><i className="fi fi-rr-apps" /></span>
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-800 dark:!bg-indigo-950 dark:!text-indigo-200"><i className="fi fi-rr-apps" /></span>
                             <div>
-                                <p className="text-sm font-semibold text-slate-800">Modul tambahan</p>
-                                <p className="mt-0.5 text-xs leading-5 text-slate-500">Mode Lengkap menampilkan semua modul. Pada Mode Sederhana, pilih hanya yang dibutuhkan.</p>
+                                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Modul tambahan</p>
+                                <p className="mt-0.5 text-xs leading-5 text-slate-700 dark:text-slate-300">Mode Lengkap menampilkan semua modul. Pada Mode Sederhana, pilih hanya yang dibutuhkan.</p>
                             </div>
                         </div>
                         <div className="mt-4 grid gap-2 sm:grid-cols-2">
                             {optionalModules.map((module) => {
                                 const checked = data.interface_mode === 'complete' || data.enabled_modules.includes(module.key);
                                 return (
-                                    <label key={module.key} className={`flex items-start gap-3 rounded-xl border p-3 ${checked ? 'border-indigo-100 bg-indigo-50/50' : 'border-slate-200'}`}>
-                                        <input type="checkbox" checked={checked} disabled={data.interface_mode === 'complete'} onChange={() => toggleModule(module.key)} className="mt-0.5 rounded border-slate-300 text-indigo-600" />
-                                        <span><span className="block text-sm font-semibold text-slate-700">{module.label}</span><span className="mt-0.5 block text-xs leading-5 text-slate-500">{module.description}</span></span>
+                                    <label key={module.key} className={`flex items-start gap-3 rounded-xl border p-3 ${checked ? 'border-indigo-300 bg-indigo-100 dark:!border-indigo-700 dark:!bg-indigo-950' : 'border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900'}`}>
+                                        <input type="checkbox" checked={checked} disabled={data.interface_mode === 'complete'} onChange={() => toggleModule(module.key)} className="mt-0.5 rounded border-slate-300 text-indigo-600 dark:border-slate-600" />
+                                        <span><span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{module.label}</span><span className="mt-0.5 block text-xs leading-5 text-slate-700 dark:text-slate-300">{module.description}</span></span>
                                     </label>
                                 );
                             })}
@@ -484,14 +484,14 @@ export default function Edit({ tenant }) {
                     </p>
 
                     <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                        <div className="flex flex-col rounded-2xl border border-indigo-100 bg-indigo-50/40 p-4">
+                        <div className="flex flex-col rounded-2xl border border-indigo-300 bg-indigo-100 p-4 dark:!border-indigo-700 dark:!bg-indigo-950">
                             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
                                 <i className="fi fi-rr-apps text-lg" />
                             </span>
-                            <h3 className="mt-4 text-sm font-bold text-slate-900">
+                            <h3 className="mt-4 text-sm font-bold text-slate-900 dark:text-slate-100">
                                 Rancaka POS PWA
                             </h3>
-                            <p className="mt-1 flex-1 text-xs leading-5 text-slate-500">
+                            <p className="mt-1 flex-1 text-xs leading-5 text-slate-700 dark:text-slate-300">
                                 Akses POS seperti aplikasi tanpa mengunduh APK.
                             </p>
                             <button
@@ -511,14 +511,14 @@ export default function Edit({ tenant }) {
                             </button>
                         </div>
 
-                        <div className="flex flex-col rounded-2xl border border-amber-100 bg-amber-50/40 p-4">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500 text-white">
+                        <div className="flex flex-col rounded-2xl border border-amber-300 bg-amber-100 p-4 dark:border-amber-700 dark:!bg-amber-950">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-700 text-white dark:bg-amber-500 dark:text-slate-950">
                                 <i className="fi fi-rr-print text-lg" />
                             </span>
-                            <h3 className="mt-4 text-sm font-bold text-slate-900">
+                            <h3 className="mt-4 text-sm font-bold text-slate-900 dark:text-slate-100">
                                 Rancaka Print Android
                             </h3>
-                            <p className="mt-1 flex-1 text-xs leading-5 text-slate-500">
+                            <p className="mt-1 flex-1 text-xs leading-5 text-slate-700 dark:text-slate-300">
                                 Jembatan Bluetooth untuk mencetak struk ke printer thermal.
                             </p>
                             <a
