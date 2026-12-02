@@ -34,7 +34,9 @@ class PosCreditPermissionTest extends TestCase
         [$employee] = $this->employeeWithPermissions(['pos.view']);
         $held = $this->transaction($employee, TransactionStatus::Held);
 
-        $this->actingAs($employee)->post(route('tenant.pos.checkout'), [])->assertForbidden();
+        $this->actingAs($employee)->post(route('tenant.pos.checkout'), [])
+            ->assertForbidden()
+            ->assertSee('href="'.route('tenant.pos.index').'"', false);
         $this->actingAs($employee)->post(route('tenant.pos.hold'), [])->assertForbidden();
         $this->actingAs($employee)->delete(route('tenant.pos.held.destroy', $held))->assertForbidden();
     }

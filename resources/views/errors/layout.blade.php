@@ -172,7 +172,9 @@
 <body>
     @php
         $isAuthenticated = auth()->check();
-        $homeUrl = route('home');
+        $homeUrl = auth()->user()?->isEmployee()
+            ? route(\App\Support\PermissionCatalog::firstAccessibleRoute(auth()->user()))
+            : route('home');
     @endphp
     <main class="shell">
         <div class="grid" aria-hidden="true"></div>

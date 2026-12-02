@@ -18,7 +18,7 @@ class PermissionViewAccessTest extends TestCase
     {
         foreach (PermissionCatalog::menus() as $menu) {
             $this->assertSame('view', $menu['actions'][0]['key']);
-            $this->assertSame('Lihat', $menu['actions'][0]['label']);
+            $this->assertSame($menu['key'] === 'pos' ? 'Buka kasir' : 'Lihat', $menu['actions'][0]['label']);
             $this->assertContains("{$menu['key']}.view", PermissionCatalog::keys());
         }
     }
