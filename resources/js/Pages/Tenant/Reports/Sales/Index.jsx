@@ -98,8 +98,8 @@ export default function Index({ filters, outletScope, periodLabel, summary, topP
                     rows={topProducts.map(({ name, sold, revenue }) => ({ key: name, label: name, detail: `${number(sold)} terjual`, revenue }))} />
                 <SalesList title="Cara pembayaran"
                     rows={paymentMethods.map(({ method, label, transactions, revenue }) => ({ key: method, label, detail: `${number(transactions)} transaksi`, revenue }))} />
-                <SalesList title={`Penjualan per ${units[granularity]}`} emptyMessage="Belum ada penjualan pada periode ini."
-                    rows={chart.map(({ key, label, transactions, revenue }) => ({ key, label, detail: `${number(transactions)} transaksi`, revenue }))} />
+                <SalesList title={`Penjualan per ${units[granularity]}`} emptyMessage="Belum ada transaksi pada periode ini."
+                    rows={(hourly ? chart.filter(({ transactions }) => transactions > 0) : chart).map(({ key, label, transactions, revenue }) => ({ key, label, detail: `${number(transactions)} transaksi`, revenue }))} />
             </div>
         </AdminLayout>
     );

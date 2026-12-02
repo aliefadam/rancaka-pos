@@ -31,9 +31,11 @@
     <table>
         <thead><tr><th>Waktu</th><th class="money">Transaksi</th><th class="money">Omzet</th></tr></thead>
         <tbody>
-        @foreach ($props['chart'] as $row)
+        @forelse (collect($props['chart'])->filter(fn ($row) => $props['granularity'] !== 'hourly' || $row['transactions'] > 0) as $row)
             <tr><td>{{ $row['label'] }}</td><td class="money">{{ number_format($row['transactions'], 0, ',', '.') }}</td><td class="money">Rp {{ number_format($row['revenue'], 0, ',', '.') }}</td></tr>
-        @endforeach
+        @empty
+            <tr><td colspan="3">Belum ada transaksi pada periode ini.</td></tr>
+        @endforelse
         </tbody>
     </table>
 @endsection

@@ -15,9 +15,11 @@
     <table>
         <thead><tr><th>Waktu</th><th class="money">Uang masuk</th><th class="money">Biaya</th><th class="money">Untung bersih</th></tr></thead>
         <tbody>
-        @foreach ($props['chart'] as $row)
+        @forelse (collect($props['chart'])->filter(fn ($row) => $props['chartMeta']['granularityLabel'] !== 'Jam' || $row['transactions'] > 0 || $row['expenses'] != 0) as $row)
             <tr><td>{{ $row['fullLabel'] }}</td><td class="money">Rp {{ number_format($row['revenue'], 0, ',', '.') }}</td><td class="money">Rp {{ number_format($row['operatingExpenses'], 0, ',', '.') }}</td><td class="money">{{ $row['netProfit'] < 0 ? '-' : '' }}Rp {{ number_format(abs($row['netProfit']), 0, ',', '.') }}</td></tr>
-        @endforeach
+        @empty
+            <tr><td colspan="4">Belum ada transaksi pada periode ini.</td></tr>
+        @endforelse
         </tbody>
     </table>
 @endsection

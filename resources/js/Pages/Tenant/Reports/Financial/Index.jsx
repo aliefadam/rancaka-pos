@@ -317,7 +317,7 @@ export default function Index({
             </section>
 
             <BreakdownTable
-                rows={chart}
+                rows={hourly ? chart.filter((row) => row.transactions > 0 || row.expenses !== 0) : chart}
                 granularityLabel={chartMeta.granularityLabel}
             />
 
@@ -519,11 +519,14 @@ function BreakdownTable({ rows, granularityLabel }) {
                 <h3 className="text-sm font-semibold text-slate-900">
                     Rincian per {granularityLabel}
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-400">
-                    Breakdown angka yang membentuk ringkasan periode terpilih.
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-300">
+                    Rincian angka yang membentuk ringkasan periode ini.
                 </p>
             </div>
-            <div className="scrollbar-thin hidden max-h-[32rem] overflow-auto md:block">
+            {rows.length === 0 && (
+                <p className="px-5 py-4 text-sm text-slate-600 dark:text-slate-300">Belum ada transaksi pada periode ini.</p>
+            )}
+            <div className={rows.length ? 'scrollbar-thin hidden max-h-[32rem] overflow-auto md:block' : 'hidden'}>
                 <table className="w-full min-w-[760px] text-left text-sm">
                     <thead className="sticky top-0 z-10 bg-slate-50/95 backdrop-blur">
                         <tr className="border-b border-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -562,7 +565,7 @@ function BreakdownTable({ rows, granularityLabel }) {
                     </tbody>
                 </table>
             </div>
-            <div className="scrollbar-thin max-h-[32rem] divide-y divide-slate-100 overflow-y-auto md:hidden">
+            <div className={rows.length ? 'scrollbar-thin max-h-[32rem] divide-y divide-slate-100 overflow-y-auto md:hidden' : 'hidden'}>
                 {rows.map((row) => (
                     <article key={row.key} className="p-4">
                         <div className="flex items-start justify-between gap-3">

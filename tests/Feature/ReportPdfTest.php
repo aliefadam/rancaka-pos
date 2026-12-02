@@ -5,12 +5,17 @@ namespace Tests\Feature;
 use App\Enums\PaymentMethod;
 use App\Enums\TransactionStatus;
 use App\Enums\UserRole;
+use App\Http\Controllers\Tenant\Reports\FinancialReportController;
+use App\Http\Controllers\Tenant\Reports\SalesReportController;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\ReportOutletScopeService;
+use App\Services\ReportPeriodService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Mockery;
 use Tests\TestCase;
 
@@ -49,6 +54,38 @@ class ReportPdfTest extends TestCase
             ]));
             $pdf->assertOk()->assertHeader('content-type', 'application/pdf')->assertDownload($filename);
             $this->assertStringStartsWith('%PDF-', $pdf->getContent());
+            $this->assertLessThan(200000, strlen($pdf->getContent()), "Ukuran PDF {$type} melewati 200 KB");
+        }
+    }
+
+    public function test_daily_pdf_is_small_and_lists_only_hours_with_activity(): void
+    {
+        $tenant = Tenant::factory()->create(['name' => 'Toko Harian']);
+        $owner = User::factory()->create(['tenant_id' => $tenant->id, 'role' => UserRole::Owner]);
+        $this->sale($owner, 75000, '2026-10-15 10:00:00');
+
+        foreach (['financial', 'sales'] as $type) {
+            $request = Request::create('/', 'GET', ['period' => 'daily', 'date' => '2026-10-15']);
+            $request->setUserResolver(fn () => $owner);
+            $controller = $type === 'financial'
+                ? app(FinancialReportController::class)
+                : app(SalesReportController::class);
+            $props = $controller->reportData($request, app(ReportOutletScopeService::class), app(ReportPeriodService::class));
+            $this->assertCount(24, $props['chart']);
+            $data = ['store' => $tenant->name, 'props' => $props];
+            $html = view('reports.'.$type, $data)->render();
+            $this->assertStringContainsString('10:00', $html);
+            $this->assertStringNotContainsString('09:00', $html);
+            $this->assertStringContainsString('Rp 75.000', $html);
+            $emptyProps = $props;
+            $emptyProps['chart'] = collect($props['chart'])->map(fn ($row) => array_merge((array) $row, ['transactions' => 0, 'expenses' => 0]))->all();
+            $this->assertStringContainsString('Belum ada transaksi pada periode ini.', view('reports.'.$type, ['store' => $tenant->name, 'props' => $emptyProps])->render());
+            $before = Pdf::loadView('reports.'.$type, $data)->setOption('isFontSubsettingEnabled', false)->output();
+            $after = $this->actingAs($owner)->get(route("tenant.reports.{$type}.pdf", $request->query()));
+            $after->assertOk()->assertHeader('content-type', 'application/pdf');
+            $this->assertLessThan(200000, strlen($after->getContent()));
+            $this->assertLessThan(strlen($before), strlen($after->getContent()));
+            fwrite(STDERR, "PDF {$type}: ".strlen($before).' -> '.strlen($after->getContent())." byte\n");
         }
     }
 

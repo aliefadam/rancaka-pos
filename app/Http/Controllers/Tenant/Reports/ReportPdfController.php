@@ -26,6 +26,6 @@ class ReportPdfController extends Controller
         return Pdf::loadView('reports.'.$view, [
             'store' => $request->user()->tenant->name,
             'props' => $props,
-        ])->download($filename);
+        ])->setOption('isFontSubsettingEnabled', true)->download($filename);
     }
 }
