@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 26, Belum 3)
+- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 27, Belum 2)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -30,8 +30,8 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 |---|---|---|---|---|
 | Tinggi | 15 | 1 | 0 | 16 |
 | Sedang | 6 | 17 | 0 | 23 |
-| Rendah | 0 | 8 | 3 | 11 |
-| **Total** | 21 | 26 | 3 | 50 |
+| Rendah | 0 | 9 | 2 | 11 |
+| **Total** | 21 | 27 | 2 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -108,10 +108,11 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BHS-02 — Hapus sisa bahasa Inggris
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Rendah
 - Kriteria diterima: Tidak ada lagi "Breakdown", "aging", "Export Ringkasan", "Valuasi stok", "tenant", "Outstanding", "Void"
 - Catatan: Outstanding & Void juga di PJB-01 dan AKS-02
+- Implementasi: Teks pengguna laporan belanja, pengaturan, karyawan, tagihan, akun, dan jaringan toko memakai istilah Indonesia seperti umur hutang, nilai persediaan, Unduh, toko, dan Cetak otomatis. Contoh isian memakai Contoh:. Status internal dan nama route tidak diubah. Diuji di tenant-language.test.mjs.
 
 #### BHS-03 — Contoh isian sesuai jenis usaha
 
@@ -479,3 +480,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | NAV-07: Tombol Refresh manual dihapus dari delapan halaman biasa. useRefreshOnFocus memuat ulang data ringan saat jendela kembali fokus tanpa mengganggu navigasi, isian aktif, atau modal/form terbuka; sinkronisasi printer tidak diubah. Diuji di refresh-on-focus.test.mjs. Status Perlu diuji. |
 | 2 Des 2026 | BHS-05: Seluruh isian tanggal halaman tenant dan ReportPeriodPicker memakai LocalizedDateInput dengan tampilan dd/mm/yyyy dan nilai server Y-m-d. Isian dapat dikosongkan, menghormati batas tanggal dan disabled, serta meneruskan atribut aksesibilitas. Diuji di localized-date-input.test.mjs. Status Perlu diuji. |
 | 2 Des 2026 | NAV-05: Menu Produk & Stok kini memiliki satu entri Bahan baku dengan tab Data bahan dan Stok bahan; menu Stok khusus produk. Kedua URL lama dan izin terpisah tetap berlaku, termasuk tautan Perlu Perhatian dari Beranda. Diuji di PermissionViewAccessTest.php dan raw-material-navigation.test.mjs. Status Perlu diuji. |
+| 2 Des 2026 | BHS-02: Teks pengguna laporan belanja, pengaturan, karyawan, tagihan, akun, dan jaringan toko memakai istilah Indonesia seperti umur hutang, nilai persediaan, Unduh, toko, dan Cetak otomatis. Contoh isian memakai Contoh:. Status internal dan nama route tidak diubah. Diuji di tenant-language.test.mjs. Status Perlu diuji. |

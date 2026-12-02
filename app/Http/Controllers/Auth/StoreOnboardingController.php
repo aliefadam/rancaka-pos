@@ -48,7 +48,7 @@ class StoreOnboardingController extends Controller
             'network_code' => ['nullable', 'required_if:account_type,branch', 'string', 'regex:/^[A-Z0-9_-]{4,30}$/', Rule::exists('tenants', 'branch_network_code')->where('tenant_type', 'central')->where('status', 'active')],
         ], [
             'referral_code.exists' => 'Kode referral tidak ditemukan atau sudah tidak aktif.',
-            'network_code.exists' => 'Kode jaringan tidak ditemukan atau tenant pusat tidak aktif.',
+            'network_code.exists' => 'Kode jaringan tidak ditemukan atau toko pusat tidak aktif.',
         ]);
 
         if ($data['account_type'] === 'branch' && ! empty($data['referral_code'])) {

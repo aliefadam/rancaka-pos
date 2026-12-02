@@ -39,7 +39,7 @@ class ImpersonationController extends Controller
         $owner = $tenant->owner()->first();
         if (! $owner) {
             throw ValidationException::withMessages([
-                'impersonation' => 'Tenant ini belum memiliki akun owner untuk digunakan.',
+                'impersonation' => 'Toko ini belum memiliki akun pemilik yang bisa digunakan.',
             ]);
         }
 

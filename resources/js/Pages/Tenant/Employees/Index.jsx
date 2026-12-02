@@ -96,7 +96,7 @@ export default function Index({ employees, filters, roles }) {
                         Manajemen Karyawan
                     </h2>
                     <p className="mt-1 text-sm text-slate-500">
-                        Kelola akun login karyawan pada tenant Anda.
+                        Kelola akun masuk karyawan di toko Anda.
                     </p>
                 </div>
 

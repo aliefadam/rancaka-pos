@@ -232,7 +232,7 @@ export default function Index({ subscription, billing, paymentSettings, networkR
                             </span>
                         </div>
                     ))}
-                    {subscription.invoices.length === 0 && <p className="px-5 py-10 text-center text-sm text-slate-400">Belum ada invoice untuk tenant ini.</p>}
+                    {subscription.invoices.length === 0 && <p className="px-5 py-10 text-center text-sm text-slate-400">Belum ada tagihan untuk toko ini.</p>}
                 </section>
             </div>
         </AdminLayout>

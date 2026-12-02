@@ -122,7 +122,7 @@ class BranchNetworkController extends Controller
         $data = $request->validate([
             'network_code' => ['required', 'regex:/^[A-Z0-9_-]{4,30}$/', Rule::exists('tenants', 'branch_network_code')->where('tenant_type', 'central')->where('status', 'active')],
             'reason' => ['nullable', 'string', 'max:1000'],
-        ], ['network_code.exists' => 'Kode jaringan tidak ditemukan atau tenant pusat tidak aktif.']);
+        ], ['network_code.exists' => 'Kode jaringan tidak ditemukan atau toko pusat tidak aktif.']);
         $parent = Tenant::query()->where('branch_network_code', $data['network_code'])->firstOrFail();
         $network->requestJoin($parent, $tenant, $request->user(), $data['reason'] ?? null);
 

@@ -18,7 +18,7 @@ class BillingController extends Controller
 {
     public function index(Request $request, BranchNetworkService $network, SubscriptionLifecycleService $lifecycle): Response
     {
-        abort_unless($request->user()->tenant?->status === 'active', 403, 'Tenant tidak aktif.');
+        abort_unless($request->user()->tenant?->status === 'active', 403, 'Toko tidak aktif.');
         $tenant = $request->user()->tenant;
         $network->syncDueTransitions($tenant);
         $tenant->subscription()->firstOrCreate([], [
@@ -58,7 +58,7 @@ class BillingController extends Controller
     public function submit(Request $request, BillingInvoice $invoice, OptimizedUploadService $uploads, BranchNetworkService $network): RedirectResponse
     {
         if ($network->paymentIsCentralized($request->user()->tenant)) {
-            abort(403, 'Pembayaran subscription cabang ditangani tenant pusat.');
+            abort(403, 'Pembayaran langganan cabang ditangani toko pusat.');
         }
         abort_unless($invoice->tenant_id === $request->user()->tenant_id && in_array($invoice->status, ['open', 'rejected']), 403);
         $data = $request->validate([

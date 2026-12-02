@@ -15,7 +15,7 @@ class EnsureTenantSubscriptionActive
         $user = $request->user();
         $tenant = $user?->tenant;
 
-        abort_unless($tenant && $tenant->status === 'active', 403, 'Tenant tidak aktif.');
+        abort_unless($tenant && $tenant->status === 'active', 403, 'Toko tidak aktif.');
 
         app(SubscriptionLifecycleService::class)->sync($tenant->subscription);
 

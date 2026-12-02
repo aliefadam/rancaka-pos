@@ -54,7 +54,7 @@ class LoginRequest extends FormRequest
             Auth::guard('web')->logout();
 
             throw ValidationException::withMessages([
-                'username' => 'Tenant sedang dinonaktifkan. Hubungi administrator.',
+                'username' => 'Toko sedang dinonaktifkan. Hubungi pengelola.',
             ]);
         }
 

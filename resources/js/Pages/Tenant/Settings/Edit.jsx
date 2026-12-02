@@ -233,7 +233,7 @@ export default function Edit({ tenant }) {
                                 onChange={(e) =>
                                     setData('phone', e.target.value)
                                 }
-                                placeholder="cth. 0812xxxxxxx"
+                                placeholder="Contoh: 0812xxxxxxx"
                                 className="block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                             />
                             {errors.phone && (
@@ -446,7 +446,7 @@ export default function Edit({ tenant }) {
                             onChange={(e) =>
                                 setData('receipt_footer', e.target.value)
                             }
-                            placeholder="cth. Terima kasih atas kunjungan Anda!"
+                            placeholder="Contoh: Terima kasih atas kunjungan Anda!"
                             className="block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                         />
                         {errors.receipt_footer && (
@@ -464,7 +464,7 @@ export default function Edit({ tenant }) {
                             />
                             <span>
                                 <span className="block text-sm font-semibold text-slate-800">
-                                    Auto cetak setelah transaksi berhasil
+                                    Cetak otomatis setelah transaksi berhasil
                                 </span>
                                 <span className="mt-0.5 block text-xs text-slate-500">
                                     POS otomatis membuka Rancaka Print setelah pembayaran sukses.

@@ -43,10 +43,10 @@ class BranchNetworkService
             throw ValidationException::withMessages(['branch_network_code' => 'Kode jaringan harus 4–30 karakter dan hanya berisi huruf, angka, dash, atau underscore.']);
         }
         if (Tenant::query()->where('branch_network_code', $code)->whereKeyNot($tenant->id)->exists()) {
-            throw ValidationException::withMessages(['branch_network_code' => 'Kode jaringan sudah digunakan tenant lain.']);
+            throw ValidationException::withMessages(['branch_network_code' => 'Kode jaringan sudah digunakan toko lain.']);
         }
         if ($tenant->isBranch() || $tenant->currentBranchRelationship()->exists()) {
-            throw ValidationException::withMessages(['branch_network_code' => 'Tenant cabang tidak dapat menjadi pusat jaringan.']);
+            throw ValidationException::withMessages(['branch_network_code' => 'Toko cabang tidak dapat menjadi pusat jaringan.']);
         }
         $tenant->update(['tenant_type' => 'central', 'branch_network_code' => $code]);
 
@@ -64,7 +64,7 @@ class BranchNetworkService
                 throw ValidationException::withMessages(['network_code' => 'Struktur jaringan tidak valid. Relasi hanya boleh satu tingkat.']);
             }
             if ($branch->parentRelationships()->whereIn('status', TenantBranchRelationship::OPEN_STATUSES)->exists()) {
-                throw ValidationException::withMessages(['network_code' => 'Tenant sudah mempunyai pengajuan atau relasi jaringan aktif.']);
+                throw ValidationException::withMessages(['network_code' => 'Toko sudah mempunyai pengajuan atau hubungan jaringan aktif.']);
             }
             if (! $parent->branch_network_code) {
                 throw ValidationException::withMessages(['network_code' => 'Kode jaringan pusat tidak aktif.']);
@@ -77,7 +77,7 @@ class BranchNetworkService
                 'status' => 'pending_parent_approval',
                 'requested_at' => now(),
                 'reason' => $reason,
-                'note' => $newBranch ? 'Pendaftaran tenant baru sebagai cabang.' : 'Tenant mandiri mengajukan bergabung.',
+                'note' => $newBranch ? 'Pendaftaran toko baru sebagai cabang.' : 'Toko mandiri mengajukan bergabung.',
             ]);
             $relationship->histories()->create(['to_status' => 'pending_parent_approval', 'changed_by' => $actor?->id, 'reason' => $reason]);
             if ($newBranch) {
@@ -137,7 +137,7 @@ class BranchNetworkService
                 $hasPending = SubscriptionPayment::query()->where('tenant_id', $relationship->branch_tenant_id)->where('status', 'pending')->exists();
                 $hasArrears = BillingInvoice::query()->where('tenant_id', $relationship->branch_tenant_id)->whereIn('status', ['open', 'rejected'])->where('due_at', '<', now())->exists();
                 if ($hasPending || $hasArrears) {
-                    throw ValidationException::withMessages(['relationship' => 'Tenant masih mempunyai pembayaran pending atau tagihan tertunggak.']);
+                    throw ValidationException::withMessages(['relationship' => 'Toko masih punya pembayaran yang menunggu pemeriksaan atau tagihan yang sudah jatuh tempo.']);
                 }
             }
 
@@ -195,7 +195,7 @@ class BranchNetworkService
             $effective = $end?->isFuture() ? $end->copy() : now();
             $relationship->update(['detach_effective_at' => $effective, 'note' => $reason]);
             $this->transition($relationship, 'detached_pending', $actor, $reason);
-            $relationship->branchTenant->owner?->notify(new BranchNetworkNotification(['kind' => 'detach_scheduled', 'title' => 'Pelepasan cabang dijadwalkan', 'message' => 'Cabang menjadi tenant mandiri pada '.$effective->translatedFormat('d M Y').'.']));
+            $relationship->branchTenant->owner?->notify(new BranchNetworkNotification(['kind' => 'detach_scheduled', 'title' => 'Pelepasan cabang dijadwalkan', 'message' => 'Cabang menjadi toko mandiri pada '.$effective->translatedFormat('d M Y').'.']));
 
             return $relationship->fresh();
         });
@@ -211,7 +211,7 @@ class BranchNetworkService
             $effective = $end?->isFuture() ? $end->copy() : now();
             $relationship->update(['requested_exit_at' => now(), 'reason' => $reason, 'detach_effective_at' => $effective]);
             $this->transition($relationship, 'detached_pending', $actor, $reason);
-            $relationship->branchTenant->owner?->notify(new BranchNetworkNotification(['kind' => 'detach_scheduled', 'title' => 'Pelepasan cabang dijadwalkan', 'message' => 'Pusat menjadwalkan cabang menjadi tenant mandiri pada '.$effective->translatedFormat('d M Y').'.']));
+            $relationship->branchTenant->owner?->notify(new BranchNetworkNotification(['kind' => 'detach_scheduled', 'title' => 'Pelepasan cabang dijadwalkan', 'message' => 'Pusat menjadwalkan cabang menjadi toko mandiri pada '.$effective->translatedFormat('d M Y').'.']));
 
             return $relationship->fresh();
         });

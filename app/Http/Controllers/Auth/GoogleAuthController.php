@@ -43,7 +43,7 @@ class GoogleAuthController extends Controller
                 return redirect()->route('register')->withErrors(['referral_code' => 'Pendaftaran cabang tidak dapat menggunakan referral sales.']);
             }
             if (! $networkCode || ! Tenant::query()->where('branch_network_code', $networkCode)->where('tenant_type', 'central')->where('status', 'active')->exists()) {
-                return redirect()->route('register')->withErrors(['network_code' => 'Kode jaringan tidak ditemukan atau tenant pusat tidak aktif.']);
+                return redirect()->route('register')->withErrors(['network_code' => 'Kode jaringan tidak ditemukan atau toko pusat tidak aktif.']);
             }
             $request->session()->put(['registration_account_type' => 'branch', 'registration_network_code' => $networkCode]);
         } else {
@@ -99,7 +99,7 @@ class GoogleAuthController extends Controller
         }
 
         if ($user->tenant && $user->tenant->status !== 'active') {
-            return redirect()->route('login')->with('status', 'Tenant sedang dinonaktifkan. Hubungi administrator.');
+            return redirect()->route('login')->with('status', 'Toko sedang dinonaktifkan. Hubungi pengelola.');
         }
 
         Auth::login($user, true);
