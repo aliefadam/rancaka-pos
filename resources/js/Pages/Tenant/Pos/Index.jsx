@@ -615,9 +615,14 @@ export default function Index({
         router.post(route('tenant.pos.checkout'), buildPayload(), {
             preserveScroll: true,
             onSuccess: () => {
+                const initialPayment = paymentMethod === 'credit' ? Math.min(Number(creditInitialPayment || 0), total) : null;
                 clearCart();
                 setMobileCartOpen(false);
-                toast.success('Pembayaran berhasil.');
+                toast.success(
+                    paymentMethod === 'credit' && initialPayment === 0
+                        ? `Bon tercatat. Sisa hutang ${formatRupiah(total)}.`
+                        : 'Pembayaran berhasil.',
+                );
             },
             onError: (errors) =>
                 toast.error(

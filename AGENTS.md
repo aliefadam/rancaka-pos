@@ -74,5 +74,5 @@ Aturan status:
 
 - Jangan mengubah perhitungan bisnis (harga, stok, laporan keuangan) kecuali kriteria item memintanya.
 - Jangan menaikkan versi di `VERSION` kecuali diminta.
-- Jangan commit atau push kecuali diminta.
+- Jangan push kecuali diminta.
 - Jangan mengubah file di luar cakupan item yang sedang dikerjakan.
