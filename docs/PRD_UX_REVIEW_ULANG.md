@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 28, Belum 1)
+- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 29, Belum 0)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -30,8 +30,8 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 |---|---|---|---|---|
 | Tinggi | 15 | 1 | 0 | 16 |
 | Sedang | 6 | 17 | 0 | 23 |
-| Rendah | 0 | 10 | 1 | 11 |
-| **Total** | 21 | 28 | 1 | 50 |
+| Rendah | 0 | 11 | 0 | 11 |
+| **Total** | 21 | 29 | 0 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -155,10 +155,12 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BHS-08 — Nomor versi dinaikkan
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Rendah
-- Kriteria diterima: Versi aplikasi berubah setiap rilis perbaikan
-- Catatan: Masih v1.2.1
+- Kriteria diterima: Versi aplikasi berubah setiap rilis perbaikan; rilis ini memakai 1.3.0 pada seluruh penyimpanan versi aktif web dan Android, memiliki catatan pembaruan, serta menjelaskan kewajiban membangun ulang dan memasang APK Android.
+- Catatan: Sebelumnya v1.2.1; keputusan pemilik: rilis v1.3.0.
+- Keputusan: Paket perbaikan UX ini dirilis sebagai v1.3.0 (`MINOR`) karena menambahkan kemampuan baru yang tetap kompatibel. Catatan rilis mengikuti `docs/PRD_SYSTEM_UPDATES_AND_RELEASE_NOTES.md` tanpa membangun sistem rilis baru.
+- Implementasi: Versi web dinaikkan melalui sumber tunggal `VERSION`; versi aplikasi cetak Android diselaraskan ke `versionName 1.3.0` dan `versionCode 3`; halaman Versi Aplikasi serta dokumen catatan rilis menjelaskan perubahan bagi pemilik toko. Sinkronisasi diuji di `tests/Unit/ApplicationVersionTest.php`; akses halaman tetap diuji di `ApplicationVersionPageTest.php`. APK Android wajib dibangun ulang dan dipasang terpisah; APK tidak dibangun pada pekerjaan ini.
 
 ### Beranda
 
@@ -483,3 +485,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | NAV-05: Menu Produk & Stok kini memiliki satu entri Bahan baku dengan tab Data bahan dan Stok bahan; menu Stok khusus produk. Kedua URL lama dan izin terpisah tetap berlaku, termasuk tautan Perlu Perhatian dari Beranda. Diuji di PermissionViewAccessTest.php dan raw-material-navigation.test.mjs. Status Perlu diuji. |
 | 2 Des 2026 | BHS-02: Teks pengguna laporan belanja, pengaturan, karyawan, tagihan, akun, dan jaringan toko memakai istilah Indonesia seperti umur hutang, nilai persediaan, Unduh, toko, dan Cetak otomatis. Contoh isian memakai Contoh:. Status internal dan nama route tidak diubah. Diuji di tenant-language.test.mjs. Status Perlu diuji. |
 | 2 Des 2026 | BRD-03: Beranda mengingatkan sesi kasir toko sendiri yang masih terbuka sejak sebelum hari ini Asia/Jakarta saat sesi diwajibkan dan pengguna boleh melihat laporan sesi. Status Perlu diuji. |
+| 2 Des 2026 | BHS-08: Versi web dan aplikasi cetak Android diselaraskan ke v1.3.0; catatan pembaruan ditambahkan ke halaman Versi Aplikasi dan dokumen rilis. APK Android masih harus dibangun ulang. Tes fokus versi/Beranda 20 lulus (319 asersi), build dan Pint lulus; suite penuh 278 tes: 260 lulus, tetap 15 gagal + 3 error pada Auth, Profile, Example. Status Perlu diuji. |

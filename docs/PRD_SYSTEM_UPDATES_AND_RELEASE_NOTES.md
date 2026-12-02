@@ -280,6 +280,18 @@ Perubahan yang belum masuk produksi boleh digabungkan ke draft versi yang sama. 
 
 Versi awal yang menjadi contoh penerapan PRD ini:
 
+### v1.3.0 — Kasir dan pengelolaan toko lebih mudah (2 Desember 2026)
+
+- **Baru:** Foto dan pencarian barcode di Kasir, pembuatan kategori dari form produk, serta izin kasir yang lebih terperinci.
+- **Peningkatan:** Pembatalan transaksi dan struknya diperjelas; isian produk, bahan baku, belanja stok, dan biaya dirapikan. Cek stok dipandu tiga tahap dan belanja stok mengingatkan isian belum disimpan.
+- **Peningkatan:** Menu bahan baku disatukan, Laporan Penjualan memiliki halaman sendiri, dan laporan Penjualan/Untung-Rugi dapat diunduh sebagai PDF atau dibagikan lewat WhatsApp.
+- **Perbaikan:** Beranda mengingatkan bahan baku menipis dan sesi kasir wajib yang masih terbuka dari hari sebelumnya sesuai izin. Tanggal, bahasa Indonesia, dan keterbacaan mode gelap dirapikan.
+- **Perlu perhatian:** Aplikasi cetak Android harus dibangun ulang dan APK baru dipasang untuk memperoleh penanda TRANSAKSI DIBATALKAN pada struk. Sumber Android memakai `versionName 1.3.0`, `versionCode 3`; APK tidak dibangun dalam pekerjaan BHS-08.
+
+Klasifikasi: `MINOR`, karena mencakup kemampuan baru yang tetap kompatibel. Catatan pengguna tersedia di halaman bersama **Versi Aplikasi**; sistem publikasi/notifikasi/basis data rilis dalam PRD ini belum diimplementasikan oleh BHS-08.
+
+Audit versi: `VERSION` menjadi sumber versi web melalui `config/app.php` dan properti Inertia; Android memiliki versi paket tersendiri di `print-bridge-android/app/build.gradle`. `ApplicationVersion::DEFAULT = 1.0.0` hanya cadangan saat file tidak ada, bukan versi aktif. `package.json` tidak memiliki versi aplikasi sehingga tidak ditambah penyimpanan ganda. Versi historis, contoh, dan dependensi dipertahankan.
+
 ### v1.2.1 — Perbaikan branding aplikasi
 
 - **Perbaikan — Simpan branding:** Tombol Simpan Branding kini mengirim Logo Light, Logo Dark/White, dan Logo Aplikasi dengan benar tanpa berhenti akibat kesalahan JavaScript.

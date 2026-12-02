@@ -9,6 +9,17 @@ use PHPUnit\Framework\TestCase;
 
 class ApplicationVersionTest extends TestCase
 {
+    public function test_release_version_matches_android_bridge_and_release_notes(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $version = ApplicationVersion::read("{$root}/VERSION");
+        $androidBuild = (string) file_get_contents("{$root}/print-bridge-android/app/build.gradle");
+        $versionPage = (string) file_get_contents("{$root}/resources/js/Pages/Version/Index.jsx");
+
+        $this->assertMatchesRegularExpression('/^\s*versionName \''.preg_quote($version, '/').'\'\s*$/m', $androidBuild);
+        $this->assertStringContainsString("Catatan pembaruan v{$version}", $versionPage);
+    }
+
     #[DataProvider('versionBumps')]
     public function test_it_bumps_semantic_versions(string $current, string $level, string $expected): void
     {
