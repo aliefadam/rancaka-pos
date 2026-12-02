@@ -237,9 +237,13 @@ export default function CartPanel({
                                         className="rounded-xl border border-slate-100 p-3 transition"
                                     >
                                         <div className="flex items-start gap-3">
-                                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-xs font-semibold text-indigo-600">
-                                                {initials(item.name)}
-                                            </span>
+                                            {item.image_url ? (
+                                                <img src={item.image_url} alt="" className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain dark:bg-slate-900" />
+                                            ) : (
+                                                <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-xs font-semibold text-indigo-600 dark:bg-slate-800 dark:text-indigo-300">
+                                                    {initials(item.name)}
+                                                </span>
+                                            )}
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-start justify-between gap-2">
                                                     <p className="truncate text-sm font-medium text-slate-800">
