@@ -103,7 +103,7 @@ export default function Show({ opname, summary, canPost }) {
     return (
         <AdminLayout header="Detail Cek Stok">
             <Head title={`Cek Stok ${opname.number}`} />
-            <Breadcrumb items={[{ label: 'Stok' }, { label: 'Cek Stok', href: route('tenant.stock-opnames.index') }, { label: opname.number }]} />
+            <Breadcrumb items={[{ label: 'Produk & Stok' }, { label: 'Cek stok', href: route('tenant.stock-opnames.index') }, { label: opname.number }]} />
 
             <section className="relative overflow-hidden rounded-3xl bg-slate-950 px-6 py-7 text-white shadow-xl shadow-slate-300/30 sm:px-8">
                 <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full border-[34px] border-sky-400/10" />

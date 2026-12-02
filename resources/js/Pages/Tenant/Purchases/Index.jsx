@@ -80,7 +80,7 @@ export default function Index({
         <AdminLayout header="Belanja Stok">
             <Head title="Belanja Stok" />
             <Breadcrumb
-                items={[{ label: 'Transaksi' }, { label: 'Belanja Stok' }]}
+                items={[{ label: 'Belanja & Biaya' }, { label: 'Belanja stok' }]}
             />
             <div className="space-y-5">
                 <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

@@ -257,7 +257,7 @@ export default function Index({ transactions, paymentSummary, filters, limitedTo
             <Head title="Riwayat Transaksi" />
 
             <Breadcrumb
-                items={[{ label: 'Laporan' }, { label: 'Riwayat Transaksi' }]}
+                items={[{ label: 'Kasir' }, { label: 'Riwayat transaksi' }]}
             />
 
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

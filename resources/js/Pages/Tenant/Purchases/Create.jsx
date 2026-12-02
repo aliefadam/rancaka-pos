@@ -160,8 +160,9 @@ export default function Create({
             <Head title="Catat Belanja Stok" />
             <Breadcrumb
                 items={[
+                    { label: 'Belanja & Biaya' },
                     {
-                        label: 'Belanja Stok',
+                        label: 'Belanja stok',
                         href: route('tenant.purchases.index'),
                     },
                     { label: 'Catat baru' },

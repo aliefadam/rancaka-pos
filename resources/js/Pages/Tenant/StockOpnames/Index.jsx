@@ -61,7 +61,7 @@ export default function Index({ opnames, filters, hasActiveSession }) {
     return (
         <AdminLayout header="Cek Stok">
             <Head title="Cek Stok" />
-            <Breadcrumb items={[{ label: 'Stok' }, { label: 'Cek Stok' }]} />
+            <Breadcrumb items={[{ label: 'Produk & Stok' }, { label: 'Cek stok' }]} />
 
             <section className="relative overflow-hidden rounded-3xl bg-slate-950 px-6 py-7 text-white shadow-xl shadow-slate-300/30 sm:px-8">
                 <div className="absolute -right-12 -top-16 h-52 w-52 rounded-full border-[28px] border-sky-400/10" />

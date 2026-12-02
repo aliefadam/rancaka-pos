@@ -94,8 +94,9 @@ export default function Show({ purchase }) {
             <Head title={purchase.number} />
             <Breadcrumb
                 items={[
+                    { label: "Belanja & Biaya" },
                     {
-                        label: "Belanja Stok",
+                        label: "Belanja stok",
                         href: route("tenant.purchases.index"),
                     },
                     { label: purchase.number },

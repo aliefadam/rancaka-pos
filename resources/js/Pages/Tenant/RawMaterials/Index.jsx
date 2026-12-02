@@ -139,7 +139,7 @@ export default function Index({ rawMaterials, filters }) {
         <AdminLayout header="Bahan Baku">
             <Head title="Bahan Baku" />
 
-            <Breadcrumb items={[{ label: 'Data Toko' }, { label: 'Bahan Baku' }]} />
+            <Breadcrumb items={[{ label: 'Produk & Stok' }, { label: 'Bahan baku' }]} />
 
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>

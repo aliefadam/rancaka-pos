@@ -36,7 +36,8 @@ export default function Show({ creditSale }) {
         <AdminLayout header="Detail Penjualan Bon">
             <Head title={`Hutang ${creditSale.customer.name}`} />
             <Breadcrumb items={[
-                { label: 'Penjualan Bon', href: route('tenant.credit-sales.index') },
+                { label: 'Kasir' },
+                { label: 'Penjualan bon', href: route('tenant.credit-sales.index') },
                 { label: creditSale.transaction.invoice_number },
             ]} />
 

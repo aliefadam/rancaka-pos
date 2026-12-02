@@ -26,7 +26,7 @@ export default function Show({ supplier, summary, purchases, payments }) {
     return (
         <AdminLayout header="Detail Pemasok">
             <Head title={supplier.name} />
-            <Breadcrumb items={[{ label: 'Data Toko' }, { label: 'Pemasok', href: route('tenant.suppliers.index') }, { label: supplier.name }]} />
+            <Breadcrumb items={[{ label: 'Belanja & Biaya' }, { label: 'Pemasok', href: route('tenant.suppliers.index') }, { label: supplier.name }]} />
             <div className="space-y-5">
                 <section className="relative overflow-hidden rounded-3xl bg-slate-950 p-6 text-white shadow-xl shadow-slate-300/30 sm:p-8">
                     <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full border-[42px] border-indigo-400/10" />

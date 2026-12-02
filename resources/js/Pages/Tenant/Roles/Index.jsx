@@ -55,7 +55,7 @@ export default function Index({ roles, menus }) {
     return (
         <AdminLayout header="Akses Karyawan">
             <Head title="Akses Karyawan" />
-            <Breadcrumb items={[{ label: 'Tim' }, { label: 'Karyawan', href: route('tenant.employees.index') }, { label: 'Akses Karyawan' }]} />
+            <Breadcrumb items={[{ label: 'Pengaturan' }, { label: 'Karyawan & akses', href: route('tenant.employees.index') }, { label: 'Akses karyawan' }]} />
 
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>

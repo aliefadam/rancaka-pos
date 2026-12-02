@@ -44,8 +44,9 @@ export default function OpeningCosts({ materials }) {
             <Head title="Saldo Awal Modal per item" />
             <Breadcrumb
                 items={[
+                    { label: 'Belanja & Biaya' },
                     {
-                        label: 'Belanja Stok',
+                        label: 'Belanja stok',
                         href: route('tenant.purchases.index'),
                     },
                     { label: 'Saldo awal Modal per item' },

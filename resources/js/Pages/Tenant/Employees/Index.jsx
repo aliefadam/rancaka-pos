@@ -94,7 +94,7 @@ export default function Index({ employees, filters, roles }) {
     return (
         <AdminLayout header="Karyawan">
             <Head title="Karyawan" />
-            <Breadcrumb items={[{ label: 'Tim' }, { label: 'Karyawan' }]} />
+            <Breadcrumb items={[{ label: 'Pengaturan' }, { label: 'Karyawan & akses' }]} />
 
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>

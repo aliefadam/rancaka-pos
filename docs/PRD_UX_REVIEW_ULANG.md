@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 22, Belum 7)
+- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 23, Belum 6)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -30,8 +30,8 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 |---|---|---|---|---|
 | Tinggi | 15 | 1 | 0 | 16 |
 | Sedang | 6 | 17 | 0 | 23 |
-| Rendah | 0 | 4 | 7 | 11 |
-| **Total** | 21 | 22 | 7 | 50 |
+| Rendah | 0 | 5 | 6 | 11 |
+| **Total** | 21 | 23 | 6 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -61,10 +61,11 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### NAV-03 — Breadcrumb sesuai menu baru
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Rendah
 - Kriteria diterima: Riwayat transaksi & Sesi kasir: "Kasir > ..."; Penjualan bon, Belanja stok, Biaya, Hutang: "Belanja & Biaya > ..."; Karyawan: "Pengaturan > ..."
 - Catatan: Gbr. 1, 10, 11
+- Implementasi: Breadcrumb 22 halaman mengikuti grup Kasir, Produk & Stok, Belanja & Biaya, dan Pengaturan. Penjualan bon mengikuti letak menu Kasir saat ini meskipun kriteria awal menyebut Belanja & Biaya; halaman lain disesuaikan dari audit grup menu.
 
 #### NAV-04 — Tab "Laporan penjualan" punya halaman sendiri
 
@@ -471,3 +472,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | BRD-02 diimplementasikan: Perlu Perhatian menampilkan bahan baku aktif yang menipis dengan tautan sesuai izin dan modul. Status Perlu diuji. |
 | 2 Des 2026 | BHS-04 diimplementasikan: kontras Modul tambahan, Print Android/PWA, kartu umur hutang, dan label kategori biaya diperkuat. Kotak modal bahan baku diperiksa ulang. Status Perlu diuji. |
 | 2 Des 2026 | BLJ-04: Purchases/Create.jsx memperingatkan saat isian belum disimpan sebelum navigasi Inertia atau menutup/memuat ulang tab. Pengiriman form tidak memicu peringatan; setelah tersimpan atau saat form belum berubah, peringatan tidak muncul. Diuji di purchase-draft-guard.test.mjs. Status Perlu diuji. |
+| 2 Des 2026 | NAV-03: Breadcrumb 22 halaman mengikuti grup Kasir, Produk & Stok, Belanja & Biaya, dan Pengaturan. Penjualan bon mengikuti letak menu Kasir saat ini meskipun kriteria awal menyebut Belanja & Biaya; halaman lain disesuaikan dari audit grup menu. Status Perlu diuji. |

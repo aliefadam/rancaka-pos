@@ -109,7 +109,7 @@ export default function Index({ shifts, filters, outletScope }) {
         <AdminLayout header="Riwayat Sesi Kasir">
             <Head title="Riwayat Sesi Kasir" />
 
-            <Breadcrumb items={[{ label: 'Laporan' }, { label: 'Riwayat Sesi Kasir' }]} />
+            <Breadcrumb items={[{ label: 'Kasir' }, { label: 'Sesi kasir' }]} />
 
             <div className="mb-6">
                 <h2 className="text-xl font-bold text-slate-900">

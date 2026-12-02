@@ -63,7 +63,7 @@ export default function Index({ creditSales, filters, summary }) {
     return (
         <AdminLayout header="Penjualan Bon">
             <Head title="Penjualan Bon" />
-            <Breadcrumb items={[{ label: 'Transaksi' }, { label: 'Penjualan Bon' }]} />
+            <Breadcrumb items={[{ label: 'Kasir' }, { label: 'Penjualan bon' }]} />
 
             <div className="max-w-7xl space-y-6">
                 <div>

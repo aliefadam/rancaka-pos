@@ -142,7 +142,7 @@ export default function StockPage({
 
             <Breadcrumb
                 items={[
-                    { label: 'Data Toko' },
+                    { label: 'Produk & Stok' },
                     { label: 'Stok' },
                     { label: title },
                 ]}

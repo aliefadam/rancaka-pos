@@ -49,7 +49,7 @@ export default function Index({ transfers, filters, tenantId, destinations, bran
 
     return <AdminLayout header="Pindah Stok Antar Cabang">
         <Head title="Pindah Stok Antar Cabang" />
-        <Breadcrumb items={[{ label: 'Stok' }, { label: 'Pindah Stok Antar Cabang' }]} />
+        <Breadcrumb items={[{ label: 'Produk & Stok' }, { label: 'Pindah stok' }]} />
 
         <section className="relative overflow-hidden rounded-3xl bg-slate-950 px-6 py-7 text-white shadow-xl shadow-slate-300/30 sm:px-8">
             <div className="absolute -right-16 -top-20 h-60 w-60 rounded-full border-[30px] border-orange-400/10" />

@@ -134,7 +134,7 @@ export default function Index({
             <Head title="Biaya" />
 
             <Breadcrumb
-                items={[{ label: 'Transaksi' }, { label: 'Biaya' }]}
+                items={[{ label: 'Belanja & Biaya' }, { label: 'Biaya operasional' }]}
             />
 
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
