@@ -130,7 +130,7 @@ export default function Index({
                 onApplyCustom={applyCustomRange}
             />
 
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <SummaryCard
                     label="Uang masuk"
                     value={summary.revenue}
@@ -140,15 +140,6 @@ export default function Index({
                     comparisonLabel={comparison.label}
                 />
                 <SummaryCard
-                    label="Modal barang terjual"
-                    value={summary.costOfGoodsSold}
-                    icon="fi-rr-box-dollar"
-                    tone="amber"
-                    comparison={comparison.costOfGoodsSold}
-                    comparisonLabel={comparison.label}
-                    inverseComparison
-                />
-                <SummaryCard
                     label="Biaya"
                     value={summary.expenses}
                     icon="fi-rr-money-bill-wave"
@@ -156,7 +147,6 @@ export default function Index({
                     comparison={comparison.expenses}
                     comparisonLabel={comparison.label}
                     inverseComparison
-                    footer={`Pembayaran ke pemasok ${summary.supplierPayments} dicatat sebagai arus kas, bukan biaya ulang`}
                 />
                 <SummaryCard
                     label="Untung bersih"
@@ -166,14 +156,34 @@ export default function Index({
                     comparison={comparison.netProfit}
                     comparisonLabel={comparison.label}
                 />
-                <SummaryCard
-                    label="Transaksi selesai"
-                    value={summary.transactionCount.toLocaleString('id-ID')}
-                    icon="fi-rr-receipt"
-                    tone="sky"
-                    footer="Transaksi pada periode terpilih"
-                />
             </div>
+
+            <details className="mt-4 rounded-2xl border border-slate-200/70 bg-white shadow-sm shadow-slate-200/40">
+                <summary className="cursor-pointer rounded-2xl px-5 py-4 text-sm font-semibold text-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500">
+                    Lihat rincian
+                </summary>
+                <div className="grid grid-cols-1 gap-4 border-t border-slate-100 p-4 sm:grid-cols-2">
+                    <SummaryCard
+                        label="Modal barang terjual"
+                        value={summary.costOfGoodsSold}
+                        icon="fi-rr-box-dollar"
+                        tone="amber"
+                        comparison={comparison.costOfGoodsSold}
+                        comparisonLabel={comparison.label}
+                        inverseComparison
+                    />
+                    <SummaryCard
+                        label="Transaksi selesai"
+                        value={summary.transactionCount.toLocaleString('id-ID')}
+                        icon="fi-rr-receipt"
+                        tone="sky"
+                        footer="Transaksi pada periode terpilih"
+                    />
+                    <p className="text-sm text-slate-500 sm:col-span-2">
+                        Pembayaran ke pemasok: <span className="break-words font-semibold text-slate-900">{summary.supplierPayments}</span>
+                    </p>
+                </div>
+            </details>
 
             <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm shadow-slate-200/40">
                 <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -455,7 +465,7 @@ function SummaryCard({
 
             {comparison && (
                 <div className="mt-4 border-t border-slate-100 pt-3">
-                    <div className="flex items-center gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
                         {percentage === null ? (
                             <span className="font-semibold text-slate-500">
                                 Belum ada data pembanding
@@ -474,9 +484,7 @@ function SummaryCard({
                                 {Math.abs(percentage).toLocaleString('id-ID')}%
                             </span>
                         )}
-                        <span className="truncate text-slate-400">
-                            {comparisonLabel}
-                        </span>
+                        <span className="text-slate-500">{comparisonLabel}</span>
                     </div>
                     {percentage !== null && (
                         <p className="mt-1.5 text-xs text-slate-400">
