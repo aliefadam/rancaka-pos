@@ -165,15 +165,15 @@ export default function RawMaterialFormModal({ show, onClose, rawMaterial }) {
                             </div>
                         </div>
 
-                        <div className={`rounded-xl border p-4 ${costIsLocked ? 'border-emerald-100 bg-emerald-50/60' : 'border-amber-100 bg-amber-50/60'}`}>
+                        <div className={`rounded-xl border p-4 ${costIsLocked ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950/50' : 'border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/50'}`}>
                             <div className="flex items-start gap-3">
-                                <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${costIsLocked ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+                                <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${costIsLocked ? 'bg-emerald-200 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200' : 'bg-amber-200 text-amber-800 dark:bg-amber-900 dark:text-amber-200'}`}>
                                     <i className="fi fi-rr-coins" />
                                 </span>
                                 <div className="min-w-0 flex-1">
                                     <label
                                         htmlFor="average_cost"
-                                        className="mb-1.5 block text-sm font-semibold text-slate-700"
+                                        className="mb-1.5 block text-sm font-semibold text-slate-900 dark:text-slate-100"
                                     >
                                         {costIsLocked ? 'Modal per item rata-rata per satuan' : 'Modal per item awal per satuan'}
                                         {costIsRequired && <span className="text-rose-500"> *</span>}
@@ -188,10 +188,10 @@ export default function RawMaterialFormModal({ show, onClose, rawMaterial }) {
                                         onValueChange={(value) =>
                                             setData('average_cost', value)
                                         }
-                                        className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+                                        className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-950 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:border-slate-400 disabled:bg-slate-200 disabled:text-slate-800 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:disabled:border-slate-600 dark:disabled:bg-slate-800 dark:disabled:text-slate-200"
                                         placeholder="Isi modal per item"
                                     />
-                                    <p className="mt-2 text-xs leading-5 text-slate-500">
+                                    <p className="mt-2 text-xs leading-5 text-slate-700 dark:text-slate-300">
                                         {costIsLocked
                                             ? 'Nilai ini diperbarui otomatis dari belanja stok dan tidak dapat diubah manual.'
                                             : costIsRequired

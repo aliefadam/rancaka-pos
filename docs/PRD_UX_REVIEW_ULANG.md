@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 12, Belum 17)
+- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 13, Belum 16)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -29,9 +29,9 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 | Prioritas | Selesai | Perlu diuji | Belum | Total |
 |---|---|---|---|---|
 | Tinggi | 15 | 1 | 0 | 16 |
-| Sedang | 6 | 8 | 9 | 23 |
+| Sedang | 6 | 9 | 8 | 23 |
 | Rendah | 0 | 3 | 8 | 11 |
-| **Total** | 21 | 12 | 17 | 50 |
+| **Total** | 21 | 13 | 16 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -235,10 +235,11 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BBK-01 — Form Tambah Bahan Baku sesuai usaha
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Sedang
 - Kriteria diterima: Contoh dan deskripsi sesuai jenis usaha; kotak Modal mudah dibaca
 - Catatan: Gbr. 19 (lihat juga BHS-03, BHS-04)
+- Implementasi: `RawMaterialFormModal.jsx` memakai contoh jenis usaha dari BHS-03; kotak modal per item memakai kontras jelas pada mode terang/gelap dan menjelaskan alasan ketika nilai terkunci. Deskripsi Bahan baku mengikuti jenis usaha pada `RawMaterials/Index.jsx`.
 
 ### Kasir
 
@@ -451,3 +452,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | PRD-06 diimplementasikan: satuan, foto, barcode unik per toko, pencarian barcode Kasir, dan penyalinan katalog cabang. Status Perlu diuji. Migrasi database lokal dijalankan; tes fokus, build, dan Pint lulus. |
 | 2 Des 2026 | KSR-04 diimplementasikan: foto tampil di kartu produk Kasir; produk tanpa foto memiliki inisial unik dalam daftar. Status Perlu diuji. Tes fokus dan build lulus. |
 | 2 Des 2026 | BHS-03 diimplementasikan: contoh isian Kasir, Produk, dan Bahan baku mengikuti jenis usaha, dengan cadangan netral. Status Perlu diuji. Tes frontend dan build lulus; suite penuh tetap 15 gagal + 3 error pada Auth, Profile, Example. |
+| 2 Des 2026 | BBK-01 diimplementasikan: contoh usaha mengikuti BHS-03 dan kotak modal bahan baku diperjelas, termasuk mode gelap dan penjelasan nilai terkunci. Status Perlu diuji. |
