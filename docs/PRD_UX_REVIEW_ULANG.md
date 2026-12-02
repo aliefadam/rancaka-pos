@@ -183,9 +183,9 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 - Status: **Perlu diuji**
 - Prioritas: Rendah
-- Kriteria diterima: Beranda memberi tanda bila sesi kasir masih terbuka sejak sebelum hari ini (zona waktu Asia/Jakarta); hanya untuk toko sendiri saat fitur sesi diwajibkan dan pengguna memiliki izin melihat laporan sesi; pengingat menaut ke halaman Sesi kasir yang boleh dibuka
+- Kriteria diterima: Beranda memberi tanda bila ada sesi kasir yang masih terbuka sejak sebelum hari ini (Asia/Jakarta), baik sesi wajib maupun opsional; hanya bagi pengguna dengan izin melihat laporan sesi; menaut ke halaman Sesi kasir.
 - Catatan: Temuan dari Gbr. 3, belum ada di tabel review. Batas diputuskan pada pergantian hari agar sesi kemarin langsung terlihat, sesuai permintaan implementasi.
-- Implementasi: `DashboardController.php` membatasi pengingat pada sesi terbuka tertua milik toko, fitur sesi wajib, izin `shift-reports.view`, dan batas hari Asia/Jakarta. `Dashboard.jsx` menampilkan nama kasir, tanggal dan jam pembukaan WIB, serta ajakan menutup sesi dalam Perlu perhatian dengan tautan laporan, termasuk saat Beranda belum memiliki transaksi; tampilan sesi aktif hari ini tetap ada. `TenantDashboardTest.php` menguji sesi kemarin, sesi hari ini/tertutup/toko lain, fitur, izin, dan tautan.
+- Implementasi: `DashboardController.php` membatasi pengingat pada sesi terbuka tertua milik toko, baik sesi wajib maupun opsional, izin `shift-reports.view`, dan batas hari Asia/Jakarta. `Dashboard.jsx` menampilkan nama kasir, tanggal dan jam pembukaan WIB, serta ajakan menutup sesi dalam Perlu perhatian dengan tautan laporan, termasuk saat Beranda belum memiliki transaksi; tampilan sesi aktif hari ini tetap ada. `TenantDashboardTest.php` menguji sesi lama pada pengaturan wajib dan opsional, sesi hari ini/tertutup/toko lain, izin, dan tautan.
 
 ### Produk & Stok
 
@@ -486,3 +486,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | BHS-02: Teks pengguna laporan belanja, pengaturan, karyawan, tagihan, akun, dan jaringan toko memakai istilah Indonesia seperti umur hutang, nilai persediaan, Unduh, toko, dan Cetak otomatis. Contoh isian memakai Contoh:. Status internal dan nama route tidak diubah. Diuji di tenant-language.test.mjs. Status Perlu diuji. |
 | 2 Des 2026 | BRD-03: Beranda mengingatkan sesi kasir toko sendiri yang masih terbuka sejak sebelum hari ini Asia/Jakarta saat sesi diwajibkan dan pengguna boleh melihat laporan sesi. Status Perlu diuji. |
 | 2 Des 2026 | BHS-08: Versi web dan aplikasi cetak Android diselaraskan ke v1.3.0; catatan pembaruan ditambahkan ke halaman Versi Aplikasi dan dokumen rilis. APK Android masih harus dibangun ulang. Tes fokus versi/Beranda 20 lulus (319 asersi), build dan Pint lulus; suite penuh 278 tes: 260 lulus, tetap 15 gagal + 3 error pada Auth, Profile, Example. Status Perlu diuji. |
+| 3 Des 2026 | BRD-03 diperbaiki: pengingat sesi lama berlaku untuk sesi wajib maupun opsional, tetap dibatasi per toko dan izin laporan sesi. Catatan rilis 1.3.0 disesuaikan. Status tetap Perlu diuji. |

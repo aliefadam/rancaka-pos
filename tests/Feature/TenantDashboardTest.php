@@ -243,7 +243,7 @@ class TenantDashboardTest extends TestCase
                 ->where('attentionItems', fn ($items) => collect($items)->doesntContain('key', 'shift')));
     }
 
-    public function test_dashboard_shift_reminder_requires_enabled_feature_and_report_permission(): void
+    public function test_dashboard_shift_reminder_requires_report_permission_but_not_mandatory_shifts(): void
     {
         $tenant = Tenant::factory()->create(['require_cashier_shift' => true]);
         $role = Role::create(['tenant_id' => $tenant->id, 'name' => 'Kasir', 'permissions' => ['dashboard.view']]);
@@ -261,7 +261,9 @@ class TenantDashboardTest extends TestCase
 
         $tenant->update(['require_cashier_shift' => false]);
         $this->actingAs($employee->fresh())->get(route('tenant.dashboard'))->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->has('attentionItems', 0));
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('attentionItems.0.key', 'shift')
+                ->where('attentionItems.0.href', route('tenant.reports.shifts.index')));
     }
 
     public function test_dashboard_period_filter_applies_to_summary_and_comparison(): void

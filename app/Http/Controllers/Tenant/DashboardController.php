@@ -95,7 +95,6 @@ class DashboardController extends Controller
         $activeShift = $isOwnOutletScope
             ? Shift::query()->where('tenant_id', $tenantId)->whereNull('closed_at')->oldest('opened_at')->with('user:id,name')->first()
             : null;
-        $canRemindShift = $user->tenant->require_cashier_shift && $canViewShiftReports;
 
         return Inertia::render('Tenant/Dashboard', [
             'greetingName' => $user->name,
@@ -121,7 +120,7 @@ class DashboardController extends Controller
             'trendTotal' => $this->formatRupiah($revenue),
             'topProducts' => $this->topProducts($tenantIds, $start, $end),
             'paymentMethods' => $this->paymentMethods(clone $transactions, $revenue),
-            'attentionItems' => $isOwnOutletScope ? $this->attentionItems($user, $tenantId, $canRemindShift ? $activeShift : null) : [],
+            'attentionItems' => $isOwnOutletScope ? $this->attentionItems($user, $tenantId, $canViewShiftReports ? $activeShift : null) : [],
             'activeShift' => $activeShift ? [
                 'id' => $activeShift->id,
                 'cashier' => $activeShift->user?->name,

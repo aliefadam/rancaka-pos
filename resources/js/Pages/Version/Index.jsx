@@ -97,7 +97,7 @@ export default function Index() {
                     <li><strong>Produk, stok, dan biaya:</strong> Tambah kategori langsung dari isian produk. Cek stok dipandu dalam tiga langkah. Belanja stok mengingatkan jika ada isian yang belum disimpan, dan biaya dapat dicatat tanpa keterangan atau foto bukti.</li>
                     <li><strong>Menu:</strong> Bahan baku dan stok bahan kini mudah ditemukan di satu menu. Laporan Penjualan punya halaman sendiri. Pindah stok hanya muncul jika ada cabang yang terhubung.</li>
                     <li><strong>Laporan:</strong> Untung-Rugi menampilkan ringkasan sebelum rincian. Laporan Penjualan dan Untung-Rugi bisa diunduh sebagai PDF atau dibagikan sebagai ringkasan lewat WhatsApp.</li>
-                    <li><strong>Beranda:</strong> Perlu Perhatian menampilkan bahan baku yang menipis dan mengingatkan jika sesi kasir wajib dari hari sebelumnya masih terbuka, sesuai izin Anda.</li>
+                    <li><strong>Beranda:</strong> Perlu Perhatian menampilkan bahan baku yang menipis dan mengingatkan jika sesi kasir dari hari sebelumnya masih terbuka, sesuai izin Anda.</li>
                     <li><strong>Tampilan:</strong> Kolom tanggal memakai urutan hari/bulan/tahun. Istilah bahasa Indonesia lebih seragam, dan beberapa bagian lebih mudah dibaca dalam mode gelap.</li>
                 </ul>
                 <p className="mt-4 text-sm leading-6 text-slate-700 dark:text-slate-300">
