@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\RawMaterial;
 use App\Models\StockMovement;
+use App\Models\StockOpname;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\StockMovementService;
@@ -51,6 +52,65 @@ class StockOpnameWorkflowTest extends TestCase
 
         $this->expectException(ValidationException::class);
         $service->create($owner, ['opname_date' => today()->toDateString()]);
+    }
+
+    public function test_store_creates_and_starts_session_atomically_with_product_unit(): void
+    {
+        [$owner, $product] = $this->inventory();
+        $product->update(['unit' => 'kg']);
+
+        $this->actingAs($owner)
+            ->post(route('tenant.stock-opnames.store'), [
+                'opname_date' => today()->toDateString(),
+                'note' => 'Hitung sekarang',
+            ])
+            ->assertRedirect();
+
+        $opname = StockOpname::query()->sole();
+        $this->assertSame(StockOpnameStatus::Counting, $opname->status);
+        $this->assertSame($owner->id, $opname->started_by);
+        $this->assertNotNull($opname->started_at);
+        $this->assertDatabaseHas('stock_opname_items', [
+            'stock_opname_id' => $opname->id,
+            'stockable_type' => Product::class,
+            'stockable_id' => $product->id,
+            'unit_name' => 'kg',
+        ]);
+    }
+
+    public function test_store_rolls_back_snapshot_if_start_fails(): void
+    {
+        [$owner] = $this->inventory();
+        $service = $this->partialMock(StockOpnameService::class);
+        $service->shouldReceive('start')->once()->andThrow(ValidationException::withMessages(['opname' => 'Gagal mulai.']));
+
+        $this->actingAs($owner)
+            ->post(route('tenant.stock-opnames.store'), ['opname_date' => today()->toDateString()])
+            ->assertSessionHasErrors('opname');
+
+        $this->assertDatabaseCount('stock_opnames', 0);
+        $this->assertDatabaseCount('stock_opname_items', 0);
+    }
+
+    public function test_store_requires_create_permission_and_count_save_requires_count_permission(): void
+    {
+        [$owner] = $this->inventory();
+        $employee = User::factory()->create(['tenant_id' => $owner->tenant_id, 'role' => UserRole::Employee]);
+
+        $this->actingAs($employee)
+            ->post(route('tenant.stock-opnames.store'), ['opname_date' => today()->toDateString()])
+            ->assertForbidden();
+
+        $opname = app(StockOpnameService::class)->create($owner, ['opname_date' => today()->toDateString()]);
+        app(StockOpnameService::class)->start($owner, $opname);
+        $item = $opname->items()->firstOrFail();
+
+        $this->actingAs($employee)
+            ->put(route('tenant.stock-opnames.counts.update', $opname), [
+                'items' => [['id' => $item->id, 'physical_stock' => 1]],
+            ])
+            ->assertForbidden();
+        $this->assertNull($item->fresh()->physical_stock);
     }
 
     public function test_running_transactions_are_reconciled_and_preserved_when_owner_posts(): void

@@ -10,17 +10,17 @@ import { useEffect, useRef, useState } from 'react';
 const today = new Date().toLocaleDateString('en-CA');
 const statusOptions = [
     { value: '', label: 'Semua status' },
-    { value: 'draft', label: 'Draft' },
+    { value: 'draft', label: 'Belum dimulai' },
     { value: 'counting', label: 'Sedang dihitung' },
     { value: 'submitted', label: 'Menunggu persetujuan' },
-    { value: 'posted', label: 'Diposting' },
+    { value: 'posted', label: 'Selesai' },
     { value: 'cancelled', label: 'Dibatalkan' },
 ];
 const statusMeta = {
-    draft: ['Draft', 'bg-slate-100 text-slate-700', 'fi-rr-file'],
+    draft: ['Belum dimulai', 'bg-slate-100 text-slate-700', 'fi-rr-file'],
     counting: ['Sedang dihitung', 'bg-sky-100 text-sky-700', 'fi-rr-calculator'],
     submitted: ['Menunggu persetujuan', 'bg-amber-100 text-amber-800', 'fi-rr-hourglass-end'],
-    posted: ['Diposting', 'bg-emerald-100 text-emerald-700', 'fi-rr-check-circle'],
+    posted: ['Selesai', 'bg-emerald-100 text-emerald-700', 'fi-rr-check-circle'],
     cancelled: ['Dibatalkan', 'bg-rose-100 text-rose-700', 'fi-rr-cross-circle'],
 };
 const money = (value) => `Rp ${Number(value || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 })}`;

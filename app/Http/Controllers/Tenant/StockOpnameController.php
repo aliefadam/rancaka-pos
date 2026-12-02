@@ -8,6 +8,7 @@ use App\Models\StockOpname;
 use App\Services\StockOpnameService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -57,10 +58,14 @@ class StockOpnameController extends Controller
             'opname_date' => ['required', 'date', 'before_or_equal:today'],
             'note' => ['nullable', 'string', 'max:1000'],
         ]);
-        $opname = $service->create($request->user(), $data);
+        $opname = DB::transaction(function () use ($request, $service, $data) {
+            $opname = $service->create($request->user(), $data);
+
+            return $service->start($request->user(), $opname);
+        });
 
         return redirect()->route('tenant.stock-opnames.show', $opname)
-            ->with('success', 'Sesi cek stok dan catatan stok berhasil dibuat.');
+            ->with('success', 'Sesi cek stok siap dihitung.');
     }
 
     public function show(Request $request, StockOpname $stockOpname): Response

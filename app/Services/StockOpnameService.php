@@ -73,7 +73,7 @@ class StockOpnameService
                 $opname,
                 $product,
                 'product',
-                'pcs',
+                $product->unit ?: 'pcs',
                 (float) $product->cost,
             ))->concat($rawMaterials->map(fn (RawMaterial $material) => $this->snapshotRow(
                 $opname,
