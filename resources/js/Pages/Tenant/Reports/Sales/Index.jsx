@@ -4,6 +4,7 @@ import ReportPeriodPicker from '@/Components/ReportPeriodPicker';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 const periods = [
     { value: 'daily', label: 'Harian' },
@@ -29,6 +30,7 @@ export default function Index({ filters, outletScope, periodLabel, summary, topP
         preserveScroll: true,
         replace: true,
     });
+    const hourly = granularity === 'hourly';
     const metrics = [
         ['Omzet', money(summary.revenue)],
         ['Transaksi selesai', number(summary.transactionCount)],
@@ -72,6 +74,23 @@ export default function Index({ filters, outletScope, periodLabel, summary, topP
                     </div>
                 ))}
             </dl>
+            <section className={`${panel} mt-6`}>
+                <h3 className="font-bold text-slate-900 dark:text-slate-100">Grafik penjualan per {units[granularity]}</h3>
+                <div className="mt-4 h-72">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={chart} margin={{ left: 4, right: 8 }}>
+                            <CartesianGrid strokeDasharray="4 6" vertical={false} stroke="var(--chart-grid)" />
+                            <XAxis dataKey={hourly ? 'hour' : 'label'} type={hourly ? 'number' : 'category'}
+                                domain={hourly ? [0, 23] : undefined} ticks={hourly ? [0, 3, 6, 9, 12, 15, 18, 21] : undefined}
+                                tickFormatter={hourly ? (hour) => `${String(hour).padStart(2, '0')}:00` : undefined}
+                                interval={hourly ? 0 : 'preserveEnd'} axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-tick)', fontSize: 11 }} />
+                            <YAxis axisLine={false} tickLine={false} width={72} tickFormatter={(value) => number(value)} tick={{ fill: 'var(--chart-tick)', fontSize: 11 }} />
+                            <Tooltip formatter={(value) => [money(value), 'Omzet']} labelFormatter={(_, payload) => payload?.[0]?.payload?.label ?? ''} />
+                            <Area type="monotone" dataKey="revenue" name="Omzet" stroke="#4f46e5" fill="#4f46e5" fillOpacity={0.16} />
+                        </AreaChart>
+                    </ResponsiveContainer>
+                </div>
+            </section>
             <div className="mt-6 grid gap-4 lg:grid-cols-2">
                 <SalesList title="Produk terlaris" emptyMessage="Belum ada produk terjual pada periode ini."
                     rows={topProducts.map(({ name, sold, revenue }) => ({ key: name, label: name, detail: `${number(sold)} terjual`, revenue }))} />

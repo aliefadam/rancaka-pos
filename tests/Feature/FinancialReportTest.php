@@ -186,6 +186,30 @@ class FinancialReportTest extends TestCase
                 ->where('filters.period', 'daily')
                 ->where('chartMeta.granularityLabel', 'Jam')
                 ->has('chart', 24)
+                ->where('summary.revenueValue', 100000)
+                ->where('summary.expensesValue', 30000)
+                ->where('summary.costOfGoodsSoldValue', 30000)
+                ->where('summary.supplierPaymentsValue', 40000)
+                ->where('summary.netProfitValue', 40000)
+                ->where('chart', function ($chart) {
+                    $this->assertSame(range(0, 23), $chart->pluck('hour')->all());
+                    $this->assertSame(100000, $chart->sum('revenue'));
+                    $this->assertSame(30000, $chart->sum('expenses'));
+                    $this->assertSame(30000, $chart->sum('costOfGoodsSold'));
+                    $this->assertSame(40000, $chart->sum('supplierPayments'));
+                    $this->assertSame(40000, $chart->sum('netProfit'));
+
+                    foreach ($chart as $hour => $bucket) {
+                        $this->assertSame(sprintf('%02d', $hour), $bucket['key']);
+                        if ($hour !== now()->hour) {
+                            foreach (['revenue', 'expenses', 'costOfGoodsSold', 'supplierPayments', 'netProfit', 'transactions'] as $field) {
+                                $this->assertSame(0, $bucket[$field]);
+                            }
+                        }
+                    }
+
+                    return true;
+                })
                 ->where('chart.'.now()->hour.'.revenue', 100000));
 
         $this->actingAs($owner)

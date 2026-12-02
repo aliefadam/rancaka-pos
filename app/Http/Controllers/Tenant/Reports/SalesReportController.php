@@ -62,17 +62,23 @@ class SalesReportController extends Controller
             ->get()
             ->map(fn ($item) => ['name' => $item->name, 'sold' => (int) $item->sold, 'revenue' => (int) $item->revenue]);
 
-        // ponytail: Only periods with sales appear; add empty buckets when a continuous timeline is needed.
-        $chart = $transactions->groupBy(fn ($transaction) => match ($granularity) {
+        $groups = $transactions->groupBy(fn ($transaction) => match ($granularity) {
             'hourly' => $transaction->created_at->format('H'),
             'monthly' => $transaction->created_at->format('Y-m'),
             default => $transaction->created_at->toDateString(),
-        })->map(fn ($group, $key) => [
-            'key' => (string) $key,
-            'label' => $granularity === 'hourly' ? $key.':00' : ($granularity === 'monthly' ? Carbon::parse($key.'-01')->translatedFormat('M Y') : Carbon::parse($key)->translatedFormat('d M Y')),
-            'revenue' => (int) $group->sum('total'),
-            'transactions' => $group->count(),
-        ])->sortKeys()->values();
+        });
+        $keys = $granularity === 'hourly' ? collect(range(0, 23))->map(fn (int $hour) => str_pad((string) $hour, 2, '0', STR_PAD_LEFT)) : $groups->keys()->sort();
+        $chart = $keys->map(function ($key) use ($groups, $granularity) {
+            $group = $groups->get($key, collect());
+
+            return [
+                'key' => (string) $key,
+                'hour' => $granularity === 'hourly' ? (int) $key : null,
+                'label' => $granularity === 'hourly' ? $key.':00' : ($granularity === 'monthly' ? Carbon::parse($key.'-01')->translatedFormat('M Y') : Carbon::parse($key)->translatedFormat('d M Y')),
+                'revenue' => (int) $group->sum('total'),
+                'transactions' => $group->count(),
+            ];
+        })->values();
 
         return Inertia::render('Tenant/Reports/Sales/Index', [
             'filters' => $filters,

@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 17, Belum 12)
+- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 18, Belum 11)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -29,9 +29,9 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 | Prioritas | Selesai | Perlu diuji | Belum | Total |
 |---|---|---|---|---|
 | Tinggi | 15 | 1 | 0 | 16 |
-| Sedang | 6 | 13 | 4 | 23 |
+| Sedang | 6 | 14 | 3 | 23 |
 | Rendah | 0 | 3 | 8 | 11 |
-| **Total** | 21 | 17 | 12 | 50 |
+| **Total** | 21 | 18 | 11 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -390,10 +390,11 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### LAP-03 — Sumbu jam grafik rata
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Sedang
 - Kriteria diterima: Label jam berjarak sama
 - Catatan: Gbr. 17
+- Implementasi: Grafik Untung-Rugi dan Penjualan memakai sumbu jam 00–23 dengan jarak tetap. Jam tanpa transaksi tetap tampil sebagai titik bernilai nol untuk penjualan. Tes fitur memeriksa 24 titik data dan total laporan.
 
 #### LAP-04 — Laporan bisa dibagikan
 
@@ -461,3 +462,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | NAV-06 diimplementasikan: Pindah stok disembunyikan tanpa relasi cabang aktif, URL langsung memberi pesan ramah, dan sisa teks pengguna diterjemahkan. Status Perlu diuji. Tes fitur, build, dan Pint lulus; suite penuh tetap 15 gagal + 3 error pada Auth, Profile, Example (266 tes, 248 lulus). |
 | 2 Des 2026 | NAV-04 diimplementasikan: Laporan Penjualan mendapat halaman sendiri dengan filter periode dan cakupan toko, memakai izin transactions.view. Status Perlu diuji. |
 | 2 Des 2026 | LAP-02 diimplementasikan: tiga kartu utama Untung-Rugi dan rincian yang dapat dibuka; teks pembanding tidak dipotong. Status Perlu diuji. Build lulus. |
+| 2 Des 2026 | LAP-03 diimplementasikan: sumbu numerik jam berjarak tetap dan data 00–23 lengkap di kedua laporan. Status Perlu diuji. |

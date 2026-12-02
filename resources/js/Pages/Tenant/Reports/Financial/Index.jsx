@@ -80,6 +80,7 @@ export default function Index({
             end_date: customEnd,
         });
     const changeScope = (scope) => visit({ ...filters, scope });
+    const hourly = chartMeta.granularityLabel === 'Jam';
 
     return (
         <AdminLayout header="Laporan Untung-Rugi">
@@ -233,9 +234,14 @@ export default function Index({
                                 vertical={false}
                             />
                             <XAxis
-                                dataKey="label"
+                                dataKey={hourly ? 'hour' : 'label'}
+                                type={hourly ? 'number' : 'category'}
+                                domain={hourly ? [0, 23] : undefined}
+                                ticks={hourly ? [0, 3, 6, 9, 12, 15, 18, 21] : undefined}
+                                tickFormatter={hourly ? (hour) => `${String(hour).padStart(2, '0')}:00` : undefined}
                                 axisLine={false}
                                 tickLine={false}
+                                interval={hourly ? 0 : 'preserveEnd'}
                                 minTickGap={18}
                                 tick={{
                                     fill: 'var(--chart-tick)',

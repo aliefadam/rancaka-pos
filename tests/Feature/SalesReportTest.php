@@ -41,8 +41,16 @@ class SalesReportTest extends TestCase
             ->where('topProducts.0.name', 'Kopi Susu')
             ->where('paymentMethods.0.revenue', 120000)
             ->where('paymentMethods.1.revenue', 40000)
-            ->where('chart.0.key', '10')
-            ->where('chart.0.revenue', 120000));
+            ->has('chart', 24)
+            ->where('chart.0.key', '00')
+            ->where('chart.0.hour', 0)
+            ->where('chart.0.revenue', 0)
+            ->where('chart.0.transactions', 0)
+            ->where('chart.10.key', '10')
+            ->where('chart.10.revenue', 120000)
+            ->where('chart.11.revenue', 40000)
+            ->where('chart.23.key', '23')
+            ->where('chart.23.revenue', 0));
 
         foreach ([
             ['monthly', ['month' => '2026-10'], 160000, 'daily'],

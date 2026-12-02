@@ -260,7 +260,7 @@ class FinancialReportController extends Controller
         if ($granularity === 'hourly') {
             foreach (range(0, 23) as $hour) {
                 $key = str_pad((string) $hour, 2, '0', STR_PAD_LEFT);
-                $buckets[$key] = $this->emptyBucket($key, "{$key}:00", "Pukul {$key}:00");
+                $buckets[$key] = ['hour' => $hour] + $this->emptyBucket($key, "{$key}:00", "Pukul {$key}:00");
             }
 
             return $buckets;
