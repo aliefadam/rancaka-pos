@@ -582,7 +582,7 @@ export default function ProductFormModal({
                                         onKeyDown={preventNegativeInput}
                                         onChange={(e) => updateMargin(e.target.value)}
                                         className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 pr-9 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                                        placeholder="Contoh: 50"
+                                        placeholder="Isi persentase keuntungan"
                                     />
                                     <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-slate-400">%</span>
                                 </div>

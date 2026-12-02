@@ -19,7 +19,6 @@ use Inertia\Response;
 class ExpenseController extends Controller
 {
     private const CATEGORIES = [
-        'Belanja Bahan',
         'Operasional',
         'Transportasi',
         'Gaji Karyawan',
@@ -52,7 +51,7 @@ class ExpenseController extends Controller
                 'amount' => $expense->amount,
                 'formatted_amount' => $this->formatRupiah($expense->amount),
                 'description' => $expense->description,
-                'receipt_url' => Storage::disk('public')->url($expense->receipt_path),
+                'receipt_url' => $expense->receipt_path ? Storage::disk('public')->url($expense->receipt_path) : null,
             ]);
 
         $monthStart = Carbon::today()->startOfMonth();
@@ -76,11 +75,13 @@ class ExpenseController extends Controller
         $validated = $this->validated($request);
         $validated['tenant_id'] = $request->user()->tenant_id;
         $validated['user_id'] = $request->user()->id;
-        $validated['receipt_path'] = $uploads->store(
-            $request->file('receipt'),
-            "expenses/{$request->user()->tenant_id}",
-            'public',
-        );
+        if ($request->hasFile('receipt')) {
+            $validated['receipt_path'] = $uploads->store(
+                $request->file('receipt'),
+                "expenses/{$request->user()->tenant_id}",
+                'public',
+            );
+        }
         unset($validated['receipt']);
 
         Expense::create($validated);
@@ -92,7 +93,7 @@ class ExpenseController extends Controller
     public function update(Request $request, Expense $expense, OptimizedUploadService $uploads): RedirectResponse
     {
         $this->authorizeTenant($request, $expense);
-        $validated = $this->validated($request, true);
+        $validated = $this->validated($request, $expense);
 
         if ($request->hasFile('receipt')) {
             $newReceiptPath = $uploads->store(
@@ -100,7 +101,9 @@ class ExpenseController extends Controller
                 "expenses/{$request->user()->tenant_id}",
                 'public',
             );
-            Storage::disk('public')->delete($expense->receipt_path);
+            if ($expense->receipt_path) {
+                Storage::disk('public')->delete($expense->receipt_path);
+            }
             $validated['receipt_path'] = $newReceiptPath;
         }
         unset($validated['receipt']);
@@ -132,14 +135,17 @@ class ExpenseController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function validated(Request $request, bool $updating = false): array
+    private function validated(Request $request, ?Expense $expense = null): array
     {
         return $request->validate([
             'expense_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
-            'category' => ['required', Rule::in(self::CATEGORIES)],
+            'category' => [
+                'required',
+                Rule::in($expense ? [...self::CATEGORIES, $expense->category] : self::CATEGORIES),
+            ],
             'amount' => ['required', 'integer', 'min:1', 'max:999999999999'],
-            'description' => ['required', 'string', 'max:1000'],
-            'receipt' => UploadRules::proof(! $updating),
+            'description' => ['nullable', 'string', 'max:1000'],
+            'receipt' => UploadRules::proof(false),
         ], [
             'expense_date.date_format' => 'Format tanggal biaya tidak valid.',
             'expense_date.before_or_equal' => 'Tanggal biaya tidak boleh melewati hari ini.',

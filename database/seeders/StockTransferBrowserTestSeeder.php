@@ -36,6 +36,12 @@ class StockTransferBrowserTestSeeder extends Seeder
             ['tenant_id' => $branch->id, 'name' => 'E2E Penerima', 'password' => Hash::make('Playwright123!'), 'role' => UserRole::Owner],
         );
 
+        $readOnlyRole = $central->roles()->create(['name' => 'E2E Beranda', 'permissions' => ['dashboard.view']]);
+        User::query()->updateOrCreate(
+            ['username' => 'e2e.dashboard.employee'],
+            ['tenant_id' => $central->id, 'name' => 'E2E Karyawan', 'password' => Hash::make('Playwright123!'), 'role' => UserRole::Employee, 'employee_role_id' => $readOnlyRole->id],
+        );
+
         TenantBranchRelationship::query()->updateOrCreate(
             ['parent_tenant_id' => $central->id, 'branch_tenant_id' => $branch->id],
             ['network_code_used' => 'E2E-TRANSFER', 'status' => 'active', 'requested_at' => now()->subMonth(), 'parent_approved_at' => now()->subMonth(), 'admin_approved_at' => now()->subMonth(), 'billing_effective_at' => now()->subDay()],

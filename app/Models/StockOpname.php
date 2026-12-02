@@ -18,7 +18,7 @@ class StockOpname extends Model
     protected function casts(): array
     {
         return [
-            'opname_date' => 'date',
+            'opname_date' => 'date:Y-m-d',
             'status' => StockOpnameStatus::class,
             'snapshot_at' => 'datetime',
             'started_at' => 'datetime',

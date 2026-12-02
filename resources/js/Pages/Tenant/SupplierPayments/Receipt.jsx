@@ -32,7 +32,7 @@ export default function Receipt({ store, payment, purchase, supplier, back_url: 
                         <div className="sm:text-right">
                             <p className="text-[11px] font-black uppercase tracking-[0.24em] text-indigo-600">Kuitansi Pembayaran</p>
                             <p className="mt-2 font-mono text-lg font-bold">{payment.number}</p>
-                            <p className="mt-1 text-xs text-slate-500">{new Date(payment.payment_date).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</p>
+                            <p className="mt-1 text-xs text-slate-500">{new Date(`${String(payment.payment_date).slice(0, 10)}T00:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</p>
                         </div>
                     </header>
 
@@ -61,7 +61,7 @@ export default function Receipt({ store, payment, purchase, supplier, back_url: 
 
                     {payment.allocations.length > 0 && <section className="relative rounded-2xl border border-slate-200 bg-slate-50 p-5">
                         <h2 className="text-xs font-black uppercase tracking-[0.16em] text-slate-600">Alokasi termin</h2>
-                        <div className="mt-3 space-y-2">{payment.allocations.map((item, index) => <div key={index} className="flex justify-between gap-4 text-sm"><span>Termin {item.sequence} · {new Date(item.due_date).toLocaleDateString("id-ID")}</span><b>{money(item.amount)}</b></div>)}</div>
+                        <div className="mt-3 space-y-2">{payment.allocations.map((item, index) => <div key={index} className="flex justify-between gap-4 text-sm"><span>Termin {item.sequence} · {new Date(`${String(item.due_date).slice(0, 10)}T00:00:00`).toLocaleDateString("id-ID")}</span><b>{money(item.amount)}</b></div>)}</div>
                     </section>}
 
                     {payment.note && <p className="relative mt-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900"><b>Catatan:</b> {payment.note}</p>}

@@ -28,7 +28,7 @@ class DevelopmentTicket extends Model
             'priority' => DevelopmentTicketPriority::class,
             'status' => DevelopmentTicketStatus::class,
             'description' => 'array',
-            'target_date' => 'date',
+            'target_date' => 'date:Y-m-d',
             'completed_at' => 'datetime',
         ];
     }

@@ -17,7 +17,7 @@ class Purchase extends Model
 {
     protected function casts(): array
     {
-        return ['purchase_date' => 'date', 'due_date' => 'date', 'voided_at' => 'datetime'];
+        return ['purchase_date' => 'date:Y-m-d', 'due_date' => 'date:Y-m-d', 'voided_at' => 'datetime'];
     }
 
     public function tenant(): BelongsTo

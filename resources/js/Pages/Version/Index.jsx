@@ -27,17 +27,9 @@ const versionLevels = [
 ];
 
 export default function Index() {
-    const { app, auth } = usePage().props;
-    const isAdmin = auth.user.role === 'superadmin';
-    const canUseTenantDashboard =
-        auth.user.role === 'owner' ||
-        (auth.permissions ?? []).includes('dashboard.view');
+    const { app } = usePage().props;
     const [major, minor, patch] = app.version.split('.');
-    const homeHref = isAdmin
-        ? route('admin.dashboard')
-        : canUseTenantDashboard
-          ? route('tenant.dashboard')
-          : route('tenant.pos.index');
+    const homeHref = route('home');
 
     return (
         <AdminLayout header="Versi Aplikasi">

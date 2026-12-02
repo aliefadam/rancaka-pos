@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Purchase;
+use App\Models\PurchaseItem;
 use App\Models\RawMaterial;
 use App\Models\Supplier;
 use App\Services\OptimizedUploadService;
 use App\Services\PurchaseService;
 use App\Support\UploadRules;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -75,8 +77,14 @@ class PurchaseController extends Controller
 
         return Inertia::render('Tenant/Purchases/Create', [
             'suppliers' => Supplier::where('tenant_id', $tenantId)->where('is_active', true)->orderBy('name')->get(['id', 'name']),
-            'products' => Product::where('tenant_id', $tenantId)->where('is_active', true)->where('track_stock', true)->orderBy('name')->get(['id', 'name', 'stock', 'cost']),
-            'rawMaterials' => RawMaterial::where('tenant_id', $tenantId)->where('is_active', true)->orderBy('name')->get(['id', 'name', 'unit', 'stock', 'average_cost', 'opening_cost_confirmed_at']),
+            'products' => Product::where('tenant_id', $tenantId)->where('is_active', true)->where('track_stock', true)
+                ->select(['id', 'name', 'stock', 'cost'])
+                ->selectSub($this->lastUnitCost($tenantId, (new Product)->getMorphClass(), 'products.id'), 'last_unit_cost')
+                ->orderBy('name')->get(),
+            'rawMaterials' => RawMaterial::where('tenant_id', $tenantId)->where('is_active', true)
+                ->select(['id', 'name', 'unit', 'stock', 'average_cost', 'opening_cost_confirmed_at'])
+                ->selectSub($this->lastUnitCost($tenantId, (new RawMaterial)->getMorphClass(), 'raw_materials.id'), 'last_unit_cost')
+                ->orderBy('name')->get(),
             'openingCostCount' => $openingCostCount,
             'canSetOpeningCosts' => $request->user()->isOwner(),
         ]);
@@ -143,6 +151,21 @@ class PurchaseController extends Controller
         abort_unless($purchase->supplier_invoice_path, 404);
 
         return Storage::disk('local')->response($purchase->supplier_invoice_path);
+    }
+
+    private function lastUnitCost(int $tenantId, string $itemType, string $itemColumn): Builder
+    {
+        return PurchaseItem::query()
+            ->select('purchase_items.unit_cost')
+            ->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+            ->where('purchases.tenant_id', $tenantId)
+            ->where('purchases.document_status', 'posted')
+            ->where('purchase_items.tenant_id', $tenantId)
+            ->where('purchase_items.purchasable_type', $itemType)
+            ->whereColumn('purchase_items.purchasable_id', $itemColumn)
+            ->orderByDesc('purchases.purchase_date')
+            ->orderByDesc('purchases.id')
+            ->limit(1);
     }
 
     private function authorizeTenant(Request $request, Purchase $purchase): void

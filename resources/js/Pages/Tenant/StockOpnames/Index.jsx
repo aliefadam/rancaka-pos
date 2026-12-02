@@ -7,7 +7,7 @@ import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
-const today = new Date().toISOString().slice(0, 10);
+const today = new Date().toLocaleDateString('en-CA');
 const statusOptions = [
     { value: '', label: 'Semua status' },
     { value: 'draft', label: 'Draft' },

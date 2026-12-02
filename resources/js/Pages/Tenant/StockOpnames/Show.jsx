@@ -109,7 +109,7 @@ export default function Show({ opname, summary, canPost }) {
                     <div>
                         <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-black ${meta.tone}`}>{meta.label}</span>
                         <p className="mt-4 font-mono text-xs font-bold text-sky-300">{opname.number}</p>
-                        <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">Cek stok {new Date(opname.opname_date).toLocaleDateString('id-ID', { dateStyle: 'long' })}</h1>
+                        <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">Cek stok {new Date(`${String(opname.opname_date).slice(0, 10)}T00:00:00`).toLocaleDateString('id-ID', { dateStyle: 'long' })}</h1>
                         <p className="mt-2 text-sm text-slate-400">Catatan stok {dateTime(opname.snapshot_at)} · {summary.items} barang · dibuat oleh {opname.creator?.name ?? 'Pengguna terhapus'}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">

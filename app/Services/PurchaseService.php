@@ -112,7 +112,7 @@ class PurchaseService
                 if (! $movement || $movement->stockable->stock < $item->quantity || $movement->stockable->stockMovements()->where('id', '>', $movement->id)->exists()) {
                     throw ValidationException::withMessages(['purchase' => "Belanja stok tidak dapat dibatalkan karena stok {$item->item_name} sudah bergerak setelah penerimaan."]);
                 }
-                StockMovementService::record($movement->stockable, StockMovementType::Adjustment, -$item->quantity, "Void belanja stok {$purchase->number}: {$reason}", $actor->id, ['reference' => $item, 'unit_cost' => $movement->unit_cost_snapshot, 'force_average_cost_after' => $movement->average_cost_before]);
+                StockMovementService::record($movement->stockable, StockMovementType::Adjustment, -$item->quantity, "Pembatalan belanja stok {$purchase->number}: {$reason}", $actor->id, ['reference' => $item, 'unit_cost' => $movement->unit_cost_snapshot, 'force_average_cost_after' => $movement->average_cost_before]);
             }
             $purchase->installments()->update(['status' => 'void']);
             $purchase->update(['document_status' => 'void', 'payment_status' => 'void', 'voided_by' => $actor->id, 'voided_at' => now(), 'void_reason' => $reason]);

@@ -187,7 +187,7 @@ export default function RawMaterialFormModal({ show, onClose, rawMaterial }) {
                                             setData('average_cost', value)
                                         }
                                         className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-                                        placeholder="Contoh: 5.000"
+                                        placeholder="Isi modal per item"
                                     />
                                     <p className="mt-2 text-xs leading-5 text-slate-500">
                                         {costIsLocked

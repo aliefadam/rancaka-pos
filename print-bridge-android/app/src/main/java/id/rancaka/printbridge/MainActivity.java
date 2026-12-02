@@ -979,10 +979,10 @@ public class MainActivity extends Activity {
 
         if (sale.optBoolean("is_void", false) || "void".equalsIgnoreCase(sale.optString("status", ""))) {
             formatter.bold(true);
-            formatter.center("TRANSAKSI VOID");
+            formatter.center("TRANSAKSI DIBATALKAN");
             formatter.bold(false);
             if (!sale.optString("voided_at", "").isEmpty()) {
-                formatter.leftRight("Di-void", sale.optString("voided_at", "-"));
+                formatter.leftRight("Dibatalkan", sale.optString("voided_at", "-"));
             }
             if (!sale.optString("voided_by", "").isEmpty()) {
                 formatter.leftRight("Oleh", sale.optString("voided_by", "-"));

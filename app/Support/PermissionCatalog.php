@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\User;
+
 class PermissionCatalog
 {
     /**
@@ -12,6 +14,22 @@ class PermissionCatalog
     public static function menus(): array
     {
         return [
+            [
+                'key' => 'pos',
+                'label' => 'Jualan di Kasir',
+                'actions' => [
+                    ['key' => 'view', 'label' => 'Buka kasir'],
+                    ['key' => 'create', 'label' => 'Simpan transaksi'],
+                ],
+            ],
+            [
+                'key' => 'credit-sales',
+                'label' => 'Penjualan Bon',
+                'actions' => [
+                    ['key' => 'view', 'label' => 'Lihat'],
+                    ['key' => 'pay', 'label' => 'Terima pembayaran'],
+                ],
+            ],
             [
                 'key' => 'dashboard',
                 'label' => 'Dashboard & Omzet',
@@ -127,7 +145,7 @@ class PermissionCatalog
                 'label' => 'Riwayat Transaksi',
                 'actions' => [
                     ['key' => 'view', 'label' => 'Lihat'],
-                    ['key' => 'delete', 'label' => 'Batalkan (Void)'],
+                    ['key' => 'delete', 'label' => 'Batalkan transaksi'],
                 ],
             ],
             [
@@ -145,6 +163,29 @@ class PermissionCatalog
                 ],
             ],
         ];
+    }
+
+    public static function firstAccessibleRoute(User $user): string
+    {
+        return collect([
+            'dashboard.view' => 'tenant.dashboard',
+            'pos.view' => 'tenant.pos.index',
+            'credit-sales.view' => 'tenant.credit-sales.index',
+            'categories.view' => 'tenant.categories.index',
+            'products.view' => 'tenant.products.index',
+            'raw-materials.view' => 'tenant.raw-materials.index',
+            'expenses.view' => 'tenant.expenses.index',
+            'suppliers.view' => 'tenant.suppliers.index',
+            'purchases.view' => 'tenant.purchases.index',
+            'supplier-payables.view' => 'tenant.supplier-payables.index',
+            'stock-products.view' => 'tenant.stock.products.index',
+            'stock-raw-materials.view' => 'tenant.stock.raw-materials.index',
+            'stock-opnames.view' => 'tenant.stock-opnames.index',
+            'stock-transfers.view' => 'tenant.stock-transfers.index',
+            'transactions.view' => 'tenant.reports.transactions.index',
+            'financial-reports.view' => 'tenant.reports.financial.index',
+            'shift-reports.view' => 'tenant.reports.shifts.index',
+        ])->first(fn (string $route, string $permission) => $user->hasPermission($permission), 'account.edit');
     }
 
     /**

@@ -18,12 +18,12 @@ class RestrictedCashierAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_employee_without_role_only_gets_default_transaction_history_permission(): void
+    public function test_employee_without_role_keeps_default_cashier_permissions(): void
     {
         [$employee] = $this->cashierContext();
 
         $this->assertTrue($employee->hasRestrictedCashierAccess());
-        $this->assertSame(['transactions.view'], $employee->effectivePermissions());
+        $this->assertSame(['transactions.view', 'pos.view', 'pos.create', 'credit-sales.view', 'credit-sales.pay'], $employee->effectivePermissions());
         $this->assertTrue($employee->hasPermission('transactions.view'));
         $this->assertFalse($employee->hasPermission('dashboard.view'));
         $this->assertFalse($employee->hasPermission('financial-reports.view'));
@@ -69,6 +69,7 @@ class RestrictedCashierAccessTest extends TestCase
                 'financial-reports.view',
                 'shift-reports.view',
                 'transactions.view',
+                'pos.view',
             ],
         ]);
         $employee->update(['employee_role_id' => $role->id]);

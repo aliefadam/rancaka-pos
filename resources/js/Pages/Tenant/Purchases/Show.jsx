@@ -34,7 +34,7 @@ export default function Show({ purchase }) {
     const [scheduleOpen, setScheduleOpen] = useState(false);
     const pay = useForm({
         amount: purchase.balance_amount,
-        payment_date: new Date().toISOString().slice(0, 10),
+        payment_date: new Date().toLocaleDateString("en-CA"),
         payment_method: "cash",
         reference_number: "",
         installment_id: "",
@@ -119,7 +119,7 @@ export default function Show({ purchase }) {
                     </div>
                     <p className="mt-1 text-sm text-slate-500">
                         {purchase.supplier.name} ·{" "}
-                        {new Date(purchase.purchase_date).toLocaleDateString(
+                        {new Date(`${purchase.purchase_date}T00:00:00`).toLocaleDateString(
                             "id-ID",
                         )}
                     </p>
@@ -188,7 +188,7 @@ export default function Show({ purchase }) {
                                     <div key={item.id} className="grid gap-3 px-5 py-4 sm:grid-cols-[auto_1fr_auto] sm:items-center">
                                         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-xs font-black text-white">{item.sequence}</div>
                                         <div>
-                                            <div className="font-semibold text-slate-800">{new Date(item.due_date).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</div>
+                                            <div className="font-semibold text-slate-800">{new Date(`${item.due_date}T00:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</div>
                                             <div className="mt-0.5 text-xs text-slate-500">Terbayar {money(item.paid_amount)}</div>
                                         </div>
                                         <div className="sm:text-right">
@@ -212,7 +212,7 @@ export default function Show({ purchase }) {
                                                     {[['Sebelum', history.before_schedule], ['Sesudah', history.after_schedule]].map(([label, rows]) => (
                                                         <div key={label} className="rounded-lg bg-slate-50 p-3">
                                                             <b className="text-slate-700">{label}</b>
-                                                            {rows.map((row) => <div key={`${label}-${row.id}-${row.sequence}`} className="mt-1 flex justify-between gap-3 text-slate-600"><span>Termin {row.sequence} · {new Date(row.due_date).toLocaleDateString("id-ID")}</span><span>{money(row.planned_amount)}</span></div>)}
+                                                            {rows.map((row) => <div key={`${label}-${row.id}-${row.sequence}`} className="mt-1 flex justify-between gap-3 text-slate-600"><span>Termin {row.sequence} · {new Date(`${String(row.due_date).slice(0, 10)}T00:00:00`).toLocaleDateString("id-ID")}</span><span>{money(row.planned_amount)}</span></div>)}
                                                         </div>
                                                     ))}
                                                 </div>
@@ -236,7 +236,7 @@ export default function Show({ purchase }) {
                                             <b className="break-all sm:break-normal">{p.number}</b>
                                             <div className="text-xs text-slate-500">
                                                 {new Date(
-                                                    p.payment_date,
+                                                    `${p.payment_date}T00:00:00`,
                                                 ).toLocaleDateString(
                                                     "id-ID",
                                                 )}{" "}

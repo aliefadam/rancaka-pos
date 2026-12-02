@@ -27,7 +27,7 @@ class ExpenseManagementTest extends TestCase
 
         $response = $this->actingAs($owner)->post(route('tenant.expenses.store'), [
             'expense_date' => today()->toDateString(),
-            'category' => 'Belanja Bahan',
+            'category' => 'Operasional',
             'amount' => 75000,
             'description' => 'Belanja susu dan gula',
             'receipt' => UploadedFile::fake()->create('nota.pdf', 100, 'application/pdf'),
@@ -47,6 +47,105 @@ class ExpenseManagementTest extends TestCase
                 ->where('expenses.data.0.description', 'Belanja susu dan gula')
                 ->where('expenses.data.0.formatted_amount', 'Rp 75.000')
             );
+    }
+
+    public function test_description_and_receipt_are_optional_and_material_purchase_is_not_offered(): void
+    {
+        Storage::fake('public');
+        $tenant = Tenant::factory()->create();
+        $owner = User::factory()->create([
+            'tenant_id' => $tenant->id,
+            'role' => UserRole::Owner,
+        ]);
+
+        $this->actingAs($owner)
+            ->post(route('tenant.expenses.store'), [
+                'expense_date' => today()->toDateString(),
+                'category' => 'Operasional',
+                'amount' => 50000,
+            ])
+            ->assertRedirect(route('tenant.expenses.index'));
+
+        $expense = Expense::query()->sole();
+        $this->assertNull($expense->description);
+        $this->assertNull($expense->receipt_path);
+
+        $this->actingAs($owner)
+            ->get(route('tenant.expenses.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('categories', fn ($categories) => ! $categories->contains('Belanja Bahan'))
+                ->where('expenses.data.0.receipt_url', null)
+            );
+    }
+
+    public function test_optional_details_can_be_updated_and_existing_receipt_is_preserved(): void
+    {
+        Storage::fake('public');
+        $tenant = Tenant::factory()->create();
+        $owner = User::factory()->create([
+            'tenant_id' => $tenant->id,
+            'role' => UserRole::Owner,
+        ]);
+        $expense = Expense::create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $owner->id,
+            'expense_date' => today(),
+            'category' => 'Belanja Bahan',
+            'amount' => 50000,
+            'description' => 'Catatan lama',
+            'receipt_path' => 'expenses/nota.pdf',
+        ]);
+        Storage::disk('public')->put($expense->receipt_path, 'nota lama');
+
+        $this->actingAs($owner)
+            ->put(route('tenant.expenses.update', $expense), [
+                'expense_date' => today()->toDateString(),
+                'category' => 'Belanja Bahan',
+                'amount' => 60000,
+                'description' => '',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($expense->fresh()->description);
+        $this->assertSame('Belanja Bahan', $expense->fresh()->category);
+        Storage::disk('public')->assertExists($expense->fresh()->receipt_path);
+
+        $this->actingAs($owner)
+            ->post(route('tenant.expenses.store'), [
+                'expense_date' => today()->toDateString(),
+                'category' => 'Belanja Bahan',
+                'amount' => 50000,
+            ])
+            ->assertSessionHasErrors('category');
+        $this->assertDatabaseCount('expenses', 1);
+    }
+
+    public function test_receipt_can_be_added_to_an_expense_without_optional_details(): void
+    {
+        Storage::fake('public');
+        $tenant = Tenant::factory()->create();
+        $owner = User::factory()->create([
+            'tenant_id' => $tenant->id,
+            'role' => UserRole::Owner,
+        ]);
+        $expense = Expense::create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $owner->id,
+            'expense_date' => today(),
+            'category' => 'Operasional',
+            'amount' => 50000,
+        ]);
+
+        $this->actingAs($owner)
+            ->put(route('tenant.expenses.update', $expense), [
+                'expense_date' => today()->toDateString(),
+                'category' => 'Operasional',
+                'amount' => 50000,
+                'receipt' => UploadedFile::fake()->create('nota.pdf', 100, 'application/pdf'),
+            ])
+            ->assertSessionHasNoErrors();
+
+        Storage::disk('public')->assertExists($expense->fresh()->receipt_path);
     }
 
     public function test_large_camera_photo_is_compressed_before_it_is_stored(): void
@@ -173,7 +272,7 @@ class ExpenseManagementTest extends TestCase
         $this->actingAs($owner)
             ->post(route('tenant.expenses.store'), [
                 'expense_date' => $futureDate,
-                'category' => 'Belanja Bahan',
+                'category' => 'Operasional',
                 'amount' => 50000,
                 'description' => 'Pengeluaran masa depan',
                 'receipt' => UploadedFile::fake()->create('nota.pdf', 100, 'application/pdf'),
@@ -188,7 +287,7 @@ class ExpenseManagementTest extends TestCase
             'tenant_id' => $tenant->id,
             'user_id' => $owner->id,
             'expense_date' => today(),
-            'category' => 'Belanja Bahan',
+            'category' => 'Operasional',
             'amount' => 50000,
             'description' => 'Pengeluaran hari ini',
             'receipt_path' => 'expenses/test/nota.pdf',
@@ -197,7 +296,7 @@ class ExpenseManagementTest extends TestCase
         $this->actingAs($owner)
             ->put(route('tenant.expenses.update', $expense), [
                 'expense_date' => $futureDate,
-                'category' => 'Belanja Bahan',
+                'category' => 'Operasional',
                 'amount' => 50000,
                 'description' => 'Diubah ke masa depan',
             ])

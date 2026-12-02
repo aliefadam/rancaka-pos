@@ -8,6 +8,7 @@ use App\Models\SalesProfile;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\BranchNetworkService;
+use App\Support\PermissionCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -109,10 +110,12 @@ class GoogleAuthController extends Controller
             $user->isDeveloper() => 'admin.development-tickets.index',
             $user->isSales() => 'sales.dashboard',
             ! $user->tenant_id => 'onboarding.store.create',
-            default => 'tenant.dashboard',
+            default => PermissionCatalog::firstAccessibleRoute($user),
         };
 
-        return redirect()->intended(route($route));
+        return $user->isEmployee()
+            ? redirect()->route($route)
+            : redirect()->intended(route($route));
     }
 
     private function uniqueUsername(?string $email, ?string $name): string

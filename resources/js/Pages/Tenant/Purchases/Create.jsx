@@ -1,19 +1,20 @@
-import Breadcrumb from "@/Components/Breadcrumb";
-import FileDropzone from "@/Components/FileDropzone";
-import MoneyInput from "@/Components/MoneyInput";
-import Select from "@/Components/Select";
-import AdminLayout from "@/Layouts/AdminLayout";
-import { Head, Link, useForm } from "@inertiajs/react";
+import Breadcrumb from '@/Components/Breadcrumb';
+import FileDropzone from '@/Components/FileDropzone';
+import MoneyInput from '@/Components/MoneyInput';
+import Select from '@/Components/Select';
+import AdminLayout from '@/Layouts/AdminLayout';
+import { Head, Link, useForm } from '@inertiajs/react';
 const money = (v) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
+    new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
         maximumFractionDigits: 0,
     }).format(v || 0);
-const today = new Date().toISOString().slice(0, 10);
-const proofAccept = "image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf";
+const today = new Date().toLocaleDateString('en-CA');
+const proofAccept =
+    'image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf';
 const maxProofSize = 12 * 1024 * 1024;
-const maxProofSizeByType = { "application/pdf": 2 * 1024 * 1024 };
+const maxProofSizeByType = { 'application/pdf': 2 * 1024 * 1024 };
 export default function Create({
     suppliers,
     products,
@@ -22,25 +23,29 @@ export default function Create({
     canSetOpeningCosts = false,
 }) {
     const form = useForm({
-        supplier_id: "",
+        supplier_id: '',
         purchase_date: today,
-        supplier_invoice_number: "",
-        payment_term: "paid",
-        due_date: "",
+        supplier_invoice_number: '',
+        payment_term: 'paid',
+        due_date: '',
         items: [
-            { item_type: "product", item_id: "", quantity: 1, unit_cost: 0 },
+            { item_type: 'product', item_id: '', quantity: 1, unit_cost: '' },
         ],
-        discount_amount: 0,
-        additional_cost_amount: 0,
-        additional_cost_note: "",
+        discount_amount: '',
+        additional_cost_amount: '',
+        additional_cost_note: '',
         initial_payment_amount: 0,
-        initial_payment_method: "cash",
-        initial_reference_number: "",
+        initial_payment_method: 'cash',
+        initial_reference_number: '',
         installments: [],
         supplier_invoice: null,
         initial_payment_proof: null,
-        note: "",
+        note: '',
     });
+    const updateField = (field, value) => {
+        form.setData(field, value);
+        form.clearErrors(field);
+    };
     const subtotal = form.data.items.reduce(
         (s, i) => s + (Number(i.quantity) || 0) * (Number(i.unit_cost) || 0),
         0,
@@ -52,30 +57,50 @@ export default function Create({
             Number(form.data.additional_cost_amount || 0),
     );
     const initial =
-        form.data.payment_term === "paid"
+        form.data.payment_term === 'paid'
             ? total
             : Number(form.data.initial_payment_amount || 0);
     const balance = total - initial;
-    const setItem = (idx, key, value) =>
-        form.setData(
-            "items",
+    const setItem = (idx, key, value) => {
+        updateField(
+            'items',
             form.data.items.map((i, n) =>
                 n === idx ? { ...i, [key]: value } : i,
             ),
         );
-    const options = (type) => (type === "product" ? products : rawMaterials);
+        form.clearErrors(`items.${idx}.${key}`);
+    };
+    const selectItem = (idx, item, value) => {
+        const selected = options(item.item_type).find(
+            (entry) => String(entry.id) === String(value),
+        );
+        updateField(
+            'items',
+            form.data.items.map((row, rowIndex) =>
+                rowIndex === idx
+                    ? {
+                          ...row,
+                          item_id: value,
+                          unit_cost: selected?.last_unit_cost ?? '',
+                      }
+                    : row,
+            ),
+        );
+        form.clearErrors(`items.${idx}.item_id`, `items.${idx}.unit_cost`);
+    };
+    const options = (type) => (type === 'product' ? products : rawMaterials);
     const submit = (e) => {
         e.preventDefault();
         form.transform((data) => ({
             ...data,
             initial_payment_amount:
-                data.payment_term === "paid"
+                data.payment_term === 'paid'
                     ? total
-                    : data.payment_term === "credit"
+                    : data.payment_term === 'credit'
                       ? 0
                       : data.initial_payment_amount,
         }));
-        form.post(route("tenant.purchases.store"), { forceFormData: true });
+        form.post(route('tenant.purchases.store'), { forceFormData: true });
     };
     return (
         <AdminLayout header="Catat Belanja Stok">
@@ -83,10 +108,10 @@ export default function Create({
             <Breadcrumb
                 items={[
                     {
-                        label: "Belanja Stok",
-                        href: route("tenant.purchases.index"),
+                        label: 'Belanja Stok',
+                        href: route('tenant.purchases.index'),
                     },
-                    { label: "Catat baru" },
+                    { label: 'Catat baru' },
                 ]}
             />
             <form onSubmit={submit} className="max-w-6xl space-y-5">
@@ -100,7 +125,7 @@ export default function Create({
                         </h2>
                     </div>
                     <Link
-                        href={route("tenant.purchases.index")}
+                        href={route('tenant.purchases.index')}
                         className="text-sm font-medium text-slate-500"
                     >
                         Batal
@@ -119,7 +144,8 @@ export default function Create({
                             </span>
                             <div>
                                 <p className="font-bold">
-                                    {openingCostCount} bahan baku belum memiliki Modal per item awal
+                                    {openingCostCount} bahan baku belum memiliki
+                                    Modal per item awal
                                 </p>
                                 <p className="mt-1 leading-5 text-amber-800">
                                     {canSetOpeningCosts
@@ -130,7 +156,9 @@ export default function Create({
                         </div>
                         {canSetOpeningCosts && (
                             <Link
-                                href={route('tenant.purchases.opening-costs.index')}
+                                href={route(
+                                    'tenant.purchases.opening-costs.index',
+                                )}
                                 className="shrink-0 rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-amber-700"
                             >
                                 Atur Modal per item
@@ -143,7 +171,9 @@ export default function Create({
                         Pemasok *
                         <Select
                             value={form.data.supplier_id}
-                            onChange={(value) => form.setData("supplier_id", value)}
+                            onChange={(value) =>
+                                updateField('supplier_id', value)
+                            }
                             options={suppliers.map((supplier) => ({
                                 value: String(supplier.id),
                                 label: supplier.name,
@@ -160,7 +190,7 @@ export default function Create({
                             max={today}
                             value={form.data.purchase_date}
                             onChange={(e) =>
-                                form.setData("purchase_date", e.target.value)
+                                updateField('purchase_date', e.target.value)
                             }
                             className="mt-1 w-full rounded-xl border-slate-200"
                         />
@@ -170,8 +200,8 @@ export default function Create({
                         <input
                             value={form.data.supplier_invoice_number}
                             onChange={(e) =>
-                                form.setData(
-                                    "supplier_invoice_number",
+                                updateField(
+                                    'supplier_invoice_number',
                                     e.target.value,
                                 )
                             }
@@ -192,13 +222,13 @@ export default function Create({
                         <button
                             type="button"
                             onClick={() =>
-                                form.setData("items", [
+                                updateField('items', [
                                     ...form.data.items,
                                     {
-                                        item_type: "product",
-                                        item_id: "",
+                                        item_type: 'product',
+                                        item_id: '',
                                         quantity: 1,
-                                        unit_cost: 0,
+                                        unit_cost: '',
                                     },
                                 ])
                             }
@@ -216,75 +246,136 @@ export default function Create({
                                 <Select
                                     value={item.item_type}
                                     onChange={(nextType) => {
-                                        form.setData(
-                                            "items",
-                                            form.data.items.map((row, rowIndex) =>
-                                                rowIndex === idx
-                                                    ? {
-                                                          ...row,
-                                                          item_type: nextType,
-                                                          item_id: "",
-                                                          quantity:
-                                                              nextType === "product"
-                                                                  ? Math.max(1, Math.ceil(Number(row.quantity) || 1))
-                                                                  : row.quantity,
-                                                      }
-                                                    : row,
+                                        updateField(
+                                            'items',
+                                            form.data.items.map(
+                                                (row, rowIndex) =>
+                                                    rowIndex === idx
+                                                        ? {
+                                                              ...row,
+                                                              item_type:
+                                                                  nextType,
+                                                              item_id: '',
+                                                              unit_cost: '',
+                                                              quantity:
+                                                                  nextType ===
+                                                                  'product'
+                                                                      ? Math.max(
+                                                                            1,
+                                                                            Math.ceil(
+                                                                                Number(
+                                                                                    row.quantity,
+                                                                                ) ||
+                                                                                    1,
+                                                                            ),
+                                                                        )
+                                                                      : row.quantity,
+                                                          }
+                                                        : row,
                                             ),
+                                        );
+                                        form.clearErrors(
+                                            `items.${idx}.item_type`,
+                                            `items.${idx}.item_id`,
+                                            `items.${idx}.unit_cost`,
+                                            ...(nextType === 'product'
+                                                ? [`items.${idx}.quantity`]
+                                                : []),
                                         );
                                     }}
                                     options={[
-                                        { value: "product", label: "Produk" },
-                                        { value: "raw_material", label: "Bahan baku" },
+                                        { value: 'product', label: 'Produk' },
+                                        {
+                                            value: 'raw_material',
+                                            label: 'Bahan baku',
+                                        },
                                     ]}
                                     searchPlaceholder="Cari tipe..."
                                 />
                                 <Select
                                     value={item.item_id}
                                     onChange={(value) =>
-                                        setItem(idx, "item_id", value)
+                                        selectItem(idx, item, value)
                                     }
-                                    options={options(item.item_type).map((entry) => ({
-                                        value: String(entry.id),
-                                        label: `${entry.name} · stok ${entry.stock} ${entry.unit || "pcs"}${item.item_type === "raw_material" && Number(entry.stock) > 0 && !entry.opening_cost_confirmed_at ? " · Modal per item belum siap" : ""}`,
-                                    }))}
+                                    options={options(item.item_type).map(
+                                        (entry) => ({
+                                            value: String(entry.id),
+                                            label: `${entry.name} · stok ${entry.stock} ${entry.unit || 'pcs'}${item.item_type === 'raw_material' && Number(entry.stock) > 0 && !entry.opening_cost_confirmed_at ? ' · Modal per item belum siap' : ''}`,
+                                        }),
+                                    )}
                                     placeholder="Pilih barang"
                                     searchPlaceholder="Cari barang..."
+                                    autoFocusSearch
                                 />
-                                <input
-                                    type="number"
-                                    step={
-                                        item.item_type === "product" ? 1 : 0.01
-                                    }
-                                    min={
-                                        item.item_type === "product" ? 1 : 0.01
-                                    }
-                                    value={item.quantity}
-                                    onChange={(e) =>
-                                        setItem(idx, "quantity", e.target.value)
-                                    }
-                                    className="rounded-lg border-slate-200 text-sm"
-                                    placeholder="Jumlah"
-                                />
-                                <MoneyInput
-                                    min="0"
-                                    value={item.unit_cost}
-                                    onValueChange={(value) =>
-                                        setItem(
-                                            idx,
-                                            "unit_cost",
-                                            value,
-                                        )
-                                    }
-                                    className="rounded-lg border-slate-200 text-sm"
-                                    placeholder="Harga beli"
-                                />
+                                <label className="text-xs font-medium text-slate-600">
+                                    Jumlah
+                                    <input
+                                        type="number"
+                                        step={
+                                            item.item_type === 'product'
+                                                ? 1
+                                                : 0.01
+                                        }
+                                        min={
+                                            item.item_type === 'product'
+                                                ? 1
+                                                : 0.01
+                                        }
+                                        value={item.quantity}
+                                        onChange={(e) =>
+                                            setItem(
+                                                idx,
+                                                'quantity',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="mt-1 w-full rounded-lg border-slate-200 text-sm"
+                                        placeholder="Isi jumlah"
+                                    />
+                                    {form.errors[`items.${idx}.quantity`] && (
+                                        <span className="mt-1 block text-rose-600">
+                                            {
+                                                form.errors[
+                                                    `items.${idx}.quantity`
+                                                ]
+                                            }
+                                        </span>
+                                    )}
+                                </label>
+                                <label className="text-xs font-medium text-slate-600">
+                                    Harga beli per item
+                                    <input
+                                        type="number"
+                                        inputMode="decimal"
+                                        min="0"
+                                        step="any"
+                                        value={item.unit_cost}
+                                        onChange={(e) =>
+                                            setItem(
+                                                idx,
+                                                'unit_cost',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="mt-1 w-full rounded-lg border-slate-200 text-sm"
+                                        placeholder="Isi harga beli"
+                                    />
+                                    {form.errors[`items.${idx}.unit_cost`] && (
+                                        <span className="mt-1 block text-rose-600">
+                                            {
+                                                form.errors[
+                                                    `items.${idx}.unit_cost`
+                                                ]
+                                            }
+                                        </span>
+                                    )}
+                                </label>
                                 <button
                                     type="button"
                                     disabled={form.data.items.length === 1}
                                     onClick={() =>
-                                        form.setData(
-                                            "items",
+                                        updateField(
+                                            'items',
                                             form.data.items.filter(
                                                 (_, n) => n !== idx,
                                             ),
@@ -303,23 +394,23 @@ export default function Create({
                         <h3 className="font-bold">Pembayaran</h3>
                         <div className="grid grid-cols-3 gap-2">
                             {[
-                                ["paid", "Lunas"],
-                                ["credit", "Tempo"],
-                                ["installment", "Cicilan"],
+                                ['paid', 'Lunas'],
+                                ['credit', 'Tempo'],
+                                ['installment', 'Cicilan'],
                             ].map(([v, l]) => (
                                 <button
                                     key={v}
                                     type="button"
                                     onClick={() =>
-                                        form.setData("payment_term", v)
+                                        updateField('payment_term', v)
                                     }
-                                    className={`rounded-xl border p-3 text-sm font-semibold ${form.data.payment_term === v ? "border-indigo-600 bg-indigo-50 text-indigo-700" : "border-slate-200"}`}
+                                    className={`rounded-xl border p-3 text-sm font-semibold ${form.data.payment_term === v ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-200'}`}
                                 >
                                     {l}
                                 </button>
                             ))}
                         </div>
-                        {form.data.payment_term !== "paid" && (
+                        {form.data.payment_term !== 'paid' && (
                             <label className="block text-sm text-slate-600">
                                 Jatuh tempo akhir *
                                 <input
@@ -327,13 +418,13 @@ export default function Create({
                                     min={form.data.purchase_date}
                                     value={form.data.due_date}
                                     onChange={(e) =>
-                                        form.setData("due_date", e.target.value)
+                                        updateField('due_date', e.target.value)
                                     }
                                     className="mt-1 w-full rounded-xl border-slate-200"
                                 />
                             </label>
                         )}
-                        {form.data.payment_term === "installment" && (
+                        {form.data.payment_term === 'installment' && (
                             <label className="block text-sm text-slate-600">
                                 Pembayaran awal *
                                 <MoneyInput
@@ -341,8 +432,8 @@ export default function Create({
                                     max={Math.max(1, total - 1)}
                                     value={form.data.initial_payment_amount}
                                     onValueChange={(value) =>
-                                        form.setData(
-                                            "initial_payment_amount",
+                                        updateField(
+                                            'initial_payment_amount',
                                             value,
                                         )
                                     }
@@ -350,59 +441,154 @@ export default function Create({
                                 />
                             </label>
                         )}
-                        {form.data.payment_term === "installment" && (
+                        {form.data.payment_term === 'installment' && (
                             <div className="rounded-xl border border-slate-200 p-3">
                                 <div className="flex items-center justify-between gap-3">
                                     <div>
-                                        <b className="text-sm">Jadwal termin opsional</b>
-                                        <p className="text-xs text-slate-500">Kosongkan untuk satu jatuh tempo akhir.</p>
+                                        <b className="text-sm">
+                                            Jadwal termin opsional
+                                        </b>
+                                        <p className="text-xs text-slate-500">
+                                            Kosongkan untuk satu jatuh tempo
+                                            akhir.
+                                        </p>
                                     </div>
                                     <button
                                         type="button"
-                                        onClick={() => form.setData("installments", [...form.data.installments, { due_date: form.data.due_date, amount: Math.max(0, balance - form.data.installments.reduce((sum, row) => sum + Number(row.amount || 0), 0)) }])}
+                                        onClick={() =>
+                                            updateField('installments', [
+                                                ...form.data.installments,
+                                                {
+                                                    due_date:
+                                                        form.data.due_date,
+                                                    amount: Math.max(
+                                                        0,
+                                                        balance -
+                                                            form.data.installments.reduce(
+                                                                (sum, row) =>
+                                                                    sum +
+                                                                    Number(
+                                                                        row.amount ||
+                                                                            0,
+                                                                    ),
+                                                                0,
+                                                            ),
+                                                    ),
+                                                },
+                                            ])
+                                        }
                                         className="shrink-0 text-sm font-semibold text-indigo-600"
-                                    >+ Termin</button>
+                                    >
+                                        + Termin
+                                    </button>
                                 </div>
                                 {form.data.installments.map((row, index) => (
-                                    <div key={index} className="mt-3 grid gap-2 rounded-xl bg-slate-50/70 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                                    <div
+                                        key={index}
+                                        className="mt-3 grid gap-2 rounded-xl bg-slate-50/70 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+                                    >
                                         <label className="text-xs font-medium text-slate-500">
                                             Jatuh tempo
-                                            <input type="date" min={form.data.purchase_date} value={row.due_date} onChange={(e) => form.setData("installments", form.data.installments.map((item, itemIndex) => itemIndex === index ? { ...item, due_date: e.target.value } : item))} className="mt-1 w-full rounded-lg border-slate-200 text-sm" />
+                                            <input
+                                                type="date"
+                                                min={form.data.purchase_date}
+                                                value={row.due_date}
+                                                onChange={(e) =>
+                                                    updateField(
+                                                        'installments',
+                                                        form.data.installments.map(
+                                                            (
+                                                                item,
+                                                                itemIndex,
+                                                            ) =>
+                                                                itemIndex ===
+                                                                index
+                                                                    ? {
+                                                                          ...item,
+                                                                          due_date:
+                                                                              e
+                                                                                  .target
+                                                                                  .value,
+                                                                      }
+                                                                    : item,
+                                                        ),
+                                                    )
+                                                }
+                                                className="mt-1 w-full rounded-lg border-slate-200 text-sm"
+                                            />
                                         </label>
                                         <label className="text-xs font-medium text-slate-500">
                                             Nominal
-                                            <MoneyInput min="1" value={row.amount} onValueChange={(value) => form.setData("installments", form.data.installments.map((item, itemIndex) => itemIndex === index ? { ...item, amount: value } : item))} className="mt-1 w-full rounded-lg border-slate-200 text-sm" />
+                                            <MoneyInput
+                                                min="1"
+                                                value={row.amount}
+                                                onValueChange={(value) =>
+                                                    updateField(
+                                                        'installments',
+                                                        form.data.installments.map(
+                                                            (
+                                                                item,
+                                                                itemIndex,
+                                                            ) =>
+                                                                itemIndex ===
+                                                                index
+                                                                    ? {
+                                                                          ...item,
+                                                                          amount: value,
+                                                                      }
+                                                                    : item,
+                                                        ),
+                                                    )
+                                                }
+                                                className="mt-1 w-full rounded-lg border-slate-200 text-sm"
+                                            />
                                         </label>
                                         <button
                                             type="button"
-                                            onClick={() => form.setData("installments", form.data.installments.filter((_, itemIndex) => itemIndex !== index))}
+                                            onClick={() =>
+                                                updateField(
+                                                    'installments',
+                                                    form.data.installments.filter(
+                                                        (_, itemIndex) =>
+                                                            itemIndex !== index,
+                                                    ),
+                                                )
+                                            }
                                             className="flex h-10 items-center justify-center gap-2 rounded-lg border border-rose-100 text-sm font-semibold text-rose-500 transition hover:bg-rose-50 sm:w-10"
                                             aria-label={`Hapus termin ${index + 1}`}
                                         >
                                             <i className="fi fi-rr-trash" />
-                                            <span className="sm:hidden">Hapus termin</span>
+                                            <span className="sm:hidden">
+                                                Hapus termin
+                                            </span>
                                         </button>
                                     </div>
                                 ))}
                             </div>
                         )}
-                        {form.data.payment_term !== "credit" && (
+                        {form.data.payment_term !== 'credit' && (
                             <>
                                 <label className="block text-sm text-slate-600">
                                     Metode pembayaran awal
                                     <Select
                                         value={form.data.initial_payment_method}
                                         onChange={(value) =>
-                                            form.setData(
-                                                "initial_payment_method",
+                                            updateField(
+                                                'initial_payment_method',
                                                 value,
                                             )
                                         }
                                         options={[
-                                            { value: "cash", label: "Tunai" },
-                                            { value: "transfer", label: "Transfer bank" },
-                                            { value: "qris", label: "QRIS" },
-                                            { value: "other", label: "Lainnya" },
+                                            { value: 'cash', label: 'Tunai' },
+                                            {
+                                                value: 'transfer',
+                                                label: 'Transfer bank',
+                                            },
+                                            { value: 'qris', label: 'QRIS' },
+                                            {
+                                                value: 'other',
+                                                label: 'Lainnya',
+                                            },
                                         ]}
                                         className="mt-1 w-full"
                                         searchPlaceholder="Cari metode..."
@@ -410,9 +596,17 @@ export default function Create({
                                 </label>
                                 <FileDropzone
                                     label="Bukti pembayaran"
-                                    required={form.data.initial_payment_method !== "cash"}
+                                    required={
+                                        form.data.initial_payment_method !==
+                                        'cash'
+                                    }
                                     file={form.data.initial_payment_proof}
-                                    onFileChange={(file) => form.setData("initial_payment_proof", file)}
+                                    onFileChange={(file) =>
+                                        updateField(
+                                            'initial_payment_proof',
+                                            file,
+                                        )
+                                    }
                                     accept={proofAccept}
                                     maxSize={maxProofSize}
                                     maxSizeByType={maxProofSizeByType}
@@ -435,12 +629,10 @@ export default function Create({
                                     min="0"
                                     value={form.data.discount_amount}
                                     onValueChange={(value) =>
-                                        form.setData(
-                                            "discount_amount",
-                                            value,
-                                        )
+                                        updateField('discount_amount', value)
                                     }
-                                    className="w-32 rounded-lg border-slate-700 bg-slate-800 text-right text-white"
+                                    placeholder="Isi diskon"
+                                    className="w-32 rounded-lg border-slate-700 bg-slate-800 text-right text-white placeholder-slate-400"
                                 />
                             </label>
                             <label className="flex items-center justify-between gap-3 text-slate-300">
@@ -449,12 +641,13 @@ export default function Create({
                                     min="0"
                                     value={form.data.additional_cost_amount}
                                     onValueChange={(value) =>
-                                        form.setData(
-                                            "additional_cost_amount",
+                                        updateField(
+                                            'additional_cost_amount',
                                             value,
                                         )
                                     }
-                                    className="w-32 rounded-lg border-slate-700 bg-slate-800 text-right text-white"
+                                    placeholder="Isi biaya tambahan"
+                                    className="w-32 rounded-lg border-slate-700 bg-slate-800 text-right text-white placeholder-slate-400"
                                 />
                             </label>
                             <div className="border-t border-slate-700 pt-4">
@@ -474,7 +667,9 @@ export default function Create({
                             <FileDropzone
                                 label="Nota / faktur pemasok"
                                 file={form.data.supplier_invoice}
-                                onFileChange={(file) => form.setData("supplier_invoice", file)}
+                                onFileChange={(file) =>
+                                    updateField('supplier_invoice', file)
+                                }
                                 accept={proofAccept}
                                 maxSize={maxProofSize}
                                 maxSizeByType={maxProofSizeByType}
@@ -488,8 +683,8 @@ export default function Create({
                             className="mt-6 w-full rounded-xl bg-indigo-500 px-4 py-3 font-bold text-white disabled:opacity-50"
                         >
                             {form.processing
-                                ? "Memproses..."
-                                : "Posting belanja stok"}
+                                ? 'Memproses...'
+                                : 'Posting belanja stok'}
                         </button>
                     </aside>
                 </div>

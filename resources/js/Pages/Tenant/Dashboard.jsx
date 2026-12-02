@@ -2,6 +2,7 @@ import AdminLayout from '@/Layouts/AdminLayout';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 import Modal from '@/Components/Modal';
 import OutletScopeFilter from '@/Components/OutletScopeFilter';
+import usePermission from '@/Hooks/usePermission';
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import {
@@ -213,7 +214,7 @@ function OnboardingChecklist({ onboarding, onOpenTour, onCreateSample, samplePro
     );
 }
 
-function EmptyDashboard({ onboarding, canViewProducts }) {
+function EmptyDashboard({ onboarding, canViewProducts, canViewPos }) {
     return (
         <section className="mt-5 overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-10">
             <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-indigo-50 text-4xl text-indigo-600">
@@ -223,7 +224,7 @@ function EmptyDashboard({ onboarding, canViewProducts }) {
             <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-500">Belum ada angka yang perlu dibandingkan. Siapkan produk lalu coba satu transaksi agar penjualan dan laporan mulai tercatat.</p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
                 {canViewProducts && <Link href={route('tenant.products.index')} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-indigo-200 hover:text-indigo-700"><i className="fi fi-rr-box-open" /> Kelola produk</Link>}
-                <Link href={route('tenant.pos.index')} className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-700"><i className="fi fi-rr-cash-register" /> {onboarding ? 'Coba transaksi pertama' : 'Buka kasir'}</Link>
+                {canViewPos && <Link href={route('tenant.pos.index')} className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-700"><i className="fi fi-rr-cash-register" /> {onboarding ? 'Coba transaksi pertama' : 'Buka kasir'}</Link>}
             </div>
         </section>
     );
@@ -247,6 +248,7 @@ export default function Dashboard({
     onboarding,
     sampleData,
 }) {
+    const canViewPos = usePermission()('pos.view');
     const [refreshing, setRefreshing] = useState(false);
     const [tourOpen, setTourOpen] = useState(false);
     const [tourIndex, setTourIndex] = useState(0);
@@ -329,13 +331,13 @@ export default function Dashboard({
                         >
                             <i className={`fi fi-rr-refresh ${refreshing ? 'animate-spin' : ''}`} />
                         </button>
-                        <Link
+                        {canViewPos && <Link
                             href={route('tenant.pos.index')}
                             className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-indigo-200 transition hover:bg-indigo-700 active:scale-[0.98]"
                         >
                             <i className="fi fi-rr-cash-register" />
                             Buka Kasir
-                        </Link>
+                        </Link>}
                     </div>
                 </header>
 
@@ -392,7 +394,7 @@ export default function Dashboard({
                                 <p className="text-xs text-slate-500">Dibuka {activeShift.opened_at} · {activeShift.duration}</p>
                             </div>
                         </div>
-                        <Link href={route('tenant.pos.index')} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">Lihat sesi kasir →</Link>
+                        {canViewPos && <Link href={route('tenant.pos.index')} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">Lihat sesi kasir →</Link>}
                     </div>
                 )}
 
@@ -461,7 +463,7 @@ export default function Dashboard({
                         </div>
 
                         <div className="mt-4 divide-y divide-slate-100">
-                            {attentionItems.map((item) => <AttentionRow key={item.key} item={item} />)}
+                            {attentionItems.map((item) => <AttentionRow key={item.key} item={!canViewPos && item.href === route('tenant.pos.index') ? { ...item, href: null } : item} />)}
                             {attentionItems.length === 0 && (
                                 <div className="flex min-h-56 flex-col items-center justify-center text-center">
                                     <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><i className="fi fi-rr-check" /></span>
@@ -520,7 +522,7 @@ export default function Dashboard({
                 )}
                     </>
                 ) : (
-                    <EmptyDashboard onboarding={onboarding} canViewProducts={capabilities.can_view_products} />
+                    <EmptyDashboard onboarding={onboarding} canViewProducts={capabilities.can_view_products} canViewPos={canViewPos} />
                 )}
             </div>
 

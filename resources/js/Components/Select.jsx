@@ -5,7 +5,7 @@ import {
     ListboxOptions,
     Transition,
 } from '@headlessui/react';
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 
 export default function Select({
     value,
@@ -18,12 +18,14 @@ export default function Select({
     placeholder = 'Pilih...',
     searchable = true,
     searchPlaceholder = 'Cari...',
+    autoFocusSearch = false,
     onCreateOption,
     createLabel = (query) => `Tambah “${query}”`,
     className = '',
     buttonClassName = '',
 }) {
     const [query, setQuery] = useState('');
+    const searchRef = useRef(null);
     const [internalValue, setInternalValue] = useState(defaultValue);
     const selectedValue = value === undefined ? internalValue : value;
 
@@ -79,6 +81,9 @@ export default function Select({
                     leave="transition ease-in duration-100"
                     leaveFrom="opacity-100 translate-y-0"
                     leaveTo="opacity-0 -translate-y-1"
+                    afterEnter={() => {
+                        if (autoFocusSearch) searchRef.current?.focus();
+                    }}
                     afterLeave={() => setQuery('')}
                 >
                     <ListboxOptions
@@ -93,11 +98,26 @@ export default function Select({
                                     </span>
                                     <input
                                         type="text"
+                                        ref={searchRef}
                                         value={query}
                                         onChange={(e) =>
                                             setQuery(e.target.value)
                                         }
-                                        onKeyDown={(e) => e.stopPropagation()}
+                                        onKeyDown={(event) => {
+                                            event.stopPropagation();
+                                            if (event.key !== 'Enter') return;
+
+                                            event.preventDefault();
+                                            if (event.nativeEvent.isComposing)
+                                                return;
+
+                                            searchRef.current
+                                                ?.closest('[role="listbox"]')
+                                                ?.querySelector(
+                                                    '[role="option"]:not([aria-disabled="true"])',
+                                                )
+                                                ?.click();
+                                        }}
                                         placeholder={searchPlaceholder}
                                         autoFocus
                                         className="w-full rounded-lg border border-slate-200 py-1.5 pl-8 pr-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
@@ -106,8 +126,8 @@ export default function Select({
                             </div>
                         )}
 
-                        {filteredOptions.length === 0 && (
-                            onCreateOption && query.trim() ? (
+                        {filteredOptions.length === 0 &&
+                            (onCreateOption && query.trim() ? (
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -123,8 +143,7 @@ export default function Select({
                                 <p className="px-3 py-2 text-sm text-slate-400">
                                     Tidak ada hasil.
                                 </p>
-                            )
-                        )}
+                            ))}
 
                         {filteredOptions.map((option) => (
                             <ListboxOption
@@ -143,9 +162,7 @@ export default function Select({
                                     <>
                                         <span
                                             className={
-                                                selected
-                                                    ? 'font-medium'
-                                                    : ''
+                                                selected ? 'font-medium' : ''
                                             }
                                         >
                                             {option.label}

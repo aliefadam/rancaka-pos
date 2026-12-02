@@ -45,6 +45,7 @@ use App\Http\Controllers\Tenant\StockTransferController as TenantStockTransferCo
 use App\Http\Controllers\Tenant\SupplierController as TenantSupplierController;
 use App\Http\Controllers\Tenant\SupplierPayableController as TenantSupplierPayableController;
 use App\Http\Controllers\Tenant\SupplierPaymentController as TenantSupplierPaymentController;
+use App\Support\PermissionCatalog;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -63,8 +64,7 @@ Route::get('/', function () {
         $user->role === UserRole::Superadmin => 'admin.dashboard',
         $user->role === UserRole::Developer => 'admin.development-tickets.index',
         $user->role === UserRole::Sales => 'sales.dashboard',
-        $user->hasPermission('dashboard.view') => 'tenant.dashboard',
-        default => 'tenant.pos.index',
+        default => PermissionCatalog::firstAccessibleRoute($user),
     };
 
     return redirect()->route($route);
@@ -265,17 +265,17 @@ Route::middleware(['auth', 'role:owner,employee', 'tenant.onboarded', 'subscript
     Route::post('/shift/close', [TenantShiftController::class, 'close'])->name('shift.close');
 
     Route::prefix('pos')->name('pos.')->group(function () {
-        Route::get('/', [TenantPosController::class, 'index'])->name('index');
-        Route::post('/checkout', [TenantPosController::class, 'checkout'])->name('checkout');
-        Route::post('/hold', [TenantPosController::class, 'hold'])->name('hold');
-        Route::delete('/held/{transaction}', [TenantPosController::class, 'destroyHeld'])->name('held.destroy');
+        Route::get('/', [TenantPosController::class, 'index'])->name('index')->middleware('permission:pos.view');
+        Route::post('/checkout', [TenantPosController::class, 'checkout'])->name('checkout')->middleware('permission:pos.create');
+        Route::post('/hold', [TenantPosController::class, 'hold'])->name('hold')->middleware('permission:pos.create');
+        Route::delete('/held/{transaction}', [TenantPosController::class, 'destroyHeld'])->name('held.destroy')->middleware('permission:pos.create');
     });
 
-    Route::get('/credit-sales', [TenantCreditSaleController::class, 'index'])->name('credit-sales.index');
-    Route::get('/credit-sales/{creditSale}', [TenantCreditSaleController::class, 'show'])->name('credit-sales.show');
-    Route::post('/credit-sales/{creditSale}/payments', [TenantCreditSaleController::class, 'pay'])->name('credit-sales.pay');
+    Route::get('/credit-sales', [TenantCreditSaleController::class, 'index'])->name('credit-sales.index')->middleware('permission:credit-sales.view');
+    Route::get('/credit-sales/{creditSale}', [TenantCreditSaleController::class, 'show'])->name('credit-sales.show')->middleware('permission:credit-sales.view');
+    Route::post('/credit-sales/{creditSale}/payments', [TenantCreditSaleController::class, 'pay'])->name('credit-sales.pay')->middleware('permission:credit-sales.pay');
     Route::get('/credit-payments/{creditPayment}/receipt', [TenantCreditSaleController::class, 'paymentReceipt'])
-        ->name('credit-payments.receipt');
+        ->name('credit-payments.receipt')->middleware('permission:credit-sales.view');
 
     Route::get('/transactions/{transaction}/receipt', [TenantReceiptController::class, 'show'])
         ->name('transactions.receipt');

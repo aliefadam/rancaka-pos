@@ -1,0 +1,434 @@
+# PRD — Perbaikan UX dari Review Ulang
+
+## 1. Status Dokumen
+
+- Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
+- Versi aplikasi yang direview: v1.2.1
+- Tanggal dokumen: 1 Desember 2026
+- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 1, Belum 28)
+- **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
+- Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
+
+## 2. Latar Belakang dan Tujuan
+
+Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulang menemukan bahwa struktur menu dan bahasa sudah membaik, tetapi alur utama (menambah produk, mencatat belanja stok, membaca laporan) masih membingungkan dan ada bug yang terlihat jelas. Tujuan:
+
+- Pengguna baru bisa menambah produk pertama tanpa bingung atau terhenti oleh pesan error.
+- Data yang tersimpan sesuai maksud pengguna (tidak ada stok 0 karena placeholder).
+- Tidak ada tampilan rusak yang terlihat jelas ("Invalid Date", angka terpotong).
+- Seluruh antarmuka memakai bahasa Indonesia awam dan konsisten dengan struktur 6 menu.
+
+## 3. Arti Status
+
+- **Selesai**: sudah dicek benar di aplikasi oleh pemilik proyek. Hanya pemilik proyek yang boleh mengubah status menjadi Selesai.
+- **Perlu diuji**: sudah dikerjakan di kode dan lolos tes otomatis, menunggu pengecekan manual di aplikasi.
+- **Belum**: belum dikerjakan.
+
+## 4. Ringkasan per Prioritas
+
+| Prioritas | Selesai | Perlu diuji | Belum | Total |
+|---|---|---|---|---|
+| Tinggi | 15 | 1 | 0 | 16 |
+| Sedang | 6 | 0 | 17 | 23 |
+| Rendah | 0 | 0 | 11 | 11 |
+| **Total** | 21 | 1 | 28 | 50 |
+
+## 5. Urutan Pengerjaan
+
+1. Prioritas Tinggi sudah selesai dikerjakan; AKS-02 menunggu pengecekan manual.
+2. Prioritas Sedang, dikerjakan per halaman supaya satu halaman selesai sekaligus.
+3. Prioritas Rendah dan sisa bahasa Inggris.
+
+Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek melaporkan masalah.
+
+## 6. Daftar Kebutuhan
+
+### Navigasi & Struktur Menu
+
+#### NAV-01 — Sidebar ringkas 6 menu utama dengan tab di dalam halaman
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Menu: Beranda, Kasir, Produk & Stok, Belanja & Biaya, Laporan, Pengaturan
+- Catatan: Terverifikasi 1 Des (Gbr. 1)
+
+#### NAV-02 — Akun Saya, Versi Aplikasi, Keluar dipindah ke menu profil
+
+- Status: **Selesai**
+- Prioritas: Sedang
+- Kriteria diterima: Ketiganya ada di menu pojok kanan atas
+- Catatan: Gbr. 2
+
+#### NAV-03 — Breadcrumb sesuai menu baru
+
+- Status: **Belum**
+- Prioritas: Rendah
+- Kriteria diterima: Riwayat transaksi & Sesi kasir: "Kasir > ..."; Penjualan bon, Belanja stok, Biaya, Hutang: "Belanja & Biaya > ..."; Karyawan: "Pengaturan > ..."
+- Catatan: Gbr. 1, 10, 11
+
+#### NAV-04 — Tab "Laporan penjualan" punya halaman sendiri
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Isi dan judul berbeda dari Laporan Untung-Rugi
+- Catatan: Gbr. 18
+
+#### NAV-05 — Bahan baku tidak muncul dua kali
+
+- Status: **Belum**
+- Prioritas: Rendah
+- Kriteria diterima: Hanya ada di satu tempat (tab utama atau sub-tab Stok)
+
+#### NAV-06 — Pindah stok disembunyikan bila toko belum punya cabang
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Menu tidak tampil untuk toko satu cabang; judul berbahasa Indonesia (bukan "INTER-BRANCH LOGISTICS")
+- Catatan: Gbr. 22
+
+#### NAV-07 — Tombol Refresh dihapus dari halaman
+
+- Status: **Belum**
+- Prioritas: Rendah
+- Kriteria diterima: Data diperbarui otomatis; tidak ada tombol Refresh di halaman biasa
+
+### Bahasa & Tampilan
+
+#### BHS-01 — Istilah teknis diganti bahasa awam
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Untung bersih, Uang masuk, Biaya, Belanja stok, Pemasok, Hutang ke pemasok, dst.
+- Catatan: Gbr. 1, 10
+
+#### BHS-02 — Hapus sisa bahasa Inggris
+
+- Status: **Belum**
+- Prioritas: Rendah
+- Kriteria diterima: Tidak ada lagi "Breakdown", "aging", "Export Ringkasan", "Valuasi stok", "tenant", "Outstanding", "Void"
+- Catatan: Outstanding & Void juga di PJB-01 dan AKS-02
+
+#### BHS-03 — Contoh isian sesuai jenis usaha
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Petshop tidak melihat contoh "pedas", "Cup 16oz", "(cup, sedotan, sterofoam)"
+- Catatan: Gbr. 8, 19
+
+#### BHS-04 — Kontras warna cukup di semua kotak
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Kotak modul tambahan, kartu "Rancaka Print Android", kotak Modal bahan baku tidak terlihat seperti nonaktif; kartu "Terlambat 8–30 hari" dan label "Transportasi" mengikuti mode gelap
+- Catatan: Gbr. 1, 14, 19, 23
+
+#### BHS-05 — Format tanggal Indonesia di semua isian tanggal
+
+- Status: **Belum**
+- Prioritas: Rendah
+- Kriteria diterima: Isian tanggal tampil dd/mm/yyyy, bukan mm/dd/yyyy
+- Catatan: Gbr. 13
+
+#### BHS-06 — Placeholder tidak mirip angka asli
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Kolom angka memakai teks seperti "Isi harga jual", "Isi jumlah stok", bukan "15.000", "0", "10"
+- Catatan: Form produk, Stok masuk, Penyesuaian stok, Cek stok, Bahan baku, Buka/Tutup sesi kasir
+- Implementasi: Sisa placeholder modal per item dan persentase keuntungan memakai petunjuk teks; Diskon dan Biaya tambahan Belanja stok tampil kosong dengan petunjuk teks, bukan angka 0. File: `RawMaterialFormModal.jsx`, `ProductFormModal.jsx`, `Purchases/Create.jsx`. Tampilan placeholder perlu dicek manual.
+
+#### BHS-07 — Pesan error diawali huruf besar
+
+- Status: **Selesai**
+- Prioritas: Sedang
+- Kriteria diterima: "Nama wajib diisi.", bukan "nama wajib diisi."
+- Catatan: Berlaku global: lang/id/validation.php
+
+#### BHS-08 — Nomor versi dinaikkan
+
+- Status: **Belum**
+- Prioritas: Rendah
+- Kriteria diterima: Versi aplikasi berubah setiap rilis perbaikan
+- Catatan: Masih v1.2.1
+
+### Beranda
+
+#### BRD-01 — Grafik dan detail disembunyikan di balik "Lihat rincian"
+
+- Status: **Selesai**
+- Prioritas: Sedang
+- Kriteria diterima: Beranda awal ringkas
+- Catatan: Gbr. 3
+
+#### BRD-02 — Bahan baku menipis muncul di "Perlu Perhatian"
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Contoh: Pasir curah yang menipis tampil di daftar
+- Catatan: Gbr. 3
+
+#### BRD-03 — Pengingat sesi kasir yang terbuka terlalu lama
+
+- Status: **Belum**
+- Prioritas: Rendah
+- Kriteria diterima: Beranda memberi tanda bila sesi kasir terbuka lebih dari 1 hari
+- Catatan: Perlu keputusan: temuan dari Gbr. 3, belum ada di tabel review
+
+### Produk & Stok
+
+#### PRD-01 — Tampilan awal form Tambah Produk ringkas
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Hanya Nama, Kategori, Harga jual, Stok awal; sisanya di "Pengaturan tambahan"
+- Catatan: Gbr. 4
+
+#### PRD-02 — Pesan error hilang setelah kolom diisi
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Error nama, kategori, harga, modal, keuntungan, stok, pilihan harga hilang saat kolom diubah
+- Catatan: ProductFormModal.jsx
+
+#### PRD-03 — Gagal simpan tidak membuka isian tersembunyi
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Simpan dengan form kosong hanya menampilkan error Nama, Kategori, Harga jual; panel "Perhitungan Harga" dan "Pengaturan tambahan" tetap tertutup
+- Catatan: Bug baru. ProductController: error harga pilihan default tidak dikirim bila harga jual bermasalah
+
+#### PRD-04 — Pesan modal masuk akal
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Tidak ada error modal saat harga jual kosong; bila modal > harga: "Modal per item tidak boleh lebih besar dari harga jual."
+- Catatan: Bug baru. ProductController
+
+#### PRD-05 — Kategori tidak memblokir
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Ada "+ Buat kategori baru" langsung di form, atau kategori opsional
+
+#### PRD-06 — Satuan, foto, dan barcode produk
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Pilihan satuan selain pcs; bisa unggah foto; bisa isi/scan barcode
+
+#### STK-01 — Cek stok mudah dipahami
+
+- Status: **Selesai**
+- Prioritas: Sedang
+- Kriteria diterima: Judul "Hitung stok fisik dengan mudah"; baris yang diedit terbaca
+- Catatan: Gbr. 20
+
+#### STK-02 — Alur Cek stok disederhanakan
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Kurang dari 4 tahap; angka tanpa desimal berlebih ("5", bukan "5.0000"); ada tombol "Samakan semua"
+- Catatan: Gbr. 21
+
+#### BBK-01 — Form Tambah Bahan Baku sesuai usaha
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Contoh dan deskripsi sesuai jenis usaha; kotak Modal mudah dibaca
+- Catatan: Gbr. 19 (lihat juga BHS-03, BHS-04)
+
+### Kasir
+
+#### KSR-01 — Tombol Bayar dan Total selalu terlihat
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Tetap di bawah keranjang saat menggulir
+- Catatan: Gbr. 8
+
+#### KSR-02 — Keranjang kosong tetap ringkas
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Diskon, biaya tambahan, uang diterima disembunyikan saat keranjang kosong; catatan & diskon per item tertutup sampai diklik
+- Catatan: Gbr. 8
+
+#### KSR-03 — Label "Harga utama" hanya bila ada pilihan harga
+
+- Status: **Belum**
+- Prioritas: Rendah
+- Kriteria diterima: Produk dengan satu harga tidak menampilkan label
+- Catatan: Gbr. 8
+
+#### KSR-04 — Kartu produk mudah dibedakan
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Tampil foto produk; tanpa foto, inisial tidak kembar
+- Catatan: Gbr. 8. Bergantung pada PRD-06
+
+#### KSR-05 — Jasa tidak menampilkan stok
+
+- Status: **Belum**
+- Prioritas: Rendah
+- Kriteria diterima: Grooming tidak tampil "95 tersedia"; pop-up tidak menulis "Stok tetap berasal dari produk yang sama"
+- Catatan: Gbr. 9
+
+#### KSR-06 — Tombol uang cepat
+
+- Status: **Belum**
+- Prioritas: Rendah
+- Kriteria diterima: Ada tombol Uang pas, Rp 50rb, Rp 100rb di pembayaran
+
+#### KSR-07 — Sesi kasir opsional
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Pengaturan untuk berjualan tanpa membuka sesi kasir
+- Catatan: PRD_UX_SIMPLIFICATION.md poin 3.5 menyatakan sudah diimplementasikan (commit 321eff3), tapi review ulang tidak menemukannya. Cek dulu: mungkin fiturnya ada tetapi tersembunyi atau belum dirilis
+
+#### TRX-01 — Riwayat Transaksi ringkas
+
+- Status: **Selesai**
+- Prioritas: Sedang
+- Kriteria diterima: Filter diringkas jadi "Filter lainnya"; tanggal format Indonesia
+- Catatan: Gbr. 10
+
+#### TRX-02 — Aksi di Riwayat Transaksi jelas
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Ikon lihat & cetak berlabel; Batalkan tidak langsung di baris (masuk menu/detail + konfirmasi)
+- Catatan: Gbr. 10
+
+#### PJB-01 — Penjualan bon berbahasa Indonesia
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: "Outstanding" diganti "Belum lunas"
+- Catatan: Gbr. 11
+
+### Belanja & Biaya
+
+#### BLJ-01 — Tanggal tampil benar
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Daftar Belanja stok dan Hutang ke pemasok menampilkan "28 Okt 2026", bukan "Invalid Date"
+- Catatan: Purchases/Index.jsx, Payables/Index.jsx
+- Implementasi: Tanggal murni pada Purchase, PurchaseInstallment, SupplierPayment, StockOpname, Expense, DevelopmentTicket memakai cast `date:Y-m-d`, tanpa mengubah datetime. Pemakaian slice dan format tanggal di halaman terkait diaudit; detail pembelian, cek stok, dan bukti pembayaran memakai tengah malam lokal. Tes baru `PurchaseDateSerializationTest.php` memastikan tanggal 2 Des dan jatuh tempo 31 Des tidak bergeser pada props Inertia zona Asia/Jakarta; pemakaian Carbon di controller/ekspor tetap kompatibel.
+
+#### BLJ-02 — Form Catat Belanja stok jelas
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Kolom jumlah dan harga beli berjudul; harga beli terisi otomatis dari pembelian terakhir; kotak cari dropdown langsung aktif
+- Catatan: Gbr. 13
+- Implementasi: Label jumlah dan harga beli per item; harga terakhir pembelian yang tidak dibatalkan dikirim sebagai `last_unit_cost` per barang dan toko (tanggal belanja lalu ID terbaru), kosong bila belum pernah dibeli, tetap bisa diedit. Fokus pencarian dropdown dipulihkan setelah terbuka; error kolom dibersihkan saat diubah. File: `PurchaseController.php`, `Purchases/Create.jsx`, `Components/Select.jsx`. Tes baru: `PurchaseCreatePageTest.php` (produk, bahan baku, isolasi toko, urutan tanggal/ID, pembatalan, dan tanpa riwayat).
+
+#### BLJ-03 — Filter Belanja stok ringkas
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Filter tidak lagi 7 isian di atas daftar; sisanya di "Filter lainnya"
+- Catatan: Gbr. 12
+- Implementasi: Pencarian dan rentang tanggal belanja tetap terlihat. Pemasok, status pembayaran, dan rentang jatuh tempo dipindah ke "Filter lainnya" dengan penanda jumlah isian aktif. Parameter URL dan penyaringan tidak berubah. File: `Purchases/Index.jsx`.
+
+#### BLJ-04 — Draf belanja stok tidak hilang diam-diam
+
+- Status: **Belum**
+- Prioritas: Rendah
+- Kriteria diterima: Ada peringatan sebelum pindah tab bila form belum disimpan
+
+#### BYA-01 — Form Biaya cepat diisi
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Keterangan dan Foto nota opsional
+- Catatan: Gbr. 15
+- Implementasi: Keterangan dan foto nota opsional di formulir, validasi, dan basis data; tampilan daftar aman tanpa foto. `ExpenseFormModal.jsx`, `ExpenseController.php`, `Expenses/Index.jsx`, migrasi `2026_12_02_000000_make_expense_details_optional.php`; tes `ExpenseManagementTest.php`.
+
+#### BYA-02 — Kategori biaya tidak tumpang tindih
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Kategori bawaan "Belanja Bahan" dihapus/diganti karena sudah ada menu Belanja stok
+- Catatan: Gbr. 15
+- Implementasi: Kategori bawaan Belanja Bahan dihapus; biaya baru memakai Operasional. Catatan lama tetap dapat dibaca dan diedit tanpa mengubah kategori historis. `ExpenseController.php`, `ExpenseFormModal.jsx`; tes kategori baru dan kategori lama di `ExpenseManagementTest.php`.
+
+### Laporan
+
+#### LAP-01 — Angka kartu tidak terpotong
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Semua angka di kartu Laporan Untung-Rugi tampil utuh di laptop dan HP
+- Catatan: Reports/Financial/Index.jsx: kartu 3 kolom di laptop, 5 kolom di layar lebar
+
+#### LAP-02 — Ringkasan laporan lebih sederhana
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Kartu dikurangi dari 5; catatan "dicatat sebagai arus kas, bukan biaya ulang" dihapus
+- Catatan: Gbr. 16
+
+#### LAP-03 — Sumbu jam grafik rata
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Label jam berjarak sama
+- Catatan: Gbr. 17
+
+#### LAP-04 — Laporan bisa dibagikan
+
+- Status: **Belum**
+- Prioritas: Sedang
+- Kriteria diterima: Ada Unduh PDF dan Kirim WA
+
+### Pengaturan & Akses Karyawan
+
+#### SET-01 — Pengaturan sesuai jenis usaha
+
+- Status: **Selesai**
+- Prioritas: Tinggi
+- Kriteria diterima: Ada Jenis usaha, Mode Sederhana/Lengkap, modul tambahan bisa diaktifkan
+- Catatan: Gbr. 23
+
+#### AKS-01 — Form Akses Karyawan dikelompokkan per menu
+
+- Status: **Selesai**
+- Prioritas: Sedang
+- Kriteria diterima: Ada kolom "Semua"; contoh akses Kasir dan Admin Gudang
+- Catatan: Gbr. 24
+
+#### AKS-02 — Izin Jualan di Kasir dan Penjualan Bon
+
+- Status: **Perlu diuji**
+- Prioritas: Tinggi
+- Kriteria diterima: Izin tersedia di Akses Karyawan; istilah "Void" diganti "Batalkan"
+- Catatan: Review menilai Sedang; dinaikkan karena menghambat akun kasir
+- Implementasi: Tambah empat izin kasir dan bon beserta contoh akses, pembatasan route/menu/pembayaran, pengalihan masuk ke halaman yang diizinkan, migrasi izin role lama, dan teks pembatalan. File utama: `PermissionCatalog.php`, `routes/web.php`, `RoleFormModal.jsx`, `AdminLayout.jsx`, `CreditSales/Show.jsx`, dan migrasi `2026_12_02_010000_add_cashier_permissions_to_existing_roles.php`. Tes: `PosCreditPermissionTest.php`, `RestrictedCashierAccessTest.php`, dan `cashier-permissions.spec.js`.
+
+## 7. Belum Diuji (QA)
+
+Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; dicek manual oleh pemilik proyek.
+
+| ID | Bagian | Yang dibutuhkan |
+|---|---|---|
+| QA-01 | Pop-up selesai bayar, struk, dan tutup sesi | Perlu transaksi sungguhan di akun uji terpisah |
+| QA-02 | Mode Sederhana | Perlu diaktifkan di akun uji |
+| QA-03 | Panduan pengguna baru (checklist awal) | Perlu akun baru tanpa data |
+
+## 8. Riwayat Perubahan
+
+| Tanggal | Perubahan |
+|---|---|
+| 28 Okt 2026 | Review UX awal. |
+| 1 Des 2026 | Review ulang: 10 item terverifikasi selesai. Perbaikan di kode untuk BLJ-01, PRD-02, PRD-03, PRD-04, BHS-06, BHS-07, LAP-01 (commit 0928f32, status Perlu diuji). PRD ini dibuat. |
+| 2 Des 2026 | BYA-01 dan BYA-02 diimplementasikan, status Perlu diuji. Tes Biaya dan build lulus; suite penuh masih gagal pada Auth, Profile, dan Example. |
+| 2 Des 2026 | BYA-01 dan BYA-02 dicek manual di aplikasi (tambah biaya tanpa keterangan/foto, kategori Belanja Bahan tidak muncul, edit data lama, tombol bukti tersembunyi): status Selesai. |
+| 2 Des 2026 | BHS-07, PRD-02, PRD-03, PRD-04, LAP-01 dicek manual di aplikasi: status Selesai. BHS-06 belum lolos (placeholder "Contoh: 5.000" di form Bahan baku dan "Contoh: 50" di keuntungan produk). BLJ-01 belum bisa dicek karena belum ada data Belanja stok. |
+| 2 Des 2026 | BLJ-02 dan BLJ-03 diimplementasikan, status Perlu diuji. Tes Purchases dan build lulus; suite penuh tetap 15 gagal dan 3 error di Auth, Profile, Example. |
+| 2 Des 2026 | BLJ-01 diperbaiki agar tanggal murni tidak bergeser karena UTC; sisa placeholder BHS-06 diperbaiki. Keduanya Perlu diuji. Filter tanggal dan pilihan Enter pada pencarian Belanja stok turut dirapikan. |
+| 2 Des 2026 | BLJ-01, BLJ-02, BLJ-03, BHS-06 dicek manual di aplikasi: status Selesai. Catatan kecil: label "Jatuh tempo mulai" belum diseragamkan menjadi "dari"; diskon per item di keranjang Kasir masih ber-placeholder "0". |
+| 2 Des 2026 | AKS-02 diimplementasikan: empat izin kasir dan penjualan bon, migrasi role lama, pembatasan akses, contoh akses, serta istilah pembatalan. Status Perlu diuji. Tes terkait 50 lulus, tes browser 1 lulus, build dan Pint lulus; suite penuh tetap 15 gagal + 3 error pada Auth, Profile, Example. Migrasi lokal batch 22 berhasil; database lokal belum memiliki role karyawan. |

@@ -317,15 +317,17 @@ export default function Index({
 function ExpenseActions({ expense, onEdit, onDelete, can }) {
     return (
         <div className="flex items-center justify-end gap-1">
-            <a
-                href={expense.receipt_url}
-                target="_blank"
-                rel="noreferrer"
-                title="Lihat bukti"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"
-            >
-                <i className="fi fi-rr-picture" />
-            </a>
+            {expense.receipt_url && (
+                <a
+                    href={expense.receipt_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Lihat bukti"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"
+                >
+                    <i className="fi fi-rr-picture" />
+                </a>
+            )}
             {can('expenses.edit') && (
                 <button
                     type="button"

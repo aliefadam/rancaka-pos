@@ -1,6 +1,7 @@
 import Breadcrumb from '@/Components/Breadcrumb';
 import MoneyInput from '@/Components/MoneyInput';
 import Modal from '@/Components/Modal';
+import usePermission from '@/Hooks/usePermission';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
@@ -10,6 +11,9 @@ const datetime = (value) => new Date(value).toLocaleString('id-ID', { dateStyle:
 
 export default function Show({ creditSale }) {
     const { flash } = usePage().props;
+    const can = usePermission();
+    const canPay = can('credit-sales.pay');
+    const isPaid = creditSale.status === 'paid';
     const remaining = creditSale.total_amount - creditSale.paid_amount;
     const form = useForm({ amount: remaining, note: '' });
     const [showPaymentSuccess, setShowPaymentSuccess] = useState(
@@ -76,7 +80,7 @@ export default function Show({ creditSale }) {
                     </div>
 
                     <aside>
-                        {creditSale.status !== 'paid' ? (
+                        {!isPaid && canPay ? (
                             <form onSubmit={submit} className="sticky top-24 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 shadow-sm shadow-amber-100/50">
                                 <div className="flex items-center gap-2">
                                     <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
@@ -109,12 +113,12 @@ export default function Show({ creditSale }) {
                                     Catat Pembayaran
                                 </button>
                             </form>
-                        ) : (
+                        ) : isPaid ? (
                             <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center text-emerald-800">
                                 <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100"><i className="fi fi-rr-check" /></span>
                                 <p className="mt-3 font-bold">Hutang sudah lunas</p>
                             </div>
-                        )}
+                        ) : null}
                     </aside>
                 </div>
             </div>

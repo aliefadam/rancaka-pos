@@ -278,7 +278,7 @@ export default function Show({
                     {sale.is_void && (
                         <div className="border-b border-dashed border-black py-3 text-center">
                             <div className="text-sm font-bold uppercase">
-                                TRANSAKSI VOID
+                                TRANSAKSI DIBATALKAN
                             </div>
                         </div>
                     )}

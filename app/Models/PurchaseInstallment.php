@@ -12,7 +12,7 @@ class PurchaseInstallment extends Model
 {
     protected function casts(): array
     {
-        return ['due_date' => 'date'];
+        return ['due_date' => 'date:Y-m-d'];
     }
 
     public function purchase(): BelongsTo

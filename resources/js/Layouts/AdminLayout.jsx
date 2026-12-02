@@ -133,9 +133,9 @@ const tenantNavigation = [
         name: "Kasir",
         icon: "fi-rr-cash-register",
         children: [
-            { name: "Jualan", href: "tenant.pos.index" },
+            { name: "Jualan", href: "tenant.pos.index", permission: "pos.view" },
             { name: "Riwayat transaksi", href: "tenant.reports.transactions.index", permission: "transactions.view" },
-            { name: "Penjualan bon (kredit)", href: "tenant.credit-sales.index", activePattern: "tenant.credit-sales.*", module: "credit" },
+            { name: "Penjualan bon", href: "tenant.credit-sales.index", activePattern: "tenant.credit-sales.*", module: "credit", permission: "credit-sales.view" },
             { name: "Sesi kasir", href: "tenant.reports.shifts.index", permission: "shift-reports.view" },
         ],
     },

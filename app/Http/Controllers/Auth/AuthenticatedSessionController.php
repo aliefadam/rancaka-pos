@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Support\PermissionCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,8 +39,8 @@ class AuthenticatedSessionController extends Controller
             $user->role === UserRole::Superadmin => 'admin.dashboard',
             $user->role === UserRole::Developer => 'admin.development-tickets.index',
             $user->role === UserRole::Sales => 'sales.dashboard',
-            $user->hasPermission('dashboard.view') => 'tenant.dashboard',
-            default => 'tenant.pos.index',
+            $user->isOwner() && ! $user->tenant_id => 'onboarding.store.create',
+            default => PermissionCatalog::firstAccessibleRoute($user),
         };
 
         return redirect()->route($defaultRoute);
