@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Storage;
     'name', 'email', 'phone', 'address', 'status',
     'business_type', 'interface_mode', 'enabled_modules',
     'logo_path', 'receipt_footer', 'receipt_size', 'auto_print_receipt',
-    'tax_percentage', 'service_charge_percentage',
+    'require_cashier_shift', 'tax_percentage', 'service_charge_percentage',
     'referred_by_sales_id', 'referral_code_used', 'referred_at',
     'tenant_type', 'branch_network_code',
 ])]
@@ -45,6 +45,7 @@ class Tenant extends Model
     {
         return [
             'auto_print_receipt' => 'boolean',
+            'require_cashier_shift' => 'boolean',
             'tax_percentage' => 'decimal:2',
             'service_charge_percentage' => 'decimal:2',
             'enabled_modules' => 'array',

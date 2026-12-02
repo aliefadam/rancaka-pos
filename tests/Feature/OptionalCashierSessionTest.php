@@ -6,6 +6,7 @@ use App\Enums\TransactionStatus;
 use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Shift;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,6 +27,7 @@ class OptionalCashierSessionTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('activeShift', null)
                 ->where('shiftSummary', null)
+                ->where('storeSettings.require_cashier_shift', false)
                 ->has('products', 1));
 
         $this->actingAs($owner)
@@ -86,6 +88,53 @@ class OptionalCashierSessionTest extends TestCase
             'amount' => 5_000,
             'note' => 'Pembayaran awal saat transaksi',
         ]);
+    }
+
+    public function test_required_session_blocks_checkout_but_allows_hold_until_session_is_open(): void
+    {
+        [$owner, $product] = $this->storeContext();
+        $owner->tenant->update(['require_cashier_shift' => true]);
+        $otherTenant = Tenant::factory()->create();
+        $otherCashier = User::factory()->create(['tenant_id' => $otherTenant->id]);
+        Shift::factory()->create(['tenant_id' => $otherTenant->id, 'user_id' => $otherCashier->id, 'opened_at' => now(), 'closed_at' => null]);
+        $payload = $this->payload($product, $product->priceOptions()->where('is_default', true)->firstOrFail()->id);
+
+        $this->actingAs($owner)->get(route('tenant.pos.index'))
+            ->assertInertia(fn (Assert $page) => $page->where('storeSettings.require_cashier_shift', true));
+
+        $this->actingAs($owner)->post(route('tenant.pos.checkout'), $payload)
+            ->assertSessionHasErrors(['shift' => 'Buka sesi kasir sebelum menerima pembayaran.']);
+        $this->assertDatabaseCount('transactions', 0);
+        $this->assertSame(5, $product->fresh()->stock);
+
+        $this->actingAs($owner)->post(route('tenant.pos.hold'), $payload)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('transactions', ['shift_id' => null, 'status' => TransactionStatus::Held->value]);
+
+        $shift = Shift::factory()->create(['tenant_id' => $owner->tenant_id, 'user_id' => $owner->id, 'opened_at' => now(), 'closed_at' => null]);
+        $this->actingAs($owner)->post(route('tenant.pos.checkout'), $payload)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('transactions', ['shift_id' => $shift->id, 'status' => TransactionStatus::Completed->value]);
+    }
+
+    public function test_store_setting_can_enable_and_disable_required_session(): void
+    {
+        [$owner] = $this->storeContext();
+        $tenant = $owner->tenant;
+        $settings = [
+            'name' => $tenant->name,
+            'receipt_size' => '58mm',
+            'tax_percentage' => 0,
+            'service_charge_percentage' => 0,
+            'business_type' => 'retail',
+            'interface_mode' => 'complete',
+        ];
+
+        $this->actingAs($owner)->put(route('tenant.settings.update'), $settings + ['require_cashier_shift' => true])
+            ->assertSessionHasNoErrors();
+        $this->assertTrue($tenant->fresh()->require_cashier_shift);
+
+        $this->actingAs($owner)->put(route('tenant.settings.update'), $settings + ['require_cashier_shift' => false])
+            ->assertSessionHasNoErrors();
+        $this->assertFalse($tenant->fresh()->require_cashier_shift);
     }
 
     /** @return array{User, Product} */

@@ -43,7 +43,7 @@ export default function Edit({ tenant }) {
     const [pwaInstalled, setPwaInstalled] = useState(() => isPwaInstalled());
     const [showPwaHelp, setShowPwaHelp] = useState(false);
 
-    const { data, setData, post, processing, errors, transform } = useForm({
+    const { data, setData, post, processing, errors, clearErrors, transform } = useForm({
         name: tenant.name ?? '',
         phone: tenant.phone ?? '',
         address: tenant.address ?? '',
@@ -51,6 +51,7 @@ export default function Edit({ tenant }) {
         receipt_footer: tenant.receipt_footer ?? '',
         receipt_size: tenant.receipt_size ?? '58mm',
         auto_print_receipt: Boolean(tenant.auto_print_receipt),
+        require_cashier_shift: Boolean(tenant.require_cashier_shift),
         tax_percentage: tenant.tax_percentage ?? 0,
         service_charge_percentage: tenant.service_charge_percentage ?? 0,
         business_type: tenant.business_type ?? 'retail',
@@ -308,6 +309,45 @@ export default function Edit({ tenant }) {
                         </div>
                         {errors.enabled_modules && <p className="mt-2 text-sm text-rose-600">{errors.enabled_modules}</p>}
                     </div>
+                </section>
+
+                <section className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                    <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                        Sesi kasir
+                    </h2>
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        Pilih apakah sesi kasir harus dibuka sebelum menerima
+                        pembayaran.
+                    </p>
+                    <label className="mt-5 flex items-start gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                        <input
+                            type="checkbox"
+                            checked={data.require_cashier_shift}
+                            onChange={(e) => {
+                                setData(
+                                    'require_cashier_shift',
+                                    e.target.checked,
+                                );
+                                clearErrors('require_cashier_shift');
+                            }}
+                            className="mt-0.5 rounded border-slate-300 text-indigo-600 dark:border-slate-600"
+                        />
+                        <span>
+                            <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                Wajib buka sesi kasir sebelum berjualan
+                            </span>
+                            <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                                Jika tidak dicentang, Anda bisa langsung
+                                berjualan tanpa membuka sesi kasir. Penjualan
+                                tanpa sesi tidak masuk dalam laporan sesi kasir.
+                            </span>
+                        </span>
+                    </label>
+                    {errors.require_cashier_shift && (
+                        <p className="mt-2 text-sm text-rose-600">
+                            {errors.require_cashier_shift}
+                        </p>
+                    )}
                 </section>
 
                 <section id="struk-pajak" className="scroll-mt-28 rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm shadow-slate-200/40">

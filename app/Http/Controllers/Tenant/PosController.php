@@ -131,6 +131,7 @@ class PosController extends Controller
                 'receipt_footer' => $tenant->receipt_footer,
                 'receipt_size' => $tenant->receipt_size ?? '58mm',
                 'auto_print_receipt' => (bool) ($tenant->auto_print_receipt ?? false),
+                'require_cashier_shift' => (bool) $tenant->require_cashier_shift,
                 'tax_percentage' => (float) $tenant->tax_percentage,
                 'service_charge_percentage' => (float) $tenant->service_charge_percentage,
             ],
@@ -213,6 +214,12 @@ class PosController extends Controller
                 ->whereNull('closed_at')
                 ->lockForUpdate()
                 ->first();
+
+            if ($status === TransactionStatus::Completed && ! $activeShift && $request->user()->tenant->require_cashier_shift) {
+                throw ValidationException::withMessages([
+                    'shift' => 'Buka sesi kasir sebelum menerima pembayaran.',
+                ]);
+            }
 
             $productIds = collect($data['items'])->pluck('product_id')->unique();
 
