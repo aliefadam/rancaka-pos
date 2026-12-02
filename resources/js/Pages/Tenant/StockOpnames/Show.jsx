@@ -89,7 +89,9 @@ export default function Show({ opname, summary, canPost }) {
     };
 
     const actionCopy = {
-        submit: ['Kirim untuk persetujuan?', 'Seluruh hasil hitung akan dikunci sementara dan diperiksa oleh pemilik.', 'Kirim hasil hitung', 'bg-sky-600 hover:bg-sky-700'],
+        submit: canPost
+            ? ['Periksa hasil?', 'Hasil hitung akan dikunci untuk diperiksa.', 'Periksa hasil', 'bg-sky-600 hover:bg-sky-700']
+            : ['Kirim untuk persetujuan?', 'Seluruh hasil hitung akan dikunci sementara dan diperiksa oleh pemilik.', 'Kirim hasil hitung', 'bg-sky-600 hover:bg-sky-700'],
         post: ['Terapkan selisih stok?', 'Selisih akan diterapkan ke stok saat ini dan dicatat pada riwayat. Tindakan ini tidak dapat dibatalkan.', 'Terapkan sekarang', 'bg-emerald-600 hover:bg-emerald-700'],
         return: ['Kembalikan ke petugas?', 'Jelaskan item atau bagian yang perlu dihitung ulang.', 'Kembalikan', 'bg-amber-600 hover:bg-amber-700'],
         cancel: ['Batalkan sesi cek stok?', 'Catatan stok dan hasil hitung tetap tersimpan, tetapi jumlah stok tidak akan berubah.', 'Batalkan sesi', 'bg-rose-600 hover:bg-rose-700'],
@@ -114,7 +116,7 @@ export default function Show({ opname, summary, canPost }) {
                     </div>
                     <div className="flex flex-wrap gap-2">
                         {opname.status === 'draft' && can('stock-opnames.create') && <button onClick={() => router.patch(route('tenant.stock-opnames.start', opname.id))} className="rounded-xl bg-sky-400 px-4 py-2.5 text-sm font-black text-slate-950 hover:bg-sky-300"><i className="fi fi-rr-play mr-2" />Mulai hitung</button>}
-                        {opname.status === 'counting' && can('stock-opnames.count') && <button disabled={saving || blankCount > 0 || summary.uncounted > 0 || dirtyRows.length > 0} onClick={() => openAction('submit')} className="rounded-xl bg-sky-400 px-4 py-2.5 text-sm font-black text-slate-950 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"><i className="fi fi-rr-paper-plane mr-2" />Kirim ke pemilik</button>}
+                        {opname.status === 'counting' && can('stock-opnames.count') && <button disabled={saving || blankCount > 0 || summary.uncounted > 0 || dirtyRows.length > 0} onClick={() => openAction('submit')} className="rounded-xl bg-sky-400 px-4 py-2.5 text-sm font-black text-slate-950 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"><i className={`fi ${canPost ? 'fi-rr-eye' : 'fi-rr-paper-plane'} mr-2`} />{canPost ? 'Periksa hasil' : 'Kirim ke pemilik'}</button>}
                         {opname.status === 'submitted' && canPost && <><button onClick={() => openAction('return')} className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/10">Hitung ulang</button><button onClick={() => openAction('post')} className="rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-black text-emerald-950 hover:bg-emerald-300">Setujui & terapkan</button></>}
                         {['draft', 'counting', 'submitted'].includes(opname.status) && canPost && <button onClick={() => openAction('cancel')} className="rounded-xl border border-rose-400/30 px-4 py-2.5 text-sm font-bold text-rose-300 hover:bg-rose-400/10">Batalkan</button>}
                     </div>
