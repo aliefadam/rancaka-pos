@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CreditSale;
 use App\Models\Expense;
 use App\Models\Product;
+use App\Models\RawMaterial;
 use App\Models\Shift;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
@@ -319,6 +320,23 @@ class DashboardController extends Controller
                 'icon' => 'fi-rr-box-open', 'tone' => 'amber',
                 'href' => $user->hasPermission('stock-products.view') ? route('tenant.stock.products.index') : null,
             ];
+        }
+
+        $inventoryVisible = $user->tenant->interface_mode !== 'simple'
+            || in_array('inventory', $user->tenant->enabled_modules ?? [], true);
+        if ($inventoryVisible && ($user->hasPermission('stock-raw-materials.view') || $user->hasPermission('raw-materials.view'))) {
+            $lowMaterials = RawMaterial::query()->where('tenant_id', $tenantId)->where('is_active', true)
+                ->where('stock', '<=', RawMaterial::LOW_STOCK_THRESHOLD)->orderBy('stock')->get(['name', 'stock', 'unit']);
+            if ($lowMaterials->isNotEmpty()) {
+                $preview = $lowMaterials->take(2)->map(fn (RawMaterial $material) => $material->name.' ('.rtrim(rtrim(number_format((float) $material->stock, 2, ',', '.'), '0'), ',').' '.$material->unit.')')->join(', ');
+                $items[] = [
+                    'key' => 'raw_material_stock', 'label' => $lowMaterials->count().' bahan baku menipis',
+                    'detail' => $preview.($lowMaterials->count() > 2 ? ' dan lainnya' : ''),
+                    'icon' => 'fi-rr-box-open', 'tone' => 'amber',
+                    'href' => $user->hasPermission('stock-raw-materials.view')
+                        ? route('tenant.stock.raw-materials.index') : route('tenant.raw-materials.index'),
+                ];
+            }
         }
 
         $credits = CreditSale::query()->where('tenant_id', $tenantId)->where('status', 'outstanding')->get(['total_amount', 'paid_amount']);

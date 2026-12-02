@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\Expense;
 use App\Models\Product;
+use App\Models\RawMaterial;
 use App\Models\Role;
 use App\Models\Shift;
 use App\Models\Tenant;
@@ -126,6 +127,71 @@ class TenantDashboardTest extends TestCase
             ->where('capabilities.can_view_profit', true)
             ->where('activeShift.cashier', $owner->name)
         );
+    }
+
+    public function test_dashboard_shows_only_active_low_raw_material_stock_for_its_tenant(): void
+    {
+        $tenant = Tenant::factory()->create(['interface_mode' => 'complete']);
+        $otherTenant = Tenant::factory()->create();
+        $owner = User::factory()->create(['tenant_id' => $tenant->id, 'role' => UserRole::Owner]);
+
+        foreach ([
+            [$tenant, 'Pasir curah', 4.75, true],
+            [$tenant, 'Pakan curah', 5, true],
+            [$tenant, 'Stok cukup', 5.01, true],
+            [$tenant, 'Bahan tidak aktif', 0, false],
+            [$otherTenant, 'Bahan toko lain', 0, true],
+        ] as [$store, $name, $stock, $active]) {
+            RawMaterial::factory()->for($store)->create([
+                'name' => $name, 'stock' => $stock, 'unit' => 'kg', 'is_active' => $active,
+            ]);
+        }
+
+        $this->actingAs($owner)->get(route('tenant.dashboard'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('attentionItems', 1)
+                ->where('attentionItems.0.key', 'raw_material_stock')
+                ->where('attentionItems.0.label', '2 bahan baku menipis')
+                ->where('attentionItems.0.detail', 'Pasir curah (4,75 kg), Pakan curah (5 kg)')
+                ->where('attentionItems.0.href', route('tenant.stock.raw-materials.index')));
+    }
+
+    public function test_dashboard_raw_material_alert_respects_inventory_module_and_view_permissions(): void
+    {
+        $tenant = Tenant::factory()->create(['interface_mode' => 'simple', 'enabled_modules' => ['inventory']]);
+        RawMaterial::factory()->for($tenant)->create(['stock' => 3]);
+
+        foreach ([
+            [[], null],
+            [['raw-materials.view'], 'tenant.raw-materials.index'],
+            [['stock-raw-materials.view'], 'tenant.stock.raw-materials.index'],
+            [['raw-materials.view', 'stock-raw-materials.view'], 'tenant.stock.raw-materials.index'],
+        ] as [$permissions, $destination]) {
+            $role = Role::create([
+                'tenant_id' => $tenant->id,
+                'name' => 'Petugas '.count($permissions).' '.implode(', ', $permissions),
+                'permissions' => ['dashboard.view', ...$permissions],
+            ]);
+            $employee = User::factory()->create([
+                'tenant_id' => $tenant->id,
+                'role' => UserRole::Employee,
+                'employee_role_id' => $role->id,
+            ]);
+
+            $this->actingAs($employee)->get(route('tenant.dashboard'))->assertOk()
+                ->assertInertia(fn (Assert $page) => $destination
+                    ? $page->has('attentionItems', 1)->where('attentionItems.0.href', route($destination))
+                    : $page->has('attentionItems', 0));
+
+            if ($destination) {
+                $this->get(route($destination))->assertOk();
+            }
+        }
+
+        $tenant->update(['enabled_modules' => []]);
+        $owner = User::factory()->create(['tenant_id' => $tenant->id, 'role' => UserRole::Owner]);
+        $this->actingAs($owner)->get(route('tenant.dashboard'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->has('attentionItems', 0));
     }
 
     public function test_dashboard_period_filter_applies_to_summary_and_comparison(): void

@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 19, Belum 10)
+- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 20, Belum 9)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -29,9 +29,9 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 | Prioritas | Selesai | Perlu diuji | Belum | Total |
 |---|---|---|---|---|
 | Tinggi | 15 | 1 | 0 | 16 |
-| Sedang | 6 | 15 | 2 | 23 |
+| Sedang | 6 | 16 | 1 | 23 |
 | Rendah | 0 | 3 | 8 | 11 |
-| **Total** | 21 | 19 | 10 | 50 |
+| **Total** | 21 | 20 | 9 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -165,10 +165,11 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BRD-02 — Bahan baku menipis muncul di "Perlu Perhatian"
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Sedang
 - Kriteria diterima: Contoh: Pasir curah yang menipis tampil di daftar
 - Catatan: Gbr. 3
+- Implementasi: `DashboardController.php` menambahkan bahan baku aktif dengan stok kurang dari atau sama dengan `RawMaterial::LOW_STOCK_THRESHOLD` (5) ke Perlu Perhatian. Data dibatasi per toko, mengikuti modul inventory dan izin `raw-materials.view`/`stock-raw-materials.view`, serta menaut ke halaman yang boleh dibuka. Diuji di `TenantDashboardTest.php`.
 
 #### BRD-03 — Pengingat sesi kasir yang terbuka terlalu lama
 
@@ -465,3 +466,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | LAP-02 diimplementasikan: tiga kartu utama Untung-Rugi dan rincian yang dapat dibuka; teks pembanding tidak dipotong. Status Perlu diuji. Build lulus. |
 | 2 Des 2026 | LAP-03 diimplementasikan: sumbu numerik jam berjarak tetap dan data 00–23 lengkap di kedua laporan. Status Perlu diuji. |
 | 2 Des 2026 | LAP-04 diimplementasikan: kedua laporan dapat diunduh sebagai PDF dan dibagikan sebagai ringkasan teks melalui WhatsApp. Status Perlu diuji. Suite penuh tetap 15 gagal + 3 error pada Auth, Profile, Example. |
+| 2 Des 2026 | BRD-02 diimplementasikan: Perlu Perhatian menampilkan bahan baku aktif yang menipis dengan tautan sesuai izin dan modul. Status Perlu diuji. |
