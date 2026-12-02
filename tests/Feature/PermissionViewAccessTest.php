@@ -63,6 +63,21 @@ class PermissionViewAccessTest extends TestCase
             ->assertOk();
     }
 
+    public function test_raw_material_data_and_stock_old_links_keep_independent_permissions(): void
+    {
+        foreach ([
+            [[], 403, 403],
+            [['raw-materials.view'], 200, 403],
+            [['stock-raw-materials.view'], 403, 200],
+            [['raw-materials.view', 'stock-raw-materials.view'], 200, 200],
+        ] as [$permissions, $dataStatus, $stockStatus]) {
+            [$employee] = $this->employeeWithPermissions($permissions);
+
+            $this->actingAs($employee)->get(route('tenant.raw-materials.index'))->assertStatus($dataStatus);
+            $this->actingAs($employee)->get(route('tenant.stock.raw-materials.index'))->assertStatus($stockStatus);
+        }
+    }
+
     public function test_owner_can_open_a_menu_page_without_stored_permissions(): void
     {
         $tenant = Tenant::factory()->create();

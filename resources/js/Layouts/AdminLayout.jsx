@@ -145,8 +145,14 @@ const tenantNavigation = [
         children: [
             { name: "Produk", href: "tenant.products.index", permission: "products.view" },
             { name: "Kategori", href: "tenant.categories.index", permission: "categories.view" },
-            { name: "Stok", href: "tenant.stock.products.index", activePatterns: ["tenant.stock.products.*", "tenant.stock.raw-materials.*"], permissions: ["stock-products.view", "stock-raw-materials.view"], alternateHref: "tenant.stock.raw-materials.index", alternatePermission: "stock-raw-materials.view" },
-            { name: "Bahan baku", href: "tenant.raw-materials.index", permission: "raw-materials.view", module: "inventory" },
+            { name: "Stok", href: "tenant.stock.products.index", activePattern: "tenant.stock.products.*", permission: "stock-products.view" },
+            {
+                name: "Bahan baku",
+                tabs: [
+                    { name: "Data bahan", href: "tenant.raw-materials.index", activePattern: "tenant.raw-materials.*", permission: "raw-materials.view", module: "inventory" },
+                    { name: "Stok bahan", href: "tenant.stock.raw-materials.index", activePattern: "tenant.stock.raw-materials.*", permission: "stock-raw-materials.view" },
+                ],
+            },
             { name: "Cek stok", href: "tenant.stock-opnames.index", activePattern: "tenant.stock-opnames.*", permission: "stock-opnames.view", module: "inventory" },
             { name: "Pindah stok", href: "tenant.stock-transfers.index", activePattern: "tenant.stock-transfers.*", permission: "stock-transfers.view", module: "inventory", activeBranchesOnly: true },
         ],
@@ -185,6 +191,7 @@ const tenantNavigation = [
 ];
 
 const itemIsActive = (item) => {
+    if (item.tabs) return item.tabs.some(itemIsActive);
     const patterns = item.activePatterns ?? [item.activePattern ?? item.href];
     const routeMatches = patterns.some((pattern) => route().current(pattern));
     if (!routeMatches) return false;
@@ -282,7 +289,6 @@ export default function AdminLayout({ children }) {
                 if (!route().has(item.href)) return false;
                 if (user.role !== "employee") return true;
                 if (item.permission) return permissions.includes(item.permission);
-                if (item.permissions) return item.permissions.some((permission) => permissions.includes(permission));
                 return true;
             };
             const items = tenantNavigation
@@ -291,19 +297,15 @@ export default function AdminLayout({ children }) {
                     if (!item.children) return item;
                     const children = item.children
                         .map((child) => {
-                            if (
-                                user.role === "employee" &&
-                                child.permission === undefined &&
-                                child.permissions &&
-                                !permissions.includes(child.permissions[0]) &&
-                                child.alternateHref &&
-                                permissions.includes(child.alternatePermission)
-                            ) {
-                                return { ...child, href: child.alternateHref };
-                            }
-                            return child;
+                            if (!child.tabs) return child;
+                            const tabs = child.tabs.filter(canOpen);
+                            return tabs.length ? {
+                                ...child,
+                                href: tabs[0].href,
+                                tabs,
+                            } : null;
                         })
-                        .filter(canOpen);
+                        .filter((child) => child && canOpen(child));
                     return children.length
                         ? { ...item, href: children[0].href, children }
                         : null;
@@ -357,11 +359,13 @@ export default function AdminLayout({ children }) {
         () =>
             navigation.flatMap((section) =>
                 section.items.flatMap((item) =>
-                    (item.children ?? [item]).map((child) => ({
-                        ...child,
-                        icon: child.icon ?? item.icon,
-                        group: item.children ? item.name : section.group,
-                    })),
+                    (item.children ?? [item]).flatMap((child) =>
+                        (child.tabs ?? [child]).map((entry) => ({
+                            ...entry,
+                            icon: entry.icon ?? item.icon,
+                            group: child.tabs ? child.name : (item.children ? item.name : section.group),
+                        })),
+                    ),
                 ),
             ),
         [navigation],
@@ -370,6 +374,8 @@ export default function AdminLayout({ children }) {
         () => navigation.flatMap((section) => section.items).find((item) => item.children?.some(itemIsActive)),
         [navigation, page.url, currentHash],
     );
+
+    const contextTabs = contextNavigation?.children.find((item) => item.tabs && itemIsActive(item))?.tabs;
 
     const searchResults = useMemo(() => {
         const query = searchQuery.trim().toLowerCase();
@@ -704,6 +710,20 @@ export default function AdminLayout({ children }) {
                                     );
                                 })}
                             </div>
+                        </nav>
+                    )}
+                    {contextTabs && (
+                        <nav className="mb-5 flex w-fit gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900" aria-label="Navigasi bahan baku">
+                            {contextTabs.map((tab) => (
+                                <Link
+                                    key={tab.href}
+                                    href={itemUrl(tab)}
+                                    aria-current={itemIsActive(tab) ? "page" : undefined}
+                                    className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${itemIsActive(tab) ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"}`}
+                                >
+                                    {tab.name}
+                                </Link>
+                            ))}
                         </nav>
                     )}
                     {children}
