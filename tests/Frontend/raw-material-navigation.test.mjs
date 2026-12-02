@@ -11,6 +11,8 @@ assert.match(layout, /const tabs = child\.tabs\.filter\(canOpen\)/);
 assert.match(layout, /if \(item\.tabs\) return item\.tabs\.some\(itemIsActive\)/);
 assert.match(layout, /aria-label="Navigasi bahan baku"/);
 assert.doesNotMatch(stock, /aria-label="Jenis stok"/);
+assert.match(stock, /\{ label: 'Bahan baku' \}[\s\S]*\{ label: 'Stok bahan' \}/);
+assert.match(stock, /\{ label: 'Stok' \}[\s\S]*\{ label: 'Stok produk' \}/);
 
 // Execute the actual layout filtering without mounting React.
 const definition = layout.slice(layout.indexOf('const tenantNavigation = '), layout.indexOf('const itemIsActive = '));

@@ -135,11 +135,19 @@ export default function StockPage({
             <Head title={title} />
 
             <Breadcrumb
-                items={[
-                    { label: 'Produk & Stok' },
-                    { label: 'Stok' },
-                    { label: title },
-                ]}
+                items={
+                    permissionKey === 'stock-raw-materials'
+                        ? [
+                              { label: 'Produk & Stok' },
+                              { label: 'Bahan baku' },
+                              { label: 'Stok bahan' },
+                          ]
+                        : [
+                              { label: 'Produk & Stok' },
+                              { label: 'Stok' },
+                              { label: 'Stok produk' },
+                          ]
+                }
             />
 
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

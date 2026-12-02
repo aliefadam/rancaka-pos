@@ -1,11 +1,12 @@
 import LocalizedDateInput from '@/Components/LocalizedDateInput';
 import Breadcrumb from '@/Components/Breadcrumb';
+import ConfirmDialog from '@/Components/ConfirmDialog';
 import FileDropzone from '@/Components/FileDropzone';
 import MoneyInput from '@/Components/MoneyInput';
 import Select from '@/Components/Select';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { shouldWarnAboutPurchaseDraft } from './purchaseDraftGuard.mjs';
 const money = (v) =>
     new Intl.NumberFormat('id-ID', {
@@ -47,22 +48,26 @@ export default function Create({
     });
     const draft = useRef({ isDirty: false, processing: false, saved: false });
     const submissionVisit = useRef(null);
+    const pendingVisit = useRef(null);
+    const leaving = useRef(false);
+    const [confirmLeaving, setConfirmLeaving] = useState(false);
     draft.current.isDirty = form.isDirty;
     draft.current.processing = form.processing;
 
     useEffect(() => {
         const removeBefore = router.on('before', (event) => {
             if (
+                !leaving.current &&
+                !event.detail.visit.prefetch &&
                 shouldWarnAboutPurchaseDraft(
                     draft.current,
                     event.detail.visit,
                     submissionVisit.current,
-                ) &&
-                !window.confirm(
-                    'Belanja stok belum disimpan. Tinggalkan halaman dan buang isian?',
                 )
             ) {
                 event.preventDefault();
+                pendingVisit.current = event.detail.visit;
+                setConfirmLeaving(true);
             }
         });
         const beforeUnload = (event) => {
@@ -78,6 +83,20 @@ export default function Create({
             window.removeEventListener('beforeunload', beforeUnload);
         };
     }, []);
+
+    const leavePage = () => {
+        const visit = pendingVisit.current;
+        pendingVisit.current = null;
+        setConfirmLeaving(false);
+        if (!visit) return;
+
+        leaving.current = true;
+        try {
+            router.visit(visit.url, visit);
+        } finally {
+            leaving.current = false;
+        }
+    };
 
     const updateField = (field, value) => {
         draft.current.saved = false;
@@ -729,6 +748,18 @@ export default function Create({
                     </aside>
                 </div>
             </form>
+            <ConfirmDialog
+                show={confirmLeaving}
+                title="Belanja stok belum disimpan"
+                message="Tinggalkan halaman dan buang isian belanja stok?"
+                confirmText="Tinggalkan halaman"
+                cancelText="Tetap mengisi"
+                onClose={() => {
+                    pendingVisit.current = null;
+                    setConfirmLeaving(false);
+                }}
+                onConfirm={leavePage}
+            />
         </AdminLayout>
     );
 }
