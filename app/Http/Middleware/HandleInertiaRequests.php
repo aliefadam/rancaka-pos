@@ -84,6 +84,7 @@ class HandleInertiaRequests extends Middleware
                 'branch_network' => (bool) config('billing.branch_network_enabled'),
             ],
             'tenant_ui' => $user?->tenant ? [
+                'name' => $user->tenant->name,
                 'business_type' => $user->tenant->business_type ?? 'retail',
                 'mode' => $user->tenant->interface_mode ?? 'complete',
                 'enabled_modules' => $user->tenant->enabled_modules ?? [],

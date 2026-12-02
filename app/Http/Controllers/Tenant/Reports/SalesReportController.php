@@ -18,6 +18,11 @@ class SalesReportController extends Controller
 {
     public function index(Request $request, ReportOutletScopeService $outletScopes, ReportPeriodService $periods): Response
     {
+        return Inertia::render('Tenant/Reports/Sales/Index', $this->reportData($request, $outletScopes, $periods));
+    }
+
+    public function reportData(Request $request, ReportOutletScopeService $outletScopes, ReportPeriodService $periods): array
+    {
         Carbon::setLocale('id');
         $outletScope = $outletScopes->resolve($request->user(), $request->string('scope')->toString());
         $filters = $periods->resolveFilters($request);
@@ -80,7 +85,7 @@ class SalesReportController extends Controller
             ];
         })->values();
 
-        return Inertia::render('Tenant/Reports/Sales/Index', [
+        return [
             'filters' => $filters,
             'outletScope' => $outletScope,
             'periodLabel' => $periodLabel,
@@ -89,6 +94,6 @@ class SalesReportController extends Controller
             'topProducts' => $topProducts,
             'paymentMethods' => $paymentMethods,
             'chart' => $chart,
-        ]);
+        ];
     }
 }

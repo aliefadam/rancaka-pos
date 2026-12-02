@@ -21,6 +21,11 @@ class FinancialReportController extends Controller
 {
     public function index(Request $request, ReportOutletScopeService $outletScopes, ReportPeriodService $periods): Response
     {
+        return Inertia::render('Tenant/Reports/Financial/Index', $this->reportData($request, $outletScopes, $periods));
+    }
+
+    public function reportData(Request $request, ReportOutletScopeService $outletScopes, ReportPeriodService $periods): array
+    {
         Carbon::setLocale('id');
 
         $outletScope = $outletScopes->resolve($request->user(), $request->string('scope')->toString());
@@ -104,7 +109,7 @@ class FinancialReportController extends Controller
                 'revenue' => (int) $item->revenue,
             ]);
 
-        return Inertia::render('Tenant/Reports/Financial/Index', [
+        return [
             'filters' => $filters,
             'outletScope' => $outletScope,
             'periodLabel' => $periodLabel,
@@ -143,7 +148,7 @@ class FinancialReportController extends Controller
                 ->take(5)
                 ->values(),
             'priceOptionSales' => $priceOptionSales,
-        ]);
+        ];
     }
 
     /** @return array{Carbon, Carbon} */

@@ -1,6 +1,7 @@
 import Breadcrumb from '@/Components/Breadcrumb';
 import OutletScopeFilter from '@/Components/OutletScopeFilter';
 import ReportPeriodPicker from '@/Components/ReportPeriodPicker';
+import ReportShareActions from '@/Components/ReportShareActions';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
@@ -41,6 +42,7 @@ export default function Index({ filters, outletScope, periodLabel, summary, topP
         <AdminLayout header="Laporan Penjualan">
             <Head title="Laporan Penjualan" />
             <Breadcrumb items={[{ label: 'Laporan' }, { label: 'Penjualan' }]} />
+            <ReportShareActions type="sales" filters={filters} outletScope={outletScope} periodLabel={periodLabel} summary={summary} />
             <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Laporan Penjualan</h2>

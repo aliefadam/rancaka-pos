@@ -1,4 +1,5 @@
 import Breadcrumb from '@/Components/Breadcrumb';
+import ReportShareActions from '@/Components/ReportShareActions';
 import PeriodPicker from '@/Components/ReportPeriodPicker';
 import AdminLayout from '@/Layouts/AdminLayout';
 import OutletScopeFilter from '@/Components/OutletScopeFilter';
@@ -89,6 +90,7 @@ export default function Index({
             <Breadcrumb
                 items={[{ label: 'Laporan' }, { label: 'Untung-Rugi' }]}
             />
+            <ReportShareActions type="financial" filters={filters} outletScope={outletScope} periodLabel={periodLabel} summary={summary} />
 
             <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div>
