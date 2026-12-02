@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 21, Belum 8)
+- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 22, Belum 7)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -30,8 +30,8 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 |---|---|---|---|---|
 | Tinggi | 15 | 1 | 0 | 16 |
 | Sedang | 6 | 17 | 0 | 23 |
-| Rendah | 0 | 3 | 8 | 11 |
-| **Total** | 21 | 21 | 8 | 50 |
+| Rendah | 0 | 4 | 7 | 11 |
+| **Total** | 21 | 22 | 7 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -353,9 +353,10 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BLJ-04 — Draf belanja stok tidak hilang diam-diam
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Rendah
 - Kriteria diterima: Ada peringatan sebelum pindah tab bila form belum disimpan
+- Implementasi: Purchases/Create.jsx memperingatkan saat isian belum disimpan sebelum navigasi Inertia atau menutup/memuat ulang tab. Pengiriman form tidak memicu peringatan; setelah tersimpan atau saat form belum berubah, peringatan tidak muncul. Diuji di purchase-draft-guard.test.mjs.
 
 #### BYA-01 — Form Biaya cepat diisi
 
@@ -469,3 +470,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | LAP-04 diimplementasikan: kedua laporan dapat diunduh sebagai PDF dan dibagikan sebagai ringkasan teks melalui WhatsApp. Status Perlu diuji. Suite penuh tetap 15 gagal + 3 error pada Auth, Profile, Example. |
 | 2 Des 2026 | BRD-02 diimplementasikan: Perlu Perhatian menampilkan bahan baku aktif yang menipis dengan tautan sesuai izin dan modul. Status Perlu diuji. |
 | 2 Des 2026 | BHS-04 diimplementasikan: kontras Modul tambahan, Print Android/PWA, kartu umur hutang, dan label kategori biaya diperkuat. Kotak modal bahan baku diperiksa ulang. Status Perlu diuji. |
+| 2 Des 2026 | BLJ-04: Purchases/Create.jsx memperingatkan saat isian belum disimpan sebelum navigasi Inertia atau menutup/memuat ulang tab. Pengiriman form tidak memicu peringatan; setelah tersimpan atau saat form belum berubah, peringatan tidak muncul. Diuji di purchase-draft-guard.test.mjs. Status Perlu diuji. |

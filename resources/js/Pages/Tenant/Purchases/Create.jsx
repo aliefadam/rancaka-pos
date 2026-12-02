@@ -3,7 +3,9 @@ import FileDropzone from '@/Components/FileDropzone';
 import MoneyInput from '@/Components/MoneyInput';
 import Select from '@/Components/Select';
 import AdminLayout from '@/Layouts/AdminLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { useEffect, useRef } from 'react';
+import { shouldWarnAboutPurchaseDraft } from './purchaseDraftGuard.mjs';
 const money = (v) =>
     new Intl.NumberFormat('id-ID', {
         style: 'currency',
@@ -42,7 +44,42 @@ export default function Create({
         initial_payment_proof: null,
         note: '',
     });
+    const draft = useRef({ isDirty: false, processing: false, saved: false });
+    const submissionVisit = useRef(null);
+    draft.current.isDirty = form.isDirty;
+    draft.current.processing = form.processing;
+
+    useEffect(() => {
+        const removeBefore = router.on('before', (event) => {
+            if (
+                shouldWarnAboutPurchaseDraft(
+                    draft.current,
+                    event.detail.visit,
+                    submissionVisit.current,
+                ) &&
+                !window.confirm(
+                    'Belanja stok belum disimpan. Tinggalkan halaman dan buang isian?',
+                )
+            ) {
+                event.preventDefault();
+            }
+        });
+        const beforeUnload = (event) => {
+            if (shouldWarnAboutPurchaseDraft(draft.current)) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        };
+        window.addEventListener('beforeunload', beforeUnload);
+
+        return () => {
+            removeBefore();
+            window.removeEventListener('beforeunload', beforeUnload);
+        };
+    }, []);
+
     const updateField = (field, value) => {
+        draft.current.saved = false;
         form.setData(field, value);
         form.clearErrors(field);
     };
@@ -100,7 +137,23 @@ export default function Create({
                       ? 0
                       : data.initial_payment_amount,
         }));
-        form.post(route('tenant.purchases.store'), { forceFormData: true });
+        form.post(route('tenant.purchases.store'), {
+            forceFormData: true,
+            onBefore: (visit) => {
+                // Only this POST bypasses the warning, not navigation during saving.
+                submissionVisit.current = visit;
+            },
+            onSuccess: () => {
+                draft.current.saved = true;
+                submissionVisit.current = null;
+            },
+            onError: () => {
+                submissionVisit.current = null;
+            },
+            onCancel: () => {
+                submissionVisit.current = null;
+            },
+        });
     };
     return (
         <AdminLayout header="Catat Belanja Stok">
