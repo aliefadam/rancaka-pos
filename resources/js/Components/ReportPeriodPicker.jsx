@@ -1,3 +1,4 @@
+import LocalizedDateInput from '@/Components/LocalizedDateInput';
 import Select from '@/Components/Select';
 
 const currentYear = new Date().getFullYear();
@@ -23,10 +24,9 @@ export default function ReportPeriodPicker({
 
             {filters.period === 'daily' && (
                 <FilterField label="Pilih Tanggal">
-                    <input
-                        type="date"
+                    <LocalizedDateInput
                         value={filters.date}
-                        onChange={(event) => onChange('date', event.target.value)}
+                        onChange={(value) => onChange('date', value)}
                         className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 sm:w-52"
                     />
                 </FilterField>
@@ -61,19 +61,17 @@ export default function ReportPeriodPicker({
             {filters.period === 'custom' && (
                 <>
                     <FilterField label="Tanggal Mulai">
-                        <input
-                            type="date"
+                        <LocalizedDateInput
                             value={customStart}
-                            onChange={(event) => setCustomStart(event.target.value)}
+                            onChange={(value) => setCustomStart(value)}
                             className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 sm:w-48"
                         />
                     </FilterField>
                     <span className="hidden pb-3 text-slate-300 sm:block">—</span>
                     <FilterField label="Tanggal Selesai">
-                        <input
-                            type="date"
+                        <LocalizedDateInput
                             value={customEnd}
-                            onChange={(event) => setCustomEnd(event.target.value)}
+                            onChange={(value) => setCustomEnd(value)}
                             className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 sm:w-48"
                         />
                     </FilterField>

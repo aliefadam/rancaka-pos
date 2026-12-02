@@ -1,3 +1,4 @@
+import LocalizedDateInput from '@/Components/LocalizedDateInput';
 import useRefreshOnFocus from '@/Hooks/useRefreshOnFocus';
 import Breadcrumb from '@/Components/Breadcrumb';
 import BulkSelectionBar from '@/Components/BulkSelectionBar';
@@ -125,9 +126,9 @@ export default function Index({ transactions, paymentSummary, filters, limitedTo
     const [voiding, setVoiding] = useState(false);
     const [voidErrors, setVoidErrors] = useState({});
     const isFirstRun = useRef(true);
-    const selectableTransactions = transactions.data.filter(
 
     useRefreshOnFocus(!detailTransaction && !voidTarget && !voiding && selected.length === 0, ['transactions', 'paymentSummary']);
+    const selectableTransactions = transactions.data.filter(
         (transaction) => transaction.status === 'completed' && transaction.can_be_voided && can('transactions.delete'),
     );
     const selectedTransactions = transactions.data.filter((transaction) => selected.includes(transaction.id));
@@ -318,22 +319,20 @@ export default function Index({ transactions, paymentSummary, filters, limitedTo
                         <div className="grid w-full grid-cols-2 gap-2 sm:w-auto">
                             <label className="relative">
                                 <span className="absolute -top-2 left-2.5 bg-white px-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Dari</span>
-                                <input
-                                    type="date"
+                                <LocalizedDateInput
                                     value={dateFrom}
                                     max={dateTo || undefined}
-                                    onChange={(e) => setDateFrom(e.target.value)}
+                                    onChange={(value) => setDateFrom(value)}
                                     aria-label="Tanggal mulai"
                                     className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 sm:w-40"
                                 />
                             </label>
                             <label className="relative">
                                 <span className="absolute -top-2 left-2.5 bg-white px-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Sampai</span>
-                                <input
-                                    type="date"
+                                <LocalizedDateInput
                                     value={dateTo}
                                     min={dateFrom || undefined}
-                                    onChange={(e) => setDateTo(e.target.value)}
+                                    onChange={(value) => setDateTo(value)}
                                     aria-label="Tanggal akhir"
                                     className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 sm:w-40"
                                 />

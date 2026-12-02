@@ -41,6 +41,7 @@ export default function LocalizedDateInput({
     max,
     disabled = false,
     className = '',
+    ...inputProps
 }) {
     const pickerRef = useRef(null);
     const [displayValue, setDisplayValue] = useState(() =>
@@ -57,7 +58,9 @@ export default function LocalizedDateInput({
 
         setDisplayValue(nextDisplayValue);
 
-        if (
+        if (!nextDisplayValue) {
+            onChange('');
+        } else if (
             nextValue &&
             (!min || nextValue >= min) &&
             (!max || nextValue <= max)
@@ -90,6 +93,7 @@ export default function LocalizedDateInput({
     return (
         <div className={`relative ${className}`}>
             <input
+                {...inputProps}
                 id={id}
                 type="text"
                 inputMode="numeric"
@@ -100,8 +104,8 @@ export default function LocalizedDateInput({
                 onBlur={resetInvalidValue}
                 disabled={disabled}
                 placeholder="DD/MM/YYYY"
-                aria-describedby={id ? `${id}-format` : undefined}
-                className="block w-full rounded-lg border border-slate-200 py-2.5 pl-3 pr-11 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                aria-describedby={[inputProps['aria-describedby'], id && `${id}-format`].filter(Boolean).join(' ') || undefined}
+                className="block w-full rounded-lg border border-slate-200 py-2.5 pl-3 pr-11 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             />
             <button
                 type="button"
@@ -116,6 +120,7 @@ export default function LocalizedDateInput({
                 ref={pickerRef}
                 type="date"
                 tabIndex={-1}
+                disabled={disabled}
                 value={value ?? ''}
                 min={min}
                 max={max}

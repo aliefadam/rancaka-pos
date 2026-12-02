@@ -1,3 +1,4 @@
+import LocalizedDateInput from '@/Components/LocalizedDateInput';
 import Breadcrumb from "@/Components/Breadcrumb";
 import FileDropzone from "@/Components/FileDropzone";
 import MoneyInput from "@/Components/MoneyInput";
@@ -361,13 +362,12 @@ export default function Show({ purchase }) {
                             </label>
                             <label className="text-sm">
                                 Tanggal
-                                <input
-                                    type="date"
+                                <LocalizedDateInput
                                     value={pay.data.payment_date}
-                                    onChange={(e) =>
+                                    onChange={(value) =>
                                         pay.setData(
                                             "payment_date",
-                                            e.target.value,
+                                            value,
                                         )
                                     }
                                     className="mt-1 w-full rounded-xl border-slate-200"
@@ -448,7 +448,7 @@ export default function Show({ purchase }) {
                                     <div key={item.id || `new-${index}`} className="grid gap-3 rounded-2xl border border-slate-200 p-4 sm:grid-cols-[44px_1fr_1fr_auto] sm:items-end">
                                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-sm font-black text-white">{index + 1}</div>
                                         <label className="text-xs font-semibold text-slate-600">Jatuh tempo
-                                            <input type="date" min={purchase.purchase_date.slice(0, 10)} value={item.due_date} onChange={(event) => schedule.setData("installments", schedule.data.installments.map((row, rowIndex) => rowIndex === index ? { ...row, due_date: event.target.value } : row))} className="mt-1 block w-full rounded-xl border-slate-200 text-sm" />
+                                            <LocalizedDateInput min={purchase.purchase_date.slice(0, 10)} value={item.due_date} onChange={(value) => schedule.setData("installments", schedule.data.installments.map((row, rowIndex) => rowIndex === index ? { ...row, due_date: value } : row))} className="mt-1 block w-full rounded-xl border-slate-200 text-sm" />
                                         </label>
                                         <label className="text-xs font-semibold text-slate-600">Nominal
                                             <MoneyInput min={Math.max(1, Number(item.paid_amount || 0))} value={item.planned_amount} onValueChange={(value) => schedule.setData("installments", schedule.data.installments.map((row, rowIndex) => rowIndex === index ? { ...row, planned_amount: value } : row))} className="mt-1 w-full rounded-xl border-slate-200 text-sm" />

@@ -1,3 +1,4 @@
+import LocalizedDateInput from '@/Components/LocalizedDateInput';
 import Breadcrumb from '@/Components/Breadcrumb';
 import Modal from '@/Components/Modal';
 import Pagination from '@/Components/Pagination';
@@ -132,7 +133,7 @@ export default function Index({ opnames, filters, hasActiveSession }) {
                     <Modal.Header><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-sky-600">Catatan stok saat ini</p><h2 className="mt-1 text-lg font-black text-slate-900">Buat sesi cek stok</h2></div></Modal.Header>
                     <Modal.Body><div className="space-y-4">
                         {form.errors.opname && <p className="rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700">{form.errors.opname}</p>}
-                        <label className="block text-sm font-semibold text-slate-700">Tanggal cek stok *<input type="date" max={today} value={form.data.opname_date} onChange={(event) => form.setData('opname_date', event.target.value)} className="mt-1.5 w-full rounded-xl border-slate-200" />{form.errors.opname_date && <span className="mt-1 block text-xs text-rose-600">{form.errors.opname_date}</span>}</label>
+                        <label className="block text-sm font-semibold text-slate-700">Tanggal cek stok *<LocalizedDateInput max={today} value={form.data.opname_date} onChange={(value) => form.setData('opname_date', value)} className="mt-1.5 w-full rounded-xl border-slate-200" />{form.errors.opname_date && <span className="mt-1 block text-xs text-rose-600">{form.errors.opname_date}</span>}</label>
                         <label className="block text-sm font-semibold text-slate-700">Catatan<textarea rows="3" value={form.data.note} onChange={(event) => form.setData('note', event.target.value)} placeholder="Contoh: Cek stok akhir bulan" className="mt-1.5 w-full rounded-xl border-slate-200 text-sm" />{form.errors.note && <span className="mt-1 block text-xs text-rose-600">{form.errors.note}</span>}</label>
                         <div className="rounded-xl border border-sky-100 bg-sky-50 p-3 text-xs leading-5 text-sky-800">Sistem langsung mencatat stok semua produk yang dipantau dan bahan baku aktif. Barang baru setelah sesi dibuat akan masuk ke sesi cek stok berikutnya.</div>
                     </div></Modal.Body>

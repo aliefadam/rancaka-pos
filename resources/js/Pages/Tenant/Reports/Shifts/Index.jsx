@@ -1,3 +1,4 @@
+import LocalizedDateInput from '@/Components/LocalizedDateInput';
 import Breadcrumb from '@/Components/Breadcrumb';
 import Pagination from '@/Components/Pagination';
 import Select from '@/Components/Select';
@@ -149,10 +150,9 @@ export default function Index({ shifts, filters, outletScope }) {
                         <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                             <i className="fi fi-rr-calendar" />
                         </span>
-                        <input
-                            type="date"
+                        <LocalizedDateInput
                             value={date}
-                            onChange={(e) => setDate(e.target.value)}
+                            onChange={(value) => setDate(value)}
                             aria-label="Filter tanggal mulai sesi kasir"
                             className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-3 text-sm text-slate-900 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                         />

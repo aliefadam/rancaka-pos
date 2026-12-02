@@ -1,3 +1,4 @@
+import LocalizedDateInput from '@/Components/LocalizedDateInput';
 import Breadcrumb from '@/Components/Breadcrumb';
 import FileDropzone from '@/Components/FileDropzone';
 import MoneyInput from '@/Components/MoneyInput';
@@ -239,12 +240,11 @@ export default function Create({
                     </label>
                     <label className="text-sm text-slate-600">
                         Tanggal belanja stok *
-                        <input
-                            type="date"
+                        <LocalizedDateInput
                             max={today}
                             value={form.data.purchase_date}
-                            onChange={(e) =>
-                                updateField('purchase_date', e.target.value)
+                            onChange={(value) =>
+                                updateField('purchase_date', value)
                             }
                             className="mt-1 w-full rounded-xl border-slate-200"
                         />
@@ -467,12 +467,11 @@ export default function Create({
                         {form.data.payment_term !== 'paid' && (
                             <label className="block text-sm text-slate-600">
                                 Jatuh tempo akhir *
-                                <input
-                                    type="date"
+                                <LocalizedDateInput
                                     min={form.data.purchase_date}
                                     value={form.data.due_date}
-                                    onChange={(e) =>
-                                        updateField('due_date', e.target.value)
+                                    onChange={(value) =>
+                                        updateField('due_date', value)
                                     }
                                     className="mt-1 w-full rounded-xl border-slate-200"
                                 />
@@ -543,31 +542,18 @@ export default function Create({
                                     >
                                         <label className="text-xs font-medium text-slate-500">
                                             Jatuh tempo
-                                            <input
-                                                type="date"
+                                            <LocalizedDateInput
                                                 min={form.data.purchase_date}
                                                 value={row.due_date}
-                                                onChange={(e) =>
+                                                onChange={(value) => {
                                                     updateField(
                                                         'installments',
-                                                        form.data.installments.map(
-                                                            (
-                                                                item,
-                                                                itemIndex,
-                                                            ) =>
-                                                                itemIndex ===
-                                                                index
-                                                                    ? {
-                                                                          ...item,
-                                                                          due_date:
-                                                                              e
-                                                                                  .target
-                                                                                  .value,
-                                                                      }
-                                                                    : item,
+                                                        form.data.installments.map((item, itemIndex) =>
+                                                            itemIndex === index ? { ...item, due_date: value } : item,
                                                         ),
-                                                    )
-                                                }
+                                                    );
+                                                    form.clearErrors(`installments.${index}.due_date`);
+                                                }}
                                                 className="mt-1 w-full rounded-lg border-slate-200 text-sm"
                                             />
                                         </label>

@@ -1,3 +1,4 @@
+import LocalizedDateInput from '@/Components/LocalizedDateInput';
 import Breadcrumb from '@/Components/Breadcrumb';
 import Select from '@/Components/Select';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -75,8 +76,8 @@ export default function Index({ filters, suppliers, periodLabel, summary, aging,
 
                 <form onSubmit={apply} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-200/40 print:hidden sm:p-5">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                        <label><span className="text-xs font-bold text-slate-600">Mulai periode</span><input type="date" value={form.start_date} onChange={(event) => set('start_date', event.target.value)} className="mt-1.5 w-full rounded-xl border-slate-200 py-2.5 text-sm" /></label>
-                        <label><span className="text-xs font-bold text-slate-600">Akhir periode</span><input type="date" value={form.end_date} onChange={(event) => set('end_date', event.target.value)} className="mt-1.5 w-full rounded-xl border-slate-200 py-2.5 text-sm" /></label>
+                        <label><span className="text-xs font-bold text-slate-600">Mulai periode</span><LocalizedDateInput value={form.start_date} onChange={(value) => set('start_date', value)} className="mt-1.5 w-full rounded-xl border-slate-200 py-2.5 text-sm" /></label>
+                        <label><span className="text-xs font-bold text-slate-600">Akhir periode</span><LocalizedDateInput value={form.end_date} onChange={(value) => set('end_date', value)} className="mt-1.5 w-full rounded-xl border-slate-200 py-2.5 text-sm" /></label>
                         <button type="button" aria-expanded={showFilters} aria-controls="purchase-report-extra-filters" onClick={() => setShowFilters((value) => !value)} className="flex h-[42px] items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-600 hover:bg-slate-50 sm:ml-auto"><i className="fi fi-rr-settings-sliders" />Filter lainnya{activeFilterCount > 0 && <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs text-indigo-700">{activeFilterCount}</span>}</button>
                     </div>
                     {showFilters && <div id="purchase-report-extra-filters" className="mt-4 grid gap-3 border-t border-slate-100 pt-4 md:grid-cols-3">
