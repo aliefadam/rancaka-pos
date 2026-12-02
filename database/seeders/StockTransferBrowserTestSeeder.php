@@ -42,6 +42,15 @@ class StockTransferBrowserTestSeeder extends Seeder
             ['tenant_id' => $central->id, 'name' => 'E2E Karyawan', 'password' => Hash::make('Playwright123!'), 'role' => UserRole::Employee, 'employee_role_id' => $readOnlyRole->id],
         );
 
+        $posReadOnlyRole = $central->roles()->updateOrCreate(
+            ['name' => 'E2E Lihat Kasir'],
+            ['permissions' => ['pos.view']],
+        );
+        User::query()->updateOrCreate(
+            ['username' => 'e2e.pos.readonly'],
+            ['tenant_id' => $central->id, 'name' => 'E2E Pengamat Kasir', 'password' => Hash::make('Playwright123!'), 'role' => UserRole::Employee, 'employee_role_id' => $posReadOnlyRole->id],
+        );
+
         TenantBranchRelationship::query()->updateOrCreate(
             ['parent_tenant_id' => $central->id, 'branch_tenant_id' => $branch->id],
             ['network_code_used' => 'E2E-TRANSFER', 'status' => 'active', 'requested_at' => now()->subMonth(), 'parent_approved_at' => now()->subMonth(), 'admin_approved_at' => now()->subMonth(), 'billing_effective_at' => now()->subDay()],
@@ -60,6 +69,28 @@ class StockTransferBrowserTestSeeder extends Seeder
         Product::query()->updateOrCreate(
             ['tenant_id' => $branch->id, 'name' => 'E2E Kopi Botol'],
             ['source_product_id' => $source->id, 'category_id' => $branchCategory->id, 'price' => 12000, 'cost' => 5000, 'margin_percentage' => 140, 'track_stock' => true, 'stock' => 2, 'is_active' => true],
+        );
+
+        $single = Product::query()->updateOrCreate(
+            ['tenant_id' => $central->id, 'name' => 'E2E Air Mineral'],
+            ['category_id' => $centralCategory->id, 'price' => 12000, 'cost' => 3000, 'margin_percentage' => 300, 'track_stock' => true, 'stock' => 20, 'is_active' => true],
+        );
+        $single->priceOptions()->updateOrCreate(
+            ['name' => 'Harga utama'],
+            ['price' => 12000, 'is_default' => true, 'is_active' => true, 'sort_order' => 0],
+        );
+
+        $service = Product::query()->updateOrCreate(
+            ['tenant_id' => $central->id, 'name' => 'E2E Jasa Bungkus'],
+            ['category_id' => $centralCategory->id, 'price' => 6000, 'cost' => 0, 'margin_percentage' => 0, 'track_stock' => false, 'stock' => 95, 'is_active' => true],
+        );
+        $service->priceOptions()->updateOrCreate(
+            ['name' => 'Harga utama'],
+            ['price' => 6000, 'is_default' => true, 'is_active' => true, 'sort_order' => 0],
+        );
+        $service->priceOptions()->updateOrCreate(
+            ['name' => 'Paket'],
+            ['price' => 15000, 'is_default' => false, 'is_active' => true, 'sort_order' => 1],
         );
     }
 }

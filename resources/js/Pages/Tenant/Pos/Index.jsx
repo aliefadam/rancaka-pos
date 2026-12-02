@@ -1,6 +1,7 @@
 import AdminLayout from '@/Layouts/AdminLayout';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 import MoneyInput from '@/Components/MoneyInput';
+import usePermission from '@/Hooks/usePermission';
 import { useToast } from '@/Contexts/ToastContext';
 import CartPanel from '@/Pages/Tenant/Pos/CartPanel';
 import CloseShiftModal from '@/Pages/Tenant/Pos/CloseShiftModal';
@@ -54,6 +55,7 @@ function restoreCartDraft(activeShift, products, tenantId) {
                     cart_key: `${product.id}:${priceOption.id}`,
                     name: product.name,
                     price_option_name: priceOption.name,
+                    has_multiple_prices: product.price_options.length > 1,
                     price: priceOption.price,
                     quantity,
                     note: typeof item.note === 'string' ? item.note : '',
@@ -137,21 +139,19 @@ function ProductCard({ product, quantityInCart, onAdd }) {
                     : 'border-indigo-100 bg-gradient-to-br from-indigo-100 via-indigo-50 to-blue-100 hover:shadow-md hover:shadow-indigo-100 dark:border-indigo-400/30 dark:from-slate-800 dark:via-slate-800 dark:to-indigo-950 dark:hover:border-indigo-400/50 dark:hover:shadow-indigo-950/40'
             }`}
         >
-            <span
-                className={`absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-semibold ${
-                    !tracksAvailability
-                        ? 'bg-white/70 text-slate-500'
-                        : outOfStock
-                          ? 'bg-white/70 text-slate-600'
-                          : 'bg-emerald-100 text-emerald-700'
-                }`}
-            >
-                {!tracksAvailability
-                    ? 'Tanpa stok'
-                    : outOfStock
-                      ? 'Habis'
-                      : `${product.available_quantity} tersedia`}
-            </span>
+            {product.track_stock && tracksAvailability && (
+                <span
+                    className={`absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-semibold ${
+                        outOfStock
+                            ? 'bg-white/70 text-slate-600'
+                            : 'bg-emerald-100 text-emerald-700'
+                    }`}
+                >
+                    {outOfStock
+                        ? 'Habis'
+                        : `${product.available_quantity} tersedia`}
+                </span>
+            )}
 
             {quantityInCart > 0 && (
                 <span className="absolute right-3 top-3 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-slate-800">
@@ -204,6 +204,8 @@ export default function Index({
     creditCustomers,
 }) {
     const toast = useToast();
+    const canCreate = usePermission()('pos.create');
+    const requiresOpenShift = !activeShift && storeSettings.require_cashier_shift;
     const { flash, impersonation } = usePage().props;
     const restoredDraft = useMemo(
         () => restoreCartDraft(activeShift, products, storeSettings.id),
@@ -455,6 +457,7 @@ export default function Index({
                     cart_key: cartKey,
                     name: product.name,
                     price_option_name: priceOption.name,
+                    has_multiple_prices: product.price_options.length > 1,
                     price: priceOption.price,
                     quantity: 1,
                     note: '',
@@ -586,6 +589,7 @@ export default function Index({
     });
 
     const handleHold = () => {
+        if (!canCreate) return;
         setProcessing(true);
         router.post(route('tenant.pos.hold'), buildPayload(), {
             preserveScroll: true,
@@ -606,6 +610,7 @@ export default function Index({
     };
 
     const handlePay = () => {
+        if (!canCreate || requiresOpenShift) return;
         setProcessing(true);
         router.post(route('tenant.pos.checkout'), buildPayload(), {
             preserveScroll: true,
@@ -620,6 +625,7 @@ export default function Index({
                         errors.stock ??
                         errors.discount_type ??
                         errors.discount_value ??
+                        errors.shift ??
                         errors.amount_received ??
                         errors.credit_customer_id ??
                         errors.credit_customer_name ??
@@ -630,6 +636,7 @@ export default function Index({
     };
 
     const resumeHeld = (held) => {
+        if (!canCreate) return;
         const resumedQuantities = new Map();
         const items = held.items.flatMap((item) => {
             const product = products.find((p) => p.id === item.product_id);
@@ -658,6 +665,7 @@ export default function Index({
                 cart_key: `${item.product_id}:${priceOption.id}`,
                 name: item.product_name,
                 price_option_name: priceOption.name ?? item.price_option_name,
+                has_multiple_prices: product.price_options.length > 1,
                 price: priceOption.price ?? item.unit_price,
                 quantity,
                 note: item.note || '',
@@ -694,6 +702,7 @@ export default function Index({
     };
 
     const discardHeld = (held) => {
+        if (!canCreate) return;
         router.delete(route('tenant.pos.held.destroy', held.id), {
             preserveScroll: true,
             preserveState: true,
@@ -741,6 +750,8 @@ export default function Index({
         serviceChargeAmount,
         serviceChargePercentage: storeSettings.service_charge_percentage,
         total,
+        canCreate,
+        requiresOpenShift,
         processing,
         onClear: () => setClearCartConfirmOpen(true),
         onHold: handleHold,
@@ -863,7 +874,7 @@ export default function Index({
                         ) : (
                             <span className="flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-600">
                                 <span className="h-2 w-2 shrink-0 rounded-full bg-slate-400 ring-4 ring-slate-100" />
-                                Berjualan tanpa sesi kasir
+                                {requiresOpenShift ? 'Sesi kasir wajib sebelum pembayaran' : 'Berjualan tanpa sesi kasir'}
                             </span>
                         )}
                         <div className="flex items-center gap-1.5">
@@ -1068,9 +1079,9 @@ export default function Index({
                                             <Dialog.Title className="mt-2 pr-10 text-2xl font-bold">
                                                 {pricePickerProduct.name}
                                             </Dialog.Title>
-                                            <p className="mt-1 text-sm text-indigo-100">
-                                                Stok tetap berasal dari produk yang sama.
-                                            </p>
+                                            {pricePickerProduct.track_stock && (
+                                                <p className="mt-1 text-sm text-indigo-100">Semua pilihan memakai stok produk yang sama.</p>
+                                            )}
                                         </div>
 
                                         <div className="scrollbar-thin min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-4">

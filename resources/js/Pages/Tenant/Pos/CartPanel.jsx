@@ -58,10 +58,7 @@ function QuantityInput({ item, maxQuantity, onQuantityChange }) {
                         maxQuantity,
                     );
                     setDraft(String(normalized));
-                    onQuantityChange(
-                        item.cart_key,
-                        normalized,
-                    );
+                    onQuantityChange(item.cart_key, normalized);
                 } else {
                     setDraft(value);
                 }
@@ -106,12 +103,26 @@ export default function CartPanel({
     serviceChargePercentage,
     total,
     processing,
+    canCreate = true,
+    requiresOpenShift = false,
     onClear,
     onHold,
     onPay,
 }) {
-    const [creditPaymentChoice, setCreditPaymentChoice] = useState('full-credit');
-    const roundedTo5k = Math.ceil(total / 5000) * 5000;
+    const [creditPaymentChoice, setCreditPaymentChoice] =
+        useState('full-credit');
+    const [openItemDetails, setOpenItemDetails] = useState([]);
+    const quickCashAmounts = [50000, 100000].filter(
+        (amount) => amount >= total,
+    );
+
+    const toggleItemDetails = (cartKey) => {
+        setOpenItemDetails((openItems) =>
+            openItems.includes(cartKey)
+                ? openItems.filter((key) => key !== cartKey)
+                : [...openItems, cartKey],
+        );
+    };
     const receivedAmount =
         amountReceived === '' ? null : Number(amountReceived);
     const changeAmount =
@@ -125,7 +136,12 @@ export default function CartPanel({
                         customer.name.toLowerCase() ===
                         creditCustomerName.trim().toLowerCase(),
                 )
-                ? [{ value: creditCustomerName.trim(), label: creditCustomerName.trim() }]
+                ? [
+                      {
+                          value: creditCustomerName.trim(),
+                          label: creditCustomerName.trim(),
+                      },
+                  ]
                 : [],
         );
 
@@ -166,153 +182,276 @@ export default function CartPanel({
                     </div>
                 ) : (
                     <div className="space-y-3 pb-2">
-                        {items.map((item) => (
+                        {items.map((item) =>
                             (() => {
-                            const lineGross = item.price * item.quantity;
-                            const itemDiscountValue = Math.max(Number(item.discount_value) || 0, 0);
-                            const itemDiscountAmount = Math.min(
-                                item.discount_type === 'percentage'
-                                    ? Math.round(lineGross * (Math.min(itemDiscountValue, 100) / 100))
-                                    : itemDiscountValue,
-                                lineGross,
-                            );
-                            const lineTotal = lineGross - itemDiscountAmount;
-                            const otherProductQuantity = items
-                                .filter((candidate) => candidate.product_id === item.product_id && candidate.cart_key !== item.cart_key)
-                                .reduce((sum, candidate) => sum + candidate.quantity, 0);
-                            const maxQuantity = item.available_quantity === null
-                                ? Infinity
-                                : Math.max(item.available_quantity - otherProductQuantity, 1);
-                            const productQuantity = otherProductQuantity + item.quantity;
-                            const stockLimitReached = item.available_quantity !== null
-                                && productQuantity >= item.available_quantity;
+                                const lineGross = item.price * item.quantity;
+                                const itemDiscountValue = Math.max(
+                                    Number(item.discount_value) || 0,
+                                    0,
+                                );
+                                const itemDiscountAmount = Math.min(
+                                    item.discount_type === 'percentage'
+                                        ? Math.round(
+                                              lineGross *
+                                                  (Math.min(
+                                                      itemDiscountValue,
+                                                      100,
+                                                  ) /
+                                                      100),
+                                          )
+                                        : itemDiscountValue,
+                                    lineGross,
+                                );
+                                const lineTotal =
+                                    lineGross - itemDiscountAmount;
+                                const otherProductQuantity = items
+                                    .filter(
+                                        (candidate) =>
+                                            candidate.product_id ===
+                                                item.product_id &&
+                                            candidate.cart_key !==
+                                                item.cart_key,
+                                    )
+                                    .reduce(
+                                        (sum, candidate) =>
+                                            sum + candidate.quantity,
+                                        0,
+                                    );
+                                const maxQuantity =
+                                    item.available_quantity === null
+                                        ? Infinity
+                                        : Math.max(
+                                              item.available_quantity -
+                                                  otherProductQuantity,
+                                              1,
+                                          );
+                                const productQuantity =
+                                    otherProductQuantity + item.quantity;
+                                const stockLimitReached =
+                                    item.available_quantity !== null &&
+                                    productQuantity >= item.available_quantity;
 
-                            return (
-                            <div
-                                key={item.cart_key}
-                                className="rounded-xl border border-slate-100 p-3 transition"
-                            >
-                                <div className="flex items-start gap-3">
-                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-xs font-semibold text-indigo-600">
-                                        {initials(item.name)}
-                                    </span>
-                                    <div className="min-w-0 flex-1">
-                                        <div className="flex items-start justify-between gap-2">
-                                            <p className="truncate text-sm font-medium text-slate-800">
-                                                {item.name}
-                                            </p>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    onRemove(item.cart_key)
-                                                }
-                                                className="shrink-0 text-slate-300 transition hover:text-rose-500"
-                                            >
-                                                <i className="fi fi-rr-trash text-xs" />
-                                            </button>
-                                        </div>
-                                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
-                                            <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-600">
-                                                {item.price_option_name}
+                                return (
+                                    <div
+                                        key={item.cart_key}
+                                        className="rounded-xl border border-slate-100 p-3 transition"
+                                    >
+                                        <div className="flex items-start gap-3">
+                                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-xs font-semibold text-indigo-600">
+                                                {initials(item.name)}
                                             </span>
-                                            <span className="text-slate-400">{formatRupiah(item.price)}</span>
-                                        </div>
-
-                                        <input
-                                            type="text"
-                                            value={item.note}
-                                            onChange={(e) =>
-                                                onNoteChange(
-                                                    item.cart_key,
-                                                    e.target.value,
-                                                )
-                                            }
-                                            placeholder="Catatan (contoh: pedas)"
-                                            className="mt-2 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                                        />
-
-                                        <div className="mt-2 flex items-center gap-2 rounded-lg bg-emerald-50/70 p-1.5">
-                                            <span className="pl-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700">Diskon</span>
-                                            <div className="ml-auto flex items-center overflow-hidden rounded-md border border-emerald-200 bg-white">
-                                                {['fixed', 'percentage'].map((type) => (
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <p className="truncate text-sm font-medium text-slate-800">
+                                                        {item.name}
+                                                    </p>
                                                     <button
-                                                        key={type}
                                                         type="button"
-                                                        onClick={() => onItemDiscountChange(item.cart_key, type, '')}
-                                                        className={`h-7 px-2 text-[11px] font-bold transition ${item.discount_type === type ? 'bg-emerald-600 text-white' : 'text-emerald-700 hover:bg-emerald-50'}`}
+                                                        onClick={() =>
+                                                            onRemove(
+                                                                item.cart_key,
+                                                            )
+                                                        }
+                                                        className="shrink-0 text-slate-300 transition hover:text-rose-500"
                                                     >
-                                                        {type === 'fixed' ? 'Rp' : '%'}
+                                                        <i className="fi fi-rr-trash text-xs" />
                                                     </button>
-                                                ))}
-                                            </div>
-                                            {item.discount_type === 'fixed' ? (
-                                                <MoneyInput
-                                                    min="0"
-                                                    max={lineGross}
-                                                    value={item.discount_value}
-                                                    onValueChange={(value) => onItemDiscountChange(item.cart_key, item.discount_type, value)}
-                                                    placeholder="0"
-                                                    aria-label={`Diskon ${item.name}`}
-                                                    className="h-7 w-20 rounded-md border border-emerald-200 bg-white px-2 text-right text-xs font-semibold text-slate-700 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
-                                                />
-                                            ) : (
-                                                <input
-                                                    type="number"
-                                                    min="0"
-                                                    max="100"
-                                                    value={item.discount_value}
-                                                    onChange={(event) => onItemDiscountChange(item.cart_key, item.discount_type, event.target.value)}
-                                                    placeholder="0"
-                                                    aria-label={`Diskon ${item.name}`}
-                                                    className="h-7 w-20 rounded-md border border-emerald-200 bg-white px-2 text-right text-xs font-semibold text-slate-700 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
-                                                />
-                                            )}
-                                        </div>
+                                                </div>
+                                                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
+                                                    {item.has_multiple_prices && (
+                                                        <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-600">
+                                                            {
+                                                                item.price_option_name
+                                                            }
+                                                        </span>
+                                                    )}
+                                                    <span className="text-slate-400">
+                                                        {formatRupiah(
+                                                            item.price,
+                                                        )}
+                                                    </span>
+                                                </div>
 
-                                        <div className="mt-2 flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
                                                 <button
                                                     type="button"
+                                                    aria-expanded={openItemDetails.includes(
+                                                        item.cart_key,
+                                                    )}
+                                                    aria-controls={`cart-item-details-${item.cart_key}`}
                                                     onClick={() =>
-                                                        onDecrement(
+                                                        toggleItemDetails(
                                                             item.cart_key,
                                                         )
                                                     }
-                                                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 active:scale-95"
+                                                    className="mt-2 rounded-lg px-2 py-1 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:text-indigo-400 dark:hover:bg-indigo-950"
                                                 >
-                                                    <i className="fi fi-rr-minus text-[10px]" />
+                                                    {openItemDetails.includes(
+                                                        item.cart_key,
+                                                    )
+                                                        ? 'Tutup catatan & diskon'
+                                                        : 'Catatan & diskon'}
+                                                    <span className="sr-only">
+                                                        {' '}
+                                                        untuk {item.name}
+                                                    </span>
                                                 </button>
-                                                <QuantityInput
-                                                    item={item}
-                                                    maxQuantity={maxQuantity}
-                                                    onQuantityChange={
-                                                        onQuantityChange
-                                                    }
-                                                />
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        onIncrement(
+                                                <div
+                                                    id={`cart-item-details-${item.cart_key}`}
+                                                    hidden={
+                                                        !openItemDetails.includes(
                                                             item.cart_key,
                                                         )
                                                     }
-                                                    disabled={stockLimitReached}
-                                                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
                                                 >
-                                                    <i className="fi fi-rr-plus text-[10px]" />
-                                                </button>
-                                            </div>
-                                            <div className="text-right">
-                                                {itemDiscountAmount > 0 && <span className="block text-[10px] text-slate-400 line-through">{formatRupiah(lineGross)}</span>}
-                                                <span className="text-sm font-semibold text-slate-900">{formatRupiah(lineTotal)}</span>
+                                                    <input
+                                                        type="text"
+                                                        aria-label={`Catatan ${item.name}`}
+                                                        value={item.note}
+                                                        onChange={(e) =>
+                                                            onNoteChange(
+                                                                item.cart_key,
+                                                                e.target.value,
+                                                            )
+                                                        }
+                                                        placeholder="Catatan (contoh: pedas)"
+                                                        className="mt-2 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                                                    />
+
+                                                    <div className="mt-2 flex items-center gap-2 rounded-lg bg-emerald-50/70 p-1.5">
+                                                        <span className="pl-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                                                            Diskon
+                                                        </span>
+                                                        <div className="ml-auto flex items-center overflow-hidden rounded-md border border-emerald-200 bg-white">
+                                                            {[
+                                                                'fixed',
+                                                                'percentage',
+                                                            ].map((type) => (
+                                                                <button
+                                                                    key={type}
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        onItemDiscountChange(
+                                                                            item.cart_key,
+                                                                            type,
+                                                                            '',
+                                                                        )
+                                                                    }
+                                                                    className={`h-7 px-2 text-[11px] font-bold transition ${item.discount_type === type ? 'bg-emerald-600 text-white' : 'text-emerald-700 hover:bg-emerald-50'}`}
+                                                                >
+                                                                    {type ===
+                                                                    'fixed'
+                                                                        ? 'Rp'
+                                                                        : '%'}
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                        {item.discount_type ===
+                                                        'fixed' ? (
+                                                            <MoneyInput
+                                                                min="0"
+                                                                max={lineGross}
+                                                                value={
+                                                                    item.discount_value
+                                                                }
+                                                                onValueChange={(
+                                                                    value,
+                                                                ) =>
+                                                                    onItemDiscountChange(
+                                                                        item.cart_key,
+                                                                        item.discount_type,
+                                                                        value,
+                                                                    )
+                                                                }
+                                                                placeholder="Isi diskon"
+                                                                aria-label={`Diskon ${item.name}`}
+                                                                className="h-7 w-20 rounded-md border border-emerald-200 bg-white px-2 text-right text-xs font-semibold text-slate-700 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                                                            />
+                                                        ) : (
+                                                            <input
+                                                                type="number"
+                                                                min="0"
+                                                                max="100"
+                                                                value={
+                                                                    item.discount_value
+                                                                }
+                                                                onChange={(
+                                                                    event,
+                                                                ) =>
+                                                                    onItemDiscountChange(
+                                                                        item.cart_key,
+                                                                        item.discount_type,
+                                                                        event
+                                                                            .target
+                                                                            .value,
+                                                                    )
+                                                                }
+                                                                placeholder="Isi diskon"
+                                                                aria-label={`Diskon ${item.name}`}
+                                                                className="h-7 w-20 rounded-md border border-emerald-200 bg-white px-2 text-right text-xs font-semibold text-slate-700 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                                                            />
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                <div className="mt-2 flex items-center justify-between">
+                                                    <div className="flex items-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                onDecrement(
+                                                                    item.cart_key,
+                                                                )
+                                                            }
+                                                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 active:scale-95"
+                                                        >
+                                                            <i className="fi fi-rr-minus text-[10px]" />
+                                                        </button>
+                                                        <QuantityInput
+                                                            item={item}
+                                                            maxQuantity={
+                                                                maxQuantity
+                                                            }
+                                                            onQuantityChange={
+                                                                onQuantityChange
+                                                            }
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                onIncrement(
+                                                                    item.cart_key,
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                stockLimitReached
+                                                            }
+                                                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                                                        >
+                                                            <i className="fi fi-rr-plus text-[10px]" />
+                                                        </button>
+                                                    </div>
+                                                    <div className="text-right">
+                                                        {itemDiscountAmount >
+                                                            0 && (
+                                                            <span className="block text-[10px] text-slate-400 line-through">
+                                                                {formatRupiah(
+                                                                    lineGross,
+                                                                )}
+                                                            </span>
+                                                        )}
+                                                        <span className="text-sm font-semibold text-slate-900">
+                                                            {formatRupiah(
+                                                                lineTotal,
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-                            );
-                            })()
-                        ))}
+                                );
+                            })(),
+                        )}
                     </div>
                 )}
 
@@ -340,7 +479,9 @@ export default function CartPanel({
                     {paymentMethod === 'credit' && (
                         <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3">
                             <div>
-                                <label className="mb-1.5 block text-xs font-bold text-amber-900">Nama owner hutang</label>
+                                <label className="mb-1.5 block text-xs font-bold text-amber-900">
+                                    Nama owner hutang
+                                </label>
                                 <Select
                                     value={creditCustomerName}
                                     onChange={onCreditCustomerNameChange}
@@ -353,148 +494,213 @@ export default function CartPanel({
                                 />
                             </div>
                             <div>
-                                <label className="mb-1.5 block text-xs font-bold text-amber-900">Pembayaran awal</label>
+                                <label className="mb-1.5 block text-xs font-bold text-amber-900">
+                                    Pembayaran awal
+                                </label>
                                 <div className="mb-2 grid grid-cols-2 gap-2">
-                                    <button type="button" onClick={() => { setCreditPaymentChoice('full-credit'); onCreditInitialPaymentChange('0'); }} className={`rounded-lg border px-2 py-2 text-xs font-semibold ${creditPaymentChoice === 'full-credit' ? 'border-amber-500 bg-amber-500 text-white' : 'border-amber-200 bg-white text-amber-800'}`}>Hutang penuh</button>
-                                    <button type="button" onClick={() => { setCreditPaymentChoice('partial'); onCreditInitialPaymentChange(''); }} className={`rounded-lg border px-2 py-2 text-xs font-semibold ${creditPaymentChoice === 'partial' ? 'border-amber-500 bg-amber-500 text-white' : 'border-amber-200 bg-white text-amber-800'}`}>Bayar sebagian</button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setCreditPaymentChoice(
+                                                'full-credit',
+                                            );
+                                            onCreditInitialPaymentChange('0');
+                                        }}
+                                        className={`rounded-lg border px-2 py-2 text-xs font-semibold ${creditPaymentChoice === 'full-credit' ? 'border-amber-500 bg-amber-500 text-white' : 'border-amber-200 bg-white text-amber-800'}`}
+                                    >
+                                        Hutang penuh
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setCreditPaymentChoice('partial');
+                                            onCreditInitialPaymentChange('');
+                                        }}
+                                        className={`rounded-lg border px-2 py-2 text-xs font-semibold ${creditPaymentChoice === 'partial' ? 'border-amber-500 bg-amber-500 text-white' : 'border-amber-200 bg-white text-amber-800'}`}
+                                    >
+                                        Bayar sebagian
+                                    </button>
                                 </div>
-                                <MoneyInput min="0" max={total} value={creditInitialPayment} onValueChange={(value) => { setCreditPaymentChoice(Number(value) > 0 ? 'partial' : 'full-credit'); onCreditInitialPaymentChange(value); }} placeholder={creditPaymentChoice === 'partial' ? 'Masukkan nominal yang dibayar' : '0'} className="w-full rounded-lg border border-amber-200 bg-white px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100" />
-                                <p className="mt-1.5 text-[11px] text-amber-700">Sisa hutang: {formatRupiah(Math.max(total - Number(creditInitialPayment || 0), 0))}</p>
+                                <MoneyInput
+                                    min="0"
+                                    max={total}
+                                    value={creditInitialPayment}
+                                    onValueChange={(value) => {
+                                        setCreditPaymentChoice(
+                                            Number(value) > 0
+                                                ? 'partial'
+                                                : 'full-credit',
+                                        );
+                                        onCreditInitialPaymentChange(value);
+                                    }}
+                                    placeholder={
+                                        creditPaymentChoice === 'partial'
+                                            ? 'Masukkan nominal yang dibayar'
+                                            : 'Belum ada pembayaran'
+                                    }
+                                    className="w-full rounded-lg border border-amber-200 bg-white px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100"
+                                />
+                                <p className="mt-1.5 text-[11px] text-amber-700">
+                                    Sisa hutang:{' '}
+                                    {formatRupiah(
+                                        Math.max(
+                                            total -
+                                                Number(
+                                                    creditInitialPayment || 0,
+                                                ),
+                                            0,
+                                        ),
+                                    )}
+                                </p>
                             </div>
                         </div>
                     )}
 
-                    <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
-                        <div className="mb-2 flex items-center justify-between gap-3">
-                            <label
-                                htmlFor="transaction-discount"
-                                className="flex items-center gap-1.5 text-xs font-semibold text-slate-700"
-                            >
-                                <i className="fi fi-rr-badge-percent text-indigo-600" />
-                                Diskon transaksi
-                            </label>
-                            {discountAmount > 0 && (
-                                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                                    Hemat {formatRupiah(discountAmount)}
-                                </span>
-                            )}
-                        </div>
-                        <div className="flex gap-2">
-                            <div className="flex shrink-0 rounded-lg border border-slate-200 bg-white p-1">
-                                {[
-                                    { value: 'fixed', label: 'Rp' },
-                                    { value: 'percentage', label: '%' },
-                                ].map((option) => (
-                                    <button
-                                        key={option.value}
-                                        type="button"
-                                        onClick={() =>
-                                            onDiscountTypeChange(option.value)
-                                        }
-                                        className={`min-w-9 rounded-md px-2 py-1.5 text-xs font-bold transition ${
-                                            discountType === option.value
-                                                ? 'bg-indigo-600 text-white shadow-sm'
-                                                : 'text-slate-500 hover:bg-slate-100'
-                                        }`}
-                                    >
-                                        {option.label}
-                                    </button>
-                                ))}
-                            </div>
-                            <MoneyInput
-                                id="transaction-discount"
-                                min="0"
-                                max={
-                                    discountType === 'percentage'
-                                        ? 100
-                                        : subtotal
-                                }
-                                step="1"
-                                value={discountValue}
-                                onValueChange={onDiscountValueChange}
-                                placeholder={
-                                    discountType === 'percentage'
-                                        ? '0–100'
-                                        : 'Nominal diskon'
-                                }
-                                className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                            />
-                        </div>
-                        <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
-                            Pajak dan biaya layanan dihitung setelah diskon.
-                        </p>
-                    </div>
-
-                    <MoneyInput
-                        min="0"
-                        value={additionalFee}
-                        onValueChange={onAdditionalFeeChange}
-                        placeholder="Biaya tambahan"
-                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                    />
-                    <p className="-mt-1.5 text-xs text-slate-400">
-                        Contoh: biaya layanan, bungkus, atau ongkir lokal.
-                    </p>
-
-                    {paymentMethod === 'cash' && (
+                    {items.length > 0 && (
                         <>
+                            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                                <div className="mb-2 flex items-center justify-between gap-3">
+                                    <label
+                                        htmlFor="transaction-discount"
+                                        className="flex items-center gap-1.5 text-xs font-semibold text-slate-700"
+                                    >
+                                        <i className="fi fi-rr-badge-percent text-indigo-600" />
+                                        Diskon transaksi
+                                    </label>
+                                    {discountAmount > 0 && (
+                                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                                            Hemat {formatRupiah(discountAmount)}
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="flex gap-2">
+                                    <div className="flex shrink-0 rounded-lg border border-slate-200 bg-white p-1">
+                                        {[
+                                            { value: 'fixed', label: 'Rp' },
+                                            { value: 'percentage', label: '%' },
+                                        ].map((option) => (
+                                            <button
+                                                key={option.value}
+                                                type="button"
+                                                onClick={() =>
+                                                    onDiscountTypeChange(
+                                                        option.value,
+                                                    )
+                                                }
+                                                className={`min-w-9 rounded-md px-2 py-1.5 text-xs font-bold transition ${
+                                                    discountType ===
+                                                    option.value
+                                                        ? 'bg-indigo-600 text-white shadow-sm'
+                                                        : 'text-slate-500 hover:bg-slate-100'
+                                                }`}
+                                            >
+                                                {option.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <MoneyInput
+                                        id="transaction-discount"
+                                        min="0"
+                                        max={
+                                            discountType === 'percentage'
+                                                ? 100
+                                                : subtotal
+                                        }
+                                        step="1"
+                                        value={discountValue}
+                                        onValueChange={onDiscountValueChange}
+                                        placeholder={
+                                            discountType === 'percentage'
+                                                ? 'Isi persen diskon'
+                                                : 'Isi nominal diskon'
+                                        }
+                                        className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                                    />
+                                </div>
+                                <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+                                    Pajak dan biaya layanan dihitung setelah
+                                    diskon.
+                                </p>
+                            </div>
+
                             <MoneyInput
                                 min="0"
-                                value={amountReceived}
-                                onValueChange={onAmountReceivedChange}
-                                placeholder="Jumlah uang diterima"
+                                value={additionalFee}
+                                onValueChange={onAdditionalFeeChange}
+                                placeholder="Biaya tambahan"
                                 className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                             />
-                            <div className="flex flex-wrap gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        onAmountReceivedChange(String(total))
-                                    }
-                                    className={`rounded-full border px-3 py-1 text-xs font-medium transition active:scale-95 ${
-                                        receivedAmount === total
-                                            ? 'border-indigo-600 bg-indigo-600 text-white'
-                                            : 'border-indigo-200 text-indigo-600 hover:bg-indigo-50'
-                                    }`}
-                                >
-                                    Uang pas: {formatRupiah(total)}
-                                </button>
-                                {roundedTo5k !== total && (
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            onAmountReceivedChange(
-                                                String(roundedTo5k),
-                                            )
-                                        }
-                                        className={`rounded-full border px-3 py-1 text-xs font-medium transition active:scale-95 ${
-                                            receivedAmount === roundedTo5k
-                                                ? 'border-indigo-600 bg-indigo-600 text-white'
-                                                : 'border-slate-200 text-slate-500 hover:bg-slate-50'
-                                        }`}
-                                    >
-                                        Bulat 5rb: {formatRupiah(roundedTo5k)}
-                                    </button>
-                                )}
-                            </div>
+                            <p className="-mt-1.5 text-xs text-slate-400">
+                                Contoh: biaya layanan, bungkus, atau ongkir
+                                lokal.
+                            </p>
 
-                            {receivedAmount !== null && (
-                                <div
-                                    className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${
-                                        changeAmount < 0
-                                            ? 'bg-rose-50 text-rose-600'
-                                            : 'bg-emerald-50 text-emerald-700'
-                                    }`}
-                                >
-                                    <span>
-                                        {changeAmount < 0
-                                            ? 'Kurang bayar'
-                                            : 'Kembalian'}
-                                    </span>
-                                    <span>
-                                        {formatRupiah(Math.abs(changeAmount))}
-                                    </span>
-                                </div>
+                            {paymentMethod === 'cash' && (
+                                <>
+                                    <MoneyInput
+                                        min="0"
+                                        value={amountReceived}
+                                        onValueChange={onAmountReceivedChange}
+                                        placeholder="Jumlah uang diterima"
+                                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                                    />
+                                    <div className="flex flex-wrap gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                onAmountReceivedChange(
+                                                    String(total),
+                                                )
+                                            }
+                                            className={`rounded-full border px-3 py-1 text-xs font-medium transition active:scale-95 ${
+                                                receivedAmount === total
+                                                    ? 'border-indigo-600 bg-indigo-600 text-white'
+                                                    : 'border-indigo-200 text-indigo-600 hover:bg-indigo-50'
+                                            }`}
+                                        >
+                                            Uang pas
+                                        </button>
+                                        {quickCashAmounts.map((amount) => (
+                                            <button
+                                                key={amount}
+                                                type="button"
+                                                onClick={() =>
+                                                    onAmountReceivedChange(
+                                                        String(amount),
+                                                    )
+                                                }
+                                                className={`rounded-full border px-3 py-1 text-xs font-medium transition active:scale-95 ${
+                                                    receivedAmount === amount
+                                                        ? 'border-indigo-600 bg-indigo-600 text-white'
+                                                        : 'border-slate-200 text-slate-500 hover:bg-slate-50'
+                                                }`}
+                                            >
+                                                Rp {amount / 1000}rb
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {receivedAmount !== null && (
+                                        <div
+                                            className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${
+                                                changeAmount < 0
+                                                    ? 'bg-rose-50 text-rose-600'
+                                                    : 'bg-emerald-50 text-emerald-700'
+                                            }`}
+                                        >
+                                            <span>
+                                                {changeAmount < 0
+                                                    ? 'Kurang bayar'
+                                                    : 'Kembalian'}
+                                            </span>
+                                            <span>
+                                                {formatRupiah(
+                                                    Math.abs(changeAmount),
+                                                )}
+                                            </span>
+                                        </div>
+                                    )}
+                                </>
                             )}
                         </>
                     )}
@@ -528,10 +734,12 @@ export default function CartPanel({
                                 <span>{formatRupiah(serviceChargeAmount)}</span>
                             </div>
                         )}
-                        <div className="flex items-center justify-between text-slate-500">
-                            <span>Biaya tambahan</span>
-                            <span>{formatRupiah(additionalFee)}</span>
-                        </div>
+                        {items.length > 0 && (
+                            <div className="flex items-center justify-between text-slate-500">
+                                <span>Biaya tambahan</span>
+                                <span>{formatRupiah(additionalFee)}</span>
+                            </div>
+                        )}
                         <div className="flex items-center justify-between border-t border-slate-100 pt-1.5 text-base font-bold text-slate-900">
                             <span>Total</span>
                             <span>{formatRupiah(total)}</span>
@@ -540,11 +748,21 @@ export default function CartPanel({
                 </div>
             </div>
 
+            {!canCreate && (
+                <p className="mt-4 text-center text-sm font-medium text-rose-600">
+                    Anda tidak punya izin menyimpan transaksi.
+                </p>
+            )}
+            {canCreate && requiresOpenShift && (
+                <p className="mt-4 text-center text-sm font-medium text-amber-700">
+                    Mulai sesi kasir sebelum menerima pembayaran.
+                </p>
+            )}
             <div className="mt-4 flex shrink-0 gap-3 border-t border-slate-100 px-1 pt-4">
                 <button
                     type="button"
                     onClick={onHold}
-                    disabled={items.length === 0 || processing}
+                    disabled={!canCreate || items.length === 0 || processing}
                     className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     <i className="fi fi-rr-clock" />
@@ -554,6 +772,8 @@ export default function CartPanel({
                     type="button"
                     onClick={onPay}
                     disabled={
+                        !canCreate ||
+                        requiresOpenShift ||
                         items.length === 0 ||
                         processing ||
                         (paymentMethod === 'cash' &&

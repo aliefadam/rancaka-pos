@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 1, Belum 28)
+- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 6, Belum 23)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -29,9 +29,9 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 | Prioritas | Selesai | Perlu diuji | Belum | Total |
 |---|---|---|---|---|
 | Tinggi | 15 | 1 | 0 | 16 |
-| Sedang | 6 | 0 | 17 | 23 |
-| Rendah | 0 | 0 | 11 | 11 |
-| **Total** | 21 | 1 | 28 | 50 |
+| Sedang | 6 | 2 | 15 | 23 |
+| Rendah | 0 | 3 | 8 | 11 |
+| **Total** | 21 | 6 | 23 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -248,17 +248,19 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### KSR-02 — Keranjang kosong tetap ringkas
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Sedang
 - Kriteria diterima: Diskon, biaya tambahan, uang diterima disembunyikan saat keranjang kosong; catatan & diskon per item tertutup sampai diklik
 - Catatan: Gbr. 8
+- Implementasi: Kolom pembayaran tambahan disembunyikan saat keranjang kosong dan catatan/diskon tiap barang dibuka lewat tombol. `resources/js/Pages/Tenant/Pos/CartPanel.jsx`; tes `tests/Browser/cashier-ux.spec.js`.
 
 #### KSR-03 — Label "Harga utama" hanya bila ada pilihan harga
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Rendah
 - Kriteria diterima: Produk dengan satu harga tidak menampilkan label
 - Catatan: Gbr. 8
+- Implementasi: `Pos/Index.jsx` dan `Pos/CartPanel.jsx` menampilkan label pilihan di keranjang hanya untuk produk dengan lebih dari satu harga, termasuk saat memulihkan draf atau transaksi tertahan. Tes `tests/Browser/cashier-ux.spec.js`.
 
 #### KSR-04 — Kartu produk mudah dibedakan
 
@@ -269,23 +271,26 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### KSR-05 — Jasa tidak menampilkan stok
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Rendah
 - Kriteria diterima: Grooming tidak tampil "95 tersedia"; pop-up tidak menulis "Stok tetap berasal dari produk yang sama"
 - Catatan: Gbr. 9
+- Implementasi: Kartu jasa tanpa pelacakan stok tidak menampilkan jumlah tersedia; keterangan stok di pilihan harga hanya tampil untuk produk yang stoknya dilacak. `Pos/Index.jsx`; tes `PosProductPresentationTest.php` dan `cashier-ux.spec.js`.
 
 #### KSR-06 — Tombol uang cepat
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Rendah
 - Kriteria diterima: Ada tombol Uang pas, Rp 50rb, Rp 100rb di pembayaran
+- Implementasi: Pembayaran tunai menyediakan Uang pas, Rp 50rb, dan Rp 100rb; nominal di bawah total disembunyikan. `Pos/CartPanel.jsx`; tes `tests/Browser/cashier-ux.spec.js`.
 
 #### KSR-07 — Sesi kasir opsional
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Sedang
 - Kriteria diterima: Pengaturan untuk berjualan tanpa membuka sesi kasir
 - Catatan: PRD_UX_SIMPLIFICATION.md poin 3.5 menyatakan sudah diimplementasikan (commit 321eff3), tapi review ulang tidak menemukannya. Cek dulu: mungkin fiturnya ada tetapi tersembunyi atau belum dirilis
+- Implementasi: Transaksi tanpa sesi dan tombol Mulai sesi sudah tersedia sejak `321eff3`, tetapi belum ada pilihan di Pengaturan. Sekarang pengaturan sesi wajib/opsional tersedia dengan bawaan opsional dan checkout tanpa sesi ditolak hanya bila sesi diwajibkan. `Settings/Edit.jsx`, `SettingsController.php`, `PosController.php`, migrasi `2026_12_02_000000_add_require_cashier_shift_to_tenants_table.php`; tes `OptionalCashierSessionTest.php`.
 
 #### TRX-01 — Riwayat Transaksi ringkas
 
@@ -408,6 +413,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 - Kriteria diterima: Izin tersedia di Akses Karyawan; istilah "Void" diganti "Batalkan"
 - Catatan: Review menilai Sedang; dinaikkan karena menghambat akun kasir
 - Implementasi: Tambah empat izin kasir dan bon beserta contoh akses, pembatasan route/menu/pembayaran, pengalihan masuk ke halaman yang diizinkan, migrasi izin role lama, dan teks pembatalan. File utama: `PermissionCatalog.php`, `routes/web.php`, `RoleFormModal.jsx`, `AdminLayout.jsx`, `CreditSales/Show.jsx`, dan migrasi `2026_12_02_010000_add_cashier_permissions_to_existing_roles.php`. Tes: `PosCreditPermissionTest.php`, `RestrictedCashierAccessTest.php`, dan `cashier-permissions.spec.js`.
+- Implementasi lanjutan: Tombol Tahan/Bayar dinonaktifkan untuk akses kasir hanya-lihat dengan keterangan izin; tombol Ke Dashboard pada halaman 403 memakai `PermissionCatalog::firstAccessibleRoute()`. Tes `PosCreditPermissionTest.php` dan `cashier-ux.spec.js`.
 
 ## 7. Belum Diuji (QA)
 
@@ -432,3 +438,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | BLJ-01 diperbaiki agar tanggal murni tidak bergeser karena UTC; sisa placeholder BHS-06 diperbaiki. Keduanya Perlu diuji. Filter tanggal dan pilihan Enter pada pencarian Belanja stok turut dirapikan. |
 | 2 Des 2026 | BLJ-01, BLJ-02, BLJ-03, BHS-06 dicek manual di aplikasi: status Selesai. Catatan kecil: label "Jatuh tempo mulai" belum diseragamkan menjadi "dari"; diskon per item di keranjang Kasir masih ber-placeholder "0". |
 | 2 Des 2026 | AKS-02 diimplementasikan: empat izin kasir dan penjualan bon, migrasi role lama, pembatasan akses, contoh akses, serta istilah pembatalan. Status Perlu diuji. Tes terkait 50 lulus, tes browser 1 lulus, build dan Pint lulus; suite penuh tetap 15 gagal + 3 error pada Auth, Profile, Example. Migrasi lokal batch 22 berhasil; database lokal belum memiliki role karyawan. |
+| 2 Des 2026 | KSR-02, KSR-03, KSR-05, KSR-06, dan KSR-07 diimplementasikan, termasuk pengaturan sesi wajib/opsional serta penjelasan izin kasir hanya-lihat. Status Perlu diuji. Tes fitur 25 lulus; suite penuh tetap 15 gagal + 3 error pada Auth, Profile, Example. |
