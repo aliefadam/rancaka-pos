@@ -2,6 +2,7 @@ import Breadcrumb from '@/Components/Breadcrumb';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 import Pagination from '@/Components/Pagination';
 import Select from '@/Components/Select';
+import TemporaryPasswordModal from '@/Components/TemporaryPasswordModal';
 import { useToast } from '@/Contexts/ToastContext';
 import AdminLayout from '@/Layouts/AdminLayout';
 import TenantFormModal from '@/Pages/Admin/Tenants/TenantFormModal';
@@ -96,6 +97,7 @@ export default function Index({ tenants, filters }) {
     const [impersonating, setImpersonating] = useState(false);
     const [resetPasswordTarget, setResetPasswordTarget] = useState(null);
     const [resettingPassword, setResettingPassword] = useState(false);
+    const [temporaryPassword, setTemporaryPassword] = useState(null);
     const [subscriptionTarget, setSubscriptionTarget] = useState(null);
     const isFirstRun = useRef(true);
 
@@ -185,21 +187,23 @@ export default function Index({ tenants, filters }) {
         );
     };
 
-    const confirmResetPassword = () => {
-        if (!resetPasswordTarget) return;
+    const confirmResetPassword = async () => {
+        if (!resetPasswordTarget || resettingPassword) return;
 
         setResettingPassword(true);
-        router.patch(
-            route('admin.tenants.reset-password', resetPasswordTarget.id),
-            {},
-            {
-                preserveScroll: true,
-                onFinish: () => {
-                    setResettingPassword(false);
-                    setResetPasswordTarget(null);
-                },
-            },
-        );
+        try {
+            const { data } = await window.axios.patch(
+                route('admin.tenants.reset-password', resetPasswordTarget.id),
+                {},
+                { headers: { Accept: 'application/json' } },
+            );
+            setTemporaryPassword(data);
+            setResetPasswordTarget(null);
+        } catch (error) {
+            toast.error(error.response?.data?.message ?? 'Gagal mereset password. Silakan coba lagi.');
+        } finally {
+            setResettingPassword(false);
+        }
     };
 
     return (
@@ -611,11 +615,20 @@ export default function Index({ tenants, filters }) {
                 title="Reset Password Pemilik"
                 message={
                     resetPasswordTarget &&
-                    `Password owner tenant "${resetPasswordTarget.name}" akan diubah menjadi 123123123.`
+                    `Password pemilik toko “${resetPasswordTarget.name}” akan diganti dengan password sementara acak. Pemilik harus membuat password baru saat masuk.`
                 }
                 confirmText="Ya, Reset"
                 variant="primary"
                 icon="fi-rr-key"
+            />
+
+            <TemporaryPasswordModal
+                show={Boolean(temporaryPassword)}
+                onClose={() => setTemporaryPassword(null)}
+                password={temporaryPassword?.password}
+                username={temporaryPassword?.username}
+                phone={temporaryPassword?.phone}
+                storeName={temporaryPassword?.store_name}
             />
 
             <ConfirmDialog

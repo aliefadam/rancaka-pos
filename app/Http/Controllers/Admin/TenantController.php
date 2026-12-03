@@ -9,8 +9,10 @@ use App\Models\Transaction;
 use App\Models\TransactionItem;
 use App\Models\User;
 use App\Services\SubscriptionLifecycleService;
+use App\Services\TemporaryPasswordService;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -201,19 +203,24 @@ class TenantController extends Controller
         return redirect()->route('admin.tenants.index')->with('success', 'Tenant berhasil diperbarui.');
     }
 
-    public function resetPassword(Tenant $tenant): RedirectResponse
+    public function resetPassword(Request $request, Tenant $tenant, TemporaryPasswordService $passwords): JsonResponse
     {
         $owner = $tenant->owner()->first();
 
         if (! $owner) {
-            return back()->with('error', 'Password tidak dapat direset karena tenant belum memiliki akun owner.');
+            return response()->json([
+                'message' => 'Password tidak dapat direset karena toko belum memiliki akun pemilik.',
+            ], 422)->header('Cache-Control', 'no-store');
         }
 
-        $owner->update([
-            'password' => Hash::make('123123123'),
-        ]);
+        $password = $passwords->reset($owner, $request->user());
 
-        return back()->with('success', "Password owner tenant {$tenant->name} berhasil direset menjadi 123123123.");
+        return response()->json([
+            'password' => $password,
+            'username' => $owner->username,
+            'phone' => $tenant->phone,
+            'store_name' => $tenant->name,
+        ])->header('Cache-Control', 'no-store');
     }
 
     public function updateSubscription(Request $request, Tenant $tenant): RedirectResponse

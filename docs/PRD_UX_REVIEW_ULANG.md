@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 54 (Selesai 50, Perlu diuji 1, Belum 3)
+- Jumlah kebutuhan: 54 (Selesai 50, Perlu diuji 2, Belum 2)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -28,10 +28,10 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 
 | Prioritas | Selesai | Perlu diuji | Belum | Total |
 |---|---|---|---|---|
-| Tinggi | 16 | 1 | 3 | 20 |
+| Tinggi | 16 | 2 | 2 | 20 |
 | Sedang | 23 | 0 | 0 | 23 |
 | Rendah | 11 | 0 | 0 | 11 |
-| **Total** | 50 | 1 | 3 | 54 |
+| **Total** | 50 | 2 | 2 | 54 |
 
 ## 5. Urutan Pengerjaan
 
@@ -450,9 +450,11 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### AKN-02 — Reset password oleh superadmin aman
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Tinggi
 - Kriteria diterima: Reset terkonfirmasi menghasilkan password sementara acak yang mudah dibaca, bukan password bawaan bersama; wajib diganti setelah masuk. Password ditampilkan sekali dengan salin dan WhatsApp ke nomor toko berisi username serta password sementara. Tidak disimpan atau dicatat dalam bentuk polos; audit yang tersedia mencatat pelaku, waktu, dan toko tanpa password.
+
+- Implementasi: `TenantController.php`, `TemporaryPasswordService.php`, dan `TemporaryPasswordModal.jsx` menambahkan konfirmasi, password acak yang ditampilkan sekali, salin dan WhatsApp, serta audit tanpa password. Tes: `AdminTenantPasswordResetTest.php`.
 
 #### AKN-03 — Owner reset karyawan
 
@@ -481,6 +483,7 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | Tanggal | Perubahan |
 |---|---|
 | 3 Des 2026 | AKN-01 diimplementasikan, status Perlu diuji. Tes fokus 8 lulus (108 asersi); build dan Pint lulus. Migrasi boolean lokal berhasil. Suite penuh diperiksa pada integrasi perubahan keamanan akun. |
+| 3 Des 2026 | AKN-02 diimplementasikan: reset superadmin memakai password sementara acak yang ditampilkan sekali, salin dan WhatsApp, serta audit tanpa password polos. Status Perlu diuji. |
 | 28 Okt 2026 | Review UX awal. |
 | 1 Des 2026 | Review ulang: 10 item terverifikasi selesai. Perbaikan di kode untuk BLJ-01, PRD-02, PRD-03, PRD-04, BHS-06, BHS-07, LAP-01 (commit 0928f32, status Perlu diuji). PRD ini dibuat. |
 | 2 Des 2026 | BYA-01 dan BYA-02 diimplementasikan, status Perlu diuji. Tes Biaya dan build lulus; suite penuh masih gagal pada Auth, Profile, dan Example. |
