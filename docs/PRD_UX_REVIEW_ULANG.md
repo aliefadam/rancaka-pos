@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 49, Perlu diuji 1, Belum 0)
+- Jumlah kebutuhan: 50 (Selesai 50, Perlu diuji 0, Belum 0)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -30,8 +30,8 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 |---|---|---|---|---|
 | Tinggi | 16 | 0 | 0 | 16 |
 | Sedang | 23 | 0 | 0 | 23 |
-| Rendah | 10 | 1 | 0 | 11 |
-| **Total** | 49 | 1 | 0 | 50 |
+| Rendah | 11 | 0 | 0 | 11 |
+| **Total** | 50 | 0 | 0 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -361,7 +361,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BLJ-04 — Draf belanja stok tidak hilang diam-diam
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Rendah
 - Kriteria diterima: Ada peringatan sebelum pindah tab bila form belum disimpan
 - Implementasi: Purchases/Create.jsx memperingatkan saat isian belum disimpan sebelum navigasi Inertia atau menutup/memuat ulang tab. Pengiriman form tidak memicu peringatan; setelah tersimpan atau saat form belum berubah, peringatan tidak muncul. Diuji di purchase-draft-guard.test.mjs.
@@ -489,3 +489,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 3 Des 2026 | BRD-03 diperbaiki: pengingat sesi lama berlaku untuk sesi wajib maupun opsional, tetap dibatasi per toko dan izin laporan sesi. Catatan rilis 1.3.0 disesuaikan. Status tetap Perlu diuji. |
 | 3 Des 2026 | BHS-02: istilah Tenant pada Versi Aplikasi diganti Toko; audit ulang Profile, Langganan, Cabang, dan komponen bersama tidak menemukan sisa pada teks tampilan. Tes bahasa diperluas ke halaman bersama Versi Aplikasi dan Akun. Status tetap Perlu diuji; versi tidak diubah. |
 | 3 Des 2026 | Dicek manual di aplikasi dan disetujui pemilik proyek: NAV-03, NAV-04, NAV-05, NAV-06, NAV-07, BHS-02, BHS-03, BHS-04, BHS-05, BHS-08, BRD-02, BRD-03, PRD-05, PRD-06, STK-02, BBK-01, KSR-02, KSR-03, KSR-04, KSR-05, KSR-06, KSR-07, TRX-02, PJB-01, LAP-02, LAP-03, LAP-04, AKS-02 menjadi Selesai. BLJ-04 tetap Perlu diuji (dialog konfirmasi draf belum dicek manual). |
+| 3 Des 2026 | BLJ-04 dicek manual: form kosong pindah halaman tanpa peringatan; form terisi memunculkan dialog "Belanja stok belum disimpan", "Tetap mengisi" mempertahankan isian, "Tinggalkan halaman" berpindah. Status Selesai. Seluruh 50 kebutuhan selesai. |
