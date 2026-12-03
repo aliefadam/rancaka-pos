@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 54 (Selesai 50, Perlu diuji 3, Belum 1)
+- Jumlah kebutuhan: 54 (Selesai 50, Perlu diuji 4, Belum 0)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -28,10 +28,10 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 
 | Prioritas | Selesai | Perlu diuji | Belum | Total |
 |---|---|---|---|---|
-| Tinggi | 16 | 3 | 1 | 20 |
+| Tinggi | 16 | 4 | 0 | 20 |
 | Sedang | 23 | 0 | 0 | 23 |
 | Rendah | 11 | 0 | 0 | 11 |
-| **Total** | 50 | 3 | 1 | 54 |
+| **Total** | 50 | 4 | 0 | 54 |
 
 ## 5. Urutan Pengerjaan
 
@@ -466,9 +466,11 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### AKN-04 — Lupa password untuk owner lewat email
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Tinggi
 - Kriteria diterima: Login menaut ke formulir email/username dengan pesan netral untuk semua akun. Password Broker Laravel memakai token 60 menit dan pembatasan permintaan; hanya owner dengan email. Email Indonesia menyebut nama toko; halaman reset memvalidasi password dan konfirmasi. Ada petunjuk karyawan meminta reset ke pemilik, tautan WhatsApp bantuan dari konfigurasi, dan saran Masuk dengan Google. Jangan mengubah MAIL_* lokal; dokumentasikan kebutuhan SMTP produksi.
+
+- Implementasi: `PasswordRecoveryController.php`, `OwnerResetPasswordNotification.php`, dan halaman `Auth/ForgotPassword.jsx` serta `Auth/ResetPassword.jsx` menambahkan pemulihan khusus pemilik lewat email, token sekali pakai 60 menit, batas permintaan, dan bantuan Google/WhatsApp. Tes: `OwnerPasswordRecoveryTest.php`. Produksi memerlukan `APP_URL` HTTPS, SMTP aktif, dan `RANCAKA_SUPPORT_WHATSAPP`.
 
 ## 7. Belum Diuji (QA)
 
@@ -487,6 +489,7 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 3 Des 2026 | AKN-03 diimplementasikan: pemilik mereset karyawan toko sendiri, password manual juga wajib diganti, dan akses lintas toko ditolak. Status Perlu diuji. |
 | 3 Des 2026 | AKN-01 diimplementasikan, status Perlu diuji. Tes fokus 8 lulus (108 asersi); build dan Pint lulus. Migrasi boolean lokal berhasil. Suite penuh diperiksa pada integrasi perubahan keamanan akun. |
 | 3 Des 2026 | AKN-02 diimplementasikan: reset superadmin memakai password sementara acak yang ditampilkan sekali, salin dan WhatsApp, serta audit tanpa password polos. Status Perlu diuji. |
+| 3 Des 2026 | AKN-04 diimplementasikan: pemulihan pemilik lewat email, token 60 menit dan pembatasan permintaan. Status Perlu diuji. Suite penuh 289 lulus; build, Pint, dan kedua migrasi lokal berhasil. |
 | 28 Okt 2026 | Review UX awal. |
 | 1 Des 2026 | Review ulang: 10 item terverifikasi selesai. Perbaikan di kode untuk BLJ-01, PRD-02, PRD-03, PRD-04, BHS-06, BHS-07, LAP-01 (commit 0928f32, status Perlu diuji). PRD ini dibuat. |
 | 2 Des 2026 | BYA-01 dan BYA-02 diimplementasikan, status Perlu diuji. Tes Biaya dan build lulus; suite penuh masih gagal pada Auth, Profile, dan Example. |

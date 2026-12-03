@@ -169,6 +169,7 @@ export default function Login({ status, googleAuthEnabled }) {
                                 )}
                             </div>
 
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                             <label className="flex select-none items-center gap-2">
                                 <input
                                     type="checkbox"
@@ -183,6 +184,8 @@ export default function Login({ status, googleAuthEnabled }) {
                                     Ingat saya
                                 </span>
                             </label>
+                            <Link href={route('password.request')} className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400">Lupa password?</Link>
+                            </div>
 
                             <button
                                 type="submit"
