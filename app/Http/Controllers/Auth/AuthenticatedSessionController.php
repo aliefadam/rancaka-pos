@@ -35,6 +35,10 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $user = $request->user();
+        if ($user->must_change_password) {
+            return redirect()->route('password.new');
+        }
+
         $defaultRoute = match (true) {
             $user->role === UserRole::Superadmin => 'admin.dashboard',
             $user->role === UserRole::Developer => 'admin.development-tickets.index',

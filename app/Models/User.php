@@ -32,6 +32,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => UserRole::class,
             'email_verified_at' => 'datetime',
+            'must_change_password' => 'boolean',
         ];
     }
 

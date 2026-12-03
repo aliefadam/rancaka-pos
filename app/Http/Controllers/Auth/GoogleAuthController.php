@@ -105,6 +105,10 @@ class GoogleAuthController extends Controller
         Auth::login($user, true);
         request()->session()->regenerate();
 
+        if ($user->must_change_password) {
+            return redirect()->route('password.new');
+        }
+
         $route = match (true) {
             $user->isSuperadmin() => 'admin.dashboard',
             $user->isDeveloper() => 'admin.development-tickets.index',
