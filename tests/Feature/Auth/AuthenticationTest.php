@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Enums\UserRole;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -33,6 +34,22 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('admin.dashboard'));
     }
 
+    public function test_owner_login_redirects_to_the_tenant_dashboard(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $owner = User::factory()->create([
+            'tenant_id' => $tenant->id,
+            'role' => UserRole::Owner,
+        ]);
+
+        $this->post('/login', [
+            'username' => $owner->username,
+            'password' => 'password',
+        ])->assertRedirect(route('tenant.dashboard'));
+
+        $this->assertAuthenticatedAs($owner);
+    }
+
     public function test_login_ignores_a_stale_intended_url_that_has_no_route(): void
     {
         $user = User::factory()->create([
@@ -56,7 +73,7 @@ class AuthenticationTest extends TestCase
         $this->post('/login', [
             'username' => $user->username,
             'password' => 'wrong-password',
-        ]);
+        ])->assertSessionHasErrors('username');
 
         $this->assertGuest();
     }
