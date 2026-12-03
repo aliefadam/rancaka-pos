@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 50, Perlu diuji 0, Belum 0)
+- Jumlah kebutuhan: 54 (Selesai 50, Perlu diuji 0, Belum 4)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -28,10 +28,10 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 
 | Prioritas | Selesai | Perlu diuji | Belum | Total |
 |---|---|---|---|---|
-| Tinggi | 16 | 0 | 0 | 16 |
+| Tinggi | 16 | 0 | 4 | 20 |
 | Sedang | 23 | 0 | 0 | 23 |
 | Rendah | 11 | 0 | 0 | 11 |
-| **Total** | 50 | 0 | 0 | 50 |
+| **Total** | 50 | 0 | 4 | 54 |
 
 ## 5. Urutan Pengerjaan
 
@@ -438,6 +438,32 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 - Catatan: Review menilai Sedang; dinaikkan karena menghambat akun kasir
 - Implementasi: Tambah empat izin kasir dan bon beserta contoh akses, pembatasan route/menu/pembayaran, pengalihan masuk ke halaman yang diizinkan, migrasi izin role lama, dan teks pembatalan. File utama: `PermissionCatalog.php`, `routes/web.php`, `RoleFormModal.jsx`, `AdminLayout.jsx`, `CreditSales/Show.jsx`, dan migrasi `2026_12_02_010000_add_cashier_permissions_to_existing_roles.php`. Tes: `PosCreditPermissionTest.php`, `RestrictedCashierAccessTest.php`, dan `cashier-permissions.spec.js`.
 - Implementasi lanjutan: Tombol Tahan/Bayar dinonaktifkan untuk akses kasir hanya-lihat dengan keterangan izin; tombol Ke Dashboard pada halaman 403 memakai `PermissionCatalog::firstAccessibleRoute()`. Tes `PosCreditPermissionTest.php` dan `cashier-ux.spec.js`.
+
+### Akun & Keamanan
+
+#### AKN-01 — Password sementara wajib diganti
+
+- Status: **Belum**
+- Prioritas: Tinggi
+- Kriteria diterima: Kolom `users.must_change_password` boolean bawaan false. Pengguna bertanda ini hanya bisa membuka Buat password baru dan keluar sampai mengganti password minimal 8 karakter dengan konfirmasi, berbeda dari password sementara. Setelah berhasil, flag dilepas dan pengguna menuju halaman sesuai peran.
+
+#### AKN-02 — Reset password oleh superadmin aman
+
+- Status: **Belum**
+- Prioritas: Tinggi
+- Kriteria diterima: Reset terkonfirmasi menghasilkan password sementara acak yang mudah dibaca, bukan password bawaan bersama; wajib diganti setelah masuk. Password ditampilkan sekali dengan salin dan WhatsApp ke nomor toko berisi username serta password sementara. Tidak disimpan atau dicatat dalam bentuk polos; audit yang tersedia mencatat pelaku, waktu, dan toko tanpa password.
+
+#### AKN-03 — Owner reset karyawan
+
+- Status: **Belum**
+- Prioritas: Tinggi
+- Kriteria diterima: Tombol Reset password untuk pemilik atau pengguna berizin pengelolaan karyawan; hanya karyawan toko sendiri, tidak boleh mereset owner atau diri sendiri. Password acak ditampilkan sekali dengan salin dan WhatsApp bila nomor tersedia; wajib diganti. Password manual saat edit juga mewajibkan penggantian.
+
+#### AKN-04 — Lupa password untuk owner lewat email
+
+- Status: **Belum**
+- Prioritas: Tinggi
+- Kriteria diterima: Login menaut ke formulir email/username dengan pesan netral untuk semua akun. Password Broker Laravel memakai token 60 menit dan pembatasan permintaan; hanya owner dengan email. Email Indonesia menyebut nama toko; halaman reset memvalidasi password dan konfirmasi. Ada petunjuk karyawan meminta reset ke pemilik, tautan WhatsApp bantuan dari konfigurasi, dan saran Masuk dengan Google. Jangan mengubah MAIL_* lokal; dokumentasikan kebutuhan SMTP produksi.
 
 ## 7. Belum Diuji (QA)
 
