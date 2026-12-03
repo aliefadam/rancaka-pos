@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 50 (Selesai 21, Perlu diuji 29, Belum 0)
+- Jumlah kebutuhan: 50 (Selesai 49, Perlu diuji 1, Belum 0)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -28,10 +28,10 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 
 | Prioritas | Selesai | Perlu diuji | Belum | Total |
 |---|---|---|---|---|
-| Tinggi | 15 | 1 | 0 | 16 |
-| Sedang | 6 | 17 | 0 | 23 |
-| Rendah | 0 | 11 | 0 | 11 |
-| **Total** | 21 | 29 | 0 | 50 |
+| Tinggi | 16 | 0 | 0 | 16 |
+| Sedang | 23 | 0 | 0 | 23 |
+| Rendah | 10 | 1 | 0 | 11 |
+| **Total** | 49 | 1 | 0 | 50 |
 
 ## 5. Urutan Pengerjaan
 
@@ -61,7 +61,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### NAV-03 — Breadcrumb sesuai menu baru
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Rendah
 - Kriteria diterima: Riwayat transaksi & Sesi kasir: "Kasir > ..."; Penjualan bon, Belanja stok, Biaya, Hutang: "Belanja & Biaya > ..."; Karyawan: "Pengaturan > ..."
 - Catatan: Gbr. 1, 10, 11
@@ -69,7 +69,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### NAV-04 — Tab "Laporan penjualan" punya halaman sendiri
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Isi dan judul berbeda dari Laporan Untung-Rugi
 - Catatan: Gbr. 18
@@ -77,14 +77,14 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### NAV-05 — Bahan baku tidak muncul dua kali
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Rendah
 - Kriteria diterima: Hanya ada di satu tempat (tab utama atau sub-tab Stok)
 - Implementasi: Menu Produk & Stok kini memiliki satu entri Bahan baku dengan tab Data bahan dan Stok bahan; menu Stok khusus produk. Kedua URL lama dan izin terpisah tetap berlaku, termasuk tautan Perlu Perhatian dari Beranda. Diuji di PermissionViewAccessTest.php dan raw-material-navigation.test.mjs.
 
 #### NAV-06 — Pindah stok disembunyikan bila toko belum punya cabang
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Menu tidak tampil untuk toko satu cabang; judul berbahasa Indonesia (bukan "INTER-BRANCH LOGISTICS")
 - Catatan: Gbr. 22
@@ -92,7 +92,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### NAV-07 — Tombol Refresh dihapus dari halaman
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Rendah
 - Kriteria diterima: Data diperbarui otomatis; tidak ada tombol Refresh di halaman biasa
 - Implementasi: Tombol Refresh manual dihapus dari delapan halaman biasa. useRefreshOnFocus memuat ulang data ringan saat jendela kembali fokus tanpa mengganggu navigasi, isian aktif, atau modal/form terbuka; sinkronisasi printer tidak diubah. Diuji di refresh-on-focus.test.mjs.
@@ -108,7 +108,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BHS-02 — Hapus sisa bahasa Inggris
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Rendah
 - Kriteria diterima: Tidak ada lagi "Breakdown", "aging", "Export Ringkasan", "Valuasi stok", "tenant", "Outstanding", "Void"
 - Catatan: Outstanding & Void juga di PJB-01 dan AKS-02
@@ -116,7 +116,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BHS-03 — Contoh isian sesuai jenis usaha
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Petshop tidak melihat contoh "pedas", "Cup 16oz", "(cup, sedotan, sterofoam)"
 - Catatan: Gbr. 8, 19
@@ -124,7 +124,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BHS-04 — Kontras warna cukup di semua kotak
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Kotak modul tambahan, kartu "Rancaka Print Android", kotak Modal bahan baku tidak terlihat seperti nonaktif; kartu "Terlambat 8–30 hari" dan label "Transportasi" mengikuti mode gelap
 - Catatan: Gbr. 1, 14, 19, 23
@@ -132,7 +132,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BHS-05 — Format tanggal Indonesia di semua isian tanggal
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Rendah
 - Kriteria diterima: Isian tanggal tampil dd/mm/yyyy, bukan mm/dd/yyyy
 - Catatan: Gbr. 13
@@ -155,7 +155,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BHS-08 — Nomor versi dinaikkan
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Rendah
 - Kriteria diterima: Versi aplikasi berubah setiap rilis perbaikan; rilis ini memakai 1.3.0 pada seluruh penyimpanan versi aktif web dan Android, memiliki catatan pembaruan, serta menjelaskan kewajiban membangun ulang dan memasang APK Android.
 - Catatan: Sebelumnya v1.2.1; keputusan pemilik: rilis v1.3.0.
@@ -173,7 +173,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BRD-02 — Bahan baku menipis muncul di "Perlu Perhatian"
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Contoh: Pasir curah yang menipis tampil di daftar
 - Catatan: Gbr. 3
@@ -181,7 +181,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BRD-03 — Pengingat sesi kasir yang terbuka terlalu lama
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Rendah
 - Kriteria diterima: Beranda memberi tanda bila ada sesi kasir yang masih terbuka sejak sebelum hari ini (Asia/Jakarta), baik sesi wajib maupun opsional; hanya bagi pengguna dengan izin melihat laporan sesi; menaut ke halaman Sesi kasir.
 - Catatan: Temuan dari Gbr. 3, belum ada di tabel review. Batas diputuskan pada pergantian hari agar sesi kemarin langsung terlihat, sesuai permintaan implementasi.
@@ -219,14 +219,14 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### PRD-05 — Kategori tidak memblokir
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Ada "+ Buat kategori baru" langsung di form, atau kategori opsional
 - Implementasi: `Products/ProductFormModal.jsx` memakai Select.onCreateOption untuk membuat dan memilih kategori tanpa menutup form, hanya dengan izin categories.create. Kategori tetap wajib. `CategoryController.php` mendukung respons JSON; `ProductFormCategoryCreationTest.php` menguji izin, validasi, dan respons (4 tes lulus).
 
 #### PRD-06 — Satuan, foto, dan barcode produk
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Pilihan satuan selain pcs; bisa unggah foto; bisa isi/scan barcode
 - Implementasi: `ProductFormModal.jsx` menambah satuan khusus, foto dengan opsi ganti/hapus, dan barcode unik per toko. `Pos/Index.jsx` menerima barcode tepat + Enter. Bentuk katalog cabang disalin untuk produk baru tanpa menimpa produk lama; file foto dipakai bersama hingga rujukan terakhir dihapus. Diuji di `ProductManagementTest.php`, `ProductImageTest.php`, `BranchCatalogMigrationTest.php`, `PosProductPresentationTest.php`, dan `pos-product-search.test.mjs`.
@@ -240,7 +240,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### STK-02 — Alur Cek stok disederhanakan
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Kurang dari 4 tahap; angka tanpa desimal berlebih ("5", bukan "5.0000"); ada tombol "Samakan semua"
 - Catatan: Gbr. 21
@@ -248,7 +248,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### BBK-01 — Form Tambah Bahan Baku sesuai usaha
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Contoh dan deskripsi sesuai jenis usaha; kotak Modal mudah dibaca
 - Catatan: Gbr. 19 (lihat juga BHS-03, BHS-04)
@@ -265,7 +265,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### KSR-02 — Keranjang kosong tetap ringkas
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Diskon, biaya tambahan, uang diterima disembunyikan saat keranjang kosong; catatan & diskon per item tertutup sampai diklik
 - Catatan: Gbr. 8
@@ -273,7 +273,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### KSR-03 — Label "Harga utama" hanya bila ada pilihan harga
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Rendah
 - Kriteria diterima: Produk dengan satu harga tidak menampilkan label
 - Catatan: Gbr. 8
@@ -281,7 +281,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### KSR-04 — Kartu produk mudah dibedakan
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Tampil foto produk; tanpa foto, inisial tidak kembar
 - Catatan: Gbr. 8. Bergantung pada PRD-06
@@ -289,7 +289,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### KSR-05 — Jasa tidak menampilkan stok
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Rendah
 - Kriteria diterima: Grooming tidak tampil "95 tersedia"; pop-up tidak menulis "Stok tetap berasal dari produk yang sama"
 - Catatan: Gbr. 9
@@ -297,14 +297,14 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### KSR-06 — Tombol uang cepat
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Rendah
 - Kriteria diterima: Ada tombol Uang pas, Rp 50rb, Rp 100rb di pembayaran
 - Implementasi: Pembayaran tunai menyediakan Uang pas, Rp 50rb, dan Rp 100rb; nominal di bawah total disembunyikan. `Pos/CartPanel.jsx`; tes `tests/Browser/cashier-ux.spec.js`.
 
 #### KSR-07 — Sesi kasir opsional
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Pengaturan untuk berjualan tanpa membuka sesi kasir
 - Catatan: PRD_UX_SIMPLIFICATION.md poin 3.5 menyatakan sudah diimplementasikan (commit 321eff3), tapi review ulang tidak menemukannya. Cek dulu: mungkin fiturnya ada tetapi tersembunyi atau belum dirilis
@@ -319,7 +319,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### TRX-02 — Aksi di Riwayat Transaksi jelas
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Ikon lihat & cetak berlabel; Batalkan tidak langsung di baris (masuk menu/detail + konfirmasi)
 - Catatan: Gbr. 10
@@ -327,7 +327,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### PJB-01 — Penjualan bon berbahasa Indonesia
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: "Outstanding" diganti "Belum lunas"
 - Catatan: Gbr. 11
@@ -393,7 +393,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### LAP-02 — Ringkasan laporan lebih sederhana
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Kartu dikurangi dari 5; catatan "dicatat sebagai arus kas, bukan biaya ulang" dihapus
 - Catatan: Gbr. 16
@@ -401,7 +401,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### LAP-03 — Sumbu jam grafik rata
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Label jam berjarak sama
 - Catatan: Gbr. 17
@@ -409,7 +409,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### LAP-04 — Laporan bisa dibagikan
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Sedang
 - Kriteria diterima: Ada Unduh PDF dan Kirim WA
 - Implementasi: `ReportPdfController.php` dan templat `resources/views/reports/` mengunduh PDF sesuai filter periode/cakupan yang dipilih, memakai data laporan yang sama dan izin masing-masing laporan. Tombol Kirim WA membuka ringkasan nama toko, periode, dan angka utama berformat Indonesia tanpa mengirim file. Library `barryvdh/laravel-dompdf` ditambahkan; tes fitur PDF/izin dan tes frontend teks WA disertakan.
@@ -432,7 +432,7 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### AKS-02 — Izin Jualan di Kasir dan Penjualan Bon
 
-- Status: **Perlu diuji**
+- Status: **Selesai**
 - Prioritas: Tinggi
 - Kriteria diterima: Izin tersedia di Akses Karyawan; istilah "Void" diganti "Batalkan"
 - Catatan: Review menilai Sedang; dinaikkan karena menghambat akun kasir
@@ -488,3 +488,4 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 | 2 Des 2026 | BHS-08: Versi web dan aplikasi cetak Android diselaraskan ke v1.3.0; catatan pembaruan ditambahkan ke halaman Versi Aplikasi dan dokumen rilis. APK Android masih harus dibangun ulang. Tes fokus versi/Beranda 20 lulus (319 asersi), build dan Pint lulus; suite penuh 278 tes: 260 lulus, tetap 15 gagal + 3 error pada Auth, Profile, Example. Status Perlu diuji. |
 | 3 Des 2026 | BRD-03 diperbaiki: pengingat sesi lama berlaku untuk sesi wajib maupun opsional, tetap dibatasi per toko dan izin laporan sesi. Catatan rilis 1.3.0 disesuaikan. Status tetap Perlu diuji. |
 | 3 Des 2026 | BHS-02: istilah Tenant pada Versi Aplikasi diganti Toko; audit ulang Profile, Langganan, Cabang, dan komponen bersama tidak menemukan sisa pada teks tampilan. Tes bahasa diperluas ke halaman bersama Versi Aplikasi dan Akun. Status tetap Perlu diuji; versi tidak diubah. |
+| 3 Des 2026 | Dicek manual di aplikasi dan disetujui pemilik proyek: NAV-03, NAV-04, NAV-05, NAV-06, NAV-07, BHS-02, BHS-03, BHS-04, BHS-05, BHS-08, BRD-02, BRD-03, PRD-05, PRD-06, STK-02, BBK-01, KSR-02, KSR-03, KSR-04, KSR-05, KSR-06, KSR-07, TRX-02, PJB-01, LAP-02, LAP-03, LAP-04, AKS-02 menjadi Selesai. BLJ-04 tetap Perlu diuji (dialog konfirmasi draf belum dicek manual). |
