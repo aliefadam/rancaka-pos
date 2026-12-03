@@ -251,6 +251,8 @@ Route::middleware(['auth', 'role:owner,employee', 'tenant.onboarded', 'subscript
     Route::get('/supplier-payables', [TenantSupplierPayableController::class, 'index'])->name('supplier-payables.index')->middleware('permission:supplier-payables.view');
 
     Route::middleware('role:owner')->group(function () {
+        Route::post('/employees/{employee}/reset-password', [TenantEmployeeController::class, 'resetPassword'])
+            ->name('employees.reset-password');
         Route::resource('employees', TenantEmployeeController::class)
             ->only(['index', 'store', 'update', 'destroy'])
             ->names('employees');

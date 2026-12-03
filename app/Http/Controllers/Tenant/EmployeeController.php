@@ -5,9 +5,13 @@ namespace App\Http\Controllers\Tenant;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\TemporaryPasswordService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -63,14 +67,42 @@ class EmployeeController extends Controller
 
         $validated = $this->validated($request, $employee);
 
-        $employee->update([
-            'name' => $validated['name'],
-            'username' => $validated['username'],
-            'employee_role_id' => $validated['employee_role_id'],
-            ...(empty($validated['password']) ? [] : ['password' => Hash::make($validated['password'])]),
-        ]);
+        DB::transaction(function () use ($employee, $validated) {
+            $employee->update([
+                'name' => $validated['name'],
+                'username' => $validated['username'],
+                'employee_role_id' => $validated['employee_role_id'],
+            ]);
+
+            if (! empty($validated['password'])) {
+                $employee->forceFill([
+                    'password' => Hash::make($validated['password']),
+                    'must_change_password' => true,
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                if (config('session.driver') === 'database') {
+                    DB::connection(config('session.connection'))
+                        ->table(config('session.table', 'sessions'))
+                        ->where('user_id', $employee->id)
+                        ->delete();
+                }
+            }
+        });
 
         return redirect()->route('tenant.employees.index')->with('success', 'Karyawan berhasil diperbarui.');
+    }
+
+    public function resetPassword(Request $request, User $employee, TemporaryPasswordService $passwords): JsonResponse
+    {
+        $this->authorizeTenant($request, $employee);
+        abort_if($employee->is($request->user()), 403);
+
+        return response()->json([
+            'password' => $passwords->reset($employee, $request->user()),
+            'username' => $employee->username,
+            'store_name' => $request->user()->tenant->name,
+        ])->header('Cache-Control', 'no-store, no-cache, max-age=0');
     }
 
     public function destroy(Request $request, User $employee): RedirectResponse

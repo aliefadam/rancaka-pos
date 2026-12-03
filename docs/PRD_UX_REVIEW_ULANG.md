@@ -5,7 +5,7 @@
 - Sumber: `Review_Ulang_UX_Rancaka.docx` (review ulang 1 Desember 2026 atas review UX 28 Oktober 2026)
 - Versi aplikasi yang direview: v1.2.1
 - Tanggal dokumen: 1 Desember 2026
-- Jumlah kebutuhan: 54 (Selesai 50, Perlu diuji 2, Belum 2)
+- Jumlah kebutuhan: 54 (Selesai 50, Perlu diuji 3, Belum 1)
 - **Dokumen ini adalah sumber kebenaran status.** `PRD_Perbaikan_UX_Rancaka.docx` hanya salinan per 1 Desember 2026 dan tidak diperbarui.
 - Nomor "Gbr." merujuk ke lampiran tangkapan layar di `Review_Ulang_UX_Rancaka.docx`.
 
@@ -28,10 +28,10 @@ Rancaka ditujukan untuk pemilik usaha kecil yang bukan orang teknis. Review ulan
 
 | Prioritas | Selesai | Perlu diuji | Belum | Total |
 |---|---|---|---|---|
-| Tinggi | 16 | 2 | 2 | 20 |
+| Tinggi | 16 | 3 | 1 | 20 |
 | Sedang | 23 | 0 | 0 | 23 |
 | Rendah | 11 | 0 | 0 | 11 |
-| **Total** | 50 | 2 | 2 | 54 |
+| **Total** | 50 | 3 | 1 | 54 |
 
 ## 5. Urutan Pengerjaan
 
@@ -458,9 +458,11 @@ Item berstatus Perlu diuji tidak perlu dikerjakan ulang kecuali pemilik proyek m
 
 #### AKN-03 — Owner reset karyawan
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Prioritas: Tinggi
 - Kriteria diterima: Tombol Reset password untuk pemilik atau pengguna berizin pengelolaan karyawan; hanya karyawan toko sendiri, tidak boleh mereset owner atau diri sendiri. Password acak ditampilkan sekali dengan salin dan WhatsApp bila nomor tersedia; wajib diganti. Password manual saat edit juga mewajibkan penggantian.
+
+- Implementasi: `EmployeeController.php`, `routes/web.php`, dan `Employees/Index.jsx` menambahkan reset pemilik untuk karyawan tokonya serta kewajiban ganti password setelah edit manual. Tes: `EmployeePasswordResetTest.php`. Karyawan belum memiliki kolom nomor telepon, sehingga hasil reset cukup menyediakan salin.
 
 #### AKN-04 — Lupa password untuk owner lewat email
 
@@ -482,6 +484,7 @@ Bagian berikut belum dicek pada review ulang. Tidak perlu dikerjakan oleh agen; 
 
 | Tanggal | Perubahan |
 |---|---|
+| 3 Des 2026 | AKN-03 diimplementasikan: pemilik mereset karyawan toko sendiri, password manual juga wajib diganti, dan akses lintas toko ditolak. Status Perlu diuji. |
 | 3 Des 2026 | AKN-01 diimplementasikan, status Perlu diuji. Tes fokus 8 lulus (108 asersi); build dan Pint lulus. Migrasi boolean lokal berhasil. Suite penuh diperiksa pada integrasi perubahan keamanan akun. |
 | 3 Des 2026 | AKN-02 diimplementasikan: reset superadmin memakai password sementara acak yang ditampilkan sekali, salin dan WhatsApp, serta audit tanpa password polos. Status Perlu diuji. |
 | 28 Okt 2026 | Review UX awal. |

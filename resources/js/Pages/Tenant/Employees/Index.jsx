@@ -1,6 +1,7 @@
 import useRefreshOnFocus from '@/Hooks/useRefreshOnFocus';
 import Breadcrumb from '@/Components/Breadcrumb';
 import ConfirmDialog from '@/Components/ConfirmDialog';
+import TemporaryPasswordModal from '@/Components/TemporaryPasswordModal';
 import Pagination from '@/Components/Pagination';
 import { useToast } from '@/Contexts/ToastContext';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -23,9 +24,12 @@ export default function Index({ employees, filters, roles }) {
     const [editingEmployee, setEditingEmployee] = useState(null);
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
+    const [resetTarget, setResetTarget] = useState(null);
+    const [resetting, setResetting] = useState(false);
+    const [temporaryPassword, setTemporaryPassword] = useState(null);
     const isFirstRun = useRef(true);
 
-    useRefreshOnFocus(!modalOpen && !deleteTarget && !deleting, ['employees']);
+    useRefreshOnFocus(!modalOpen && !deleteTarget && !resetTarget && !temporaryPassword, ['employees']);
 
     useEffect(() => {
         if (isFirstRun.current) {
@@ -69,6 +73,23 @@ export default function Index({ employees, filters, roles }) {
     const cancelDelete = () => {
         if (deleting) return;
         setDeleteTarget(null);
+    };
+
+    const confirmReset = async () => {
+        if (!resetTarget) return;
+
+        setResetting(true);
+        try {
+            const { data } = await window.axios.post(
+                route('tenant.employees.reset-password', resetTarget.id),
+            );
+            setTemporaryPassword(data);
+            setResetTarget(null);
+        } catch {
+            toast.error('Gagal membuat password sementara. Silakan coba lagi.');
+        } finally {
+            setResetting(false);
+        }
     };
 
     const confirmDelete = () => {
@@ -204,6 +225,14 @@ export default function Index({ employees, filters, roles }) {
                                             </button>
                                             <button
                                                 type="button"
+                                                onClick={() => setResetTarget(employee)}
+                                                title="Buat password sementara"
+                                                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-amber-50 hover:text-amber-600"
+                                            >
+                                                <i className="fi fi-rr-key" />
+                                            </button>
+                                            <button
+                                                type="button"
                                                 onClick={() =>
                                                     requestDelete(employee)
                                                 }
@@ -293,6 +322,13 @@ export default function Index({ employees, filters, roles }) {
                                 </button>
                                 <button
                                     type="button"
+                                    onClick={() => setResetTarget(employee)}
+                                    className="rounded-lg px-2 py-2 text-xs font-medium text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950"
+                                >
+                                    Buat password sementara
+                                </button>
+                                <button
+                                    type="button"
                                     onClick={() => requestDelete(employee)}
                                     className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                                 >
@@ -334,6 +370,27 @@ export default function Index({ employees, filters, roles }) {
                 onClose={closeModal}
                 employee={editingEmployee}
                 roles={roles}
+            />
+
+            <TemporaryPasswordModal
+                key={temporaryPassword?.password ?? 'closed'}
+                show={Boolean(temporaryPassword)}
+                onClose={() => setTemporaryPassword(null)}
+                password={temporaryPassword?.password}
+                username={temporaryPassword?.username}
+                storeName={temporaryPassword?.store_name}
+            />
+
+            <ConfirmDialog
+                show={Boolean(resetTarget)}
+                onClose={() => !resetting && setResetTarget(null)}
+                onConfirm={confirmReset}
+                processing={resetting}
+                title="Buat password sementara?"
+                message={resetTarget && `Password lama ${resetTarget.name} tidak bisa digunakan lagi. Karyawan harus membuat password baru setelah masuk.`}
+                confirmText="Buat password"
+                variant="primary"
+                icon="fi-rr-key"
             />
 
             <ConfirmDialog
