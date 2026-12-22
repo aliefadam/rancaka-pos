@@ -29,7 +29,7 @@ function StockBadge({ item }) {
     if (item.track_stock === false) {
         return (
             <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-500">
-                Tanpa stok
+                Stok tidak dilacak
             </span>
         );
     }
@@ -71,6 +71,8 @@ export default function StockPage({
     const [historyLoading, setHistoryLoading] = useState(false);
     const [historySearch, setHistorySearch] = useState('');
     const isFirstRun = useRef(true);
+    // Produk yang stoknya tidak dilacak (misalnya jasa) tidak bisa ditambah atau dikurangi stoknya.
+    const trackedItems = items.filter((item) => item.track_stock !== false);
 
     useRefreshOnFocus(!inOpen && !adjustOpen && !historyOpen, ['items']);
     const isHistoryFirstRun = useRef(true);
@@ -238,7 +240,7 @@ export default function StockPage({
             <StockInModal
                 show={inOpen}
                 onClose={() => setInOpen(false)}
-                items={items}
+                items={trackedItems}
                 fieldName={fieldName}
                 routeName={routes.in}
                 entityLabel={entityLabel}
@@ -247,7 +249,7 @@ export default function StockPage({
             <StockAdjustmentModal
                 show={adjustOpen}
                 onClose={() => setAdjustOpen(false)}
-                items={items}
+                items={trackedItems}
                 fieldName={fieldName}
                 routeName={routes.adjustment}
                 entityLabel={entityLabel}

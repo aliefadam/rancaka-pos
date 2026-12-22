@@ -263,6 +263,76 @@ const SidebarContent = ({ navigation, onClose, version }) => (
     </>
 );
 
+function MenuSearch({ items, className = "", autoFocus = false, onClose }) {
+    const [query, setQuery] = useState("");
+    const [open, setOpen] = useState(false);
+    const results = useMemo(() => {
+        const keyword = query.trim().toLowerCase();
+        if (!keyword) return [];
+        return items.filter((item) => item.name.toLowerCase().includes(keyword));
+    }, [query, items]);
+
+    const goTo = (item) => {
+        setQuery("");
+        setOpen(false);
+        onClose?.();
+        router.visit(itemUrl(item));
+    };
+
+    return (
+        <div className={`relative ${className}`}>
+            <div className="relative">
+                <i className="fi fi-rr-search absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400" />
+                <input
+                    type="text"
+                    value={query}
+                    onChange={(e) => {
+                        setQuery(e.target.value);
+                        setOpen(true);
+                    }}
+                    onFocus={() => setOpen(true)}
+                    onBlur={() => setTimeout(() => setOpen(false), 150)}
+                    onKeyDown={(e) => {
+                        if (e.key === "Escape") onClose?.();
+                    }}
+                    autoFocus={autoFocus}
+                    placeholder="Cari menu..."
+                    aria-label="Cari menu"
+                    className="app-topbar-search w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-700 placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                />
+            </div>
+
+            {open && query.trim() !== "" && (
+                <div className="app-popover absolute left-0 top-full z-30 mt-2 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                    {results.length === 0 ? (
+                        <p className="px-4 py-3 text-sm text-slate-400">
+                            Menu tidak ditemukan.
+                        </p>
+                    ) : (
+                        <div className="max-h-72 overflow-y-auto py-1">
+                            {results.map((item) => (
+                                <button
+                                    key={`${item.href}${item.hash ?? ""}`}
+                                    type="button"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => goTo(item)}
+                                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-slate-600 hover:bg-slate-50"
+                                >
+                                    <i className={`fi ${item.icon} text-slate-400`} />
+                                    <span>{item.name}</span>
+                                    <span className="ml-auto text-xs text-slate-300">
+                                        {item.group}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}
+
 export default function AdminLayout({ children }) {
     const page = usePage();
     const { app: appInfo, auth, flash } = page.props;
@@ -327,8 +397,7 @@ export default function AdminLayout({ children }) {
     }, [auth.network?.has_active_branches, auth.permissions, page.props.features?.branch_network, page.props.tenant_ui, user.role]);
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
-    const [searchQuery, setSearchQuery] = useState("");
-    const [searchOpen, setSearchOpen] = useState(false);
+    const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
     const [currentHash, setCurrentHash] = useState(() =>
         typeof window === "undefined" ? "" : window.location.hash,
     );
@@ -377,14 +446,6 @@ export default function AdminLayout({ children }) {
 
     const contextTabs = contextNavigation?.children.find((item) => item.tabs && itemIsActive(item))?.tabs;
 
-    const searchResults = useMemo(() => {
-        const query = searchQuery.trim().toLowerCase();
-        if (!query) return [];
-        return searchableItems.filter((item) =>
-            item.name.toLowerCase().includes(query),
-        );
-    }, [searchQuery, searchableItems]);
-
     useEffect(() => {
         if (flash?.success) toast.success(flash.success);
         if (flash?.error) toast.error(flash.error);
@@ -398,12 +459,6 @@ export default function AdminLayout({ children }) {
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [page.url]);
-
-    const goToSearchResult = (item) => {
-        setSearchQuery("");
-        setSearchOpen(false);
-        router.visit(itemUrl(item));
-    };
 
     const [now, setNow] = useState(new Date());
 
@@ -511,7 +566,25 @@ export default function AdminLayout({ children }) {
                     )}
 
                 <header className="app-topbar flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/90 px-4 backdrop-blur-xl sm:px-6">
-                    <div className="flex items-center gap-4">
+                    {mobileSearchOpen && (
+                        <div className="flex w-full items-center gap-2 sm:hidden">
+                            <MenuSearch
+                                items={searchableItems}
+                                className="min-w-0 flex-1"
+                                autoFocus
+                                onClose={() => setMobileSearchOpen(false)}
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setMobileSearchOpen(false)}
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-50 hover:text-indigo-600"
+                                aria-label="Tutup pencarian menu"
+                            >
+                                <i className="fi fi-rr-cross-small text-lg" />
+                            </button>
+                        </div>
+                    )}
+                    <div className={`${mobileSearchOpen ? "hidden sm:flex" : "flex"} items-center gap-4`}>
                         <button
                             type="button"
                             onClick={() => setSidebarOpen(true)}
@@ -528,65 +601,22 @@ export default function AdminLayout({ children }) {
                                 <i className="fi fi-rr-menu-burger text-lg" />
                             </button>
                         )}
-                        <div className="relative hidden w-64 sm:block md:w-72 lg:w-80">
-                            <div className="relative">
-                                <i className="fi fi-rr-search absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400" />
-                                <input
-                                    type="text"
-                                    value={searchQuery}
-                                    onChange={(e) => {
-                                        setSearchQuery(e.target.value);
-                                        setSearchOpen(true);
-                                    }}
-                                    onFocus={() => setSearchOpen(true)}
-                                    onBlur={() =>
-                                        setTimeout(
-                                            () => setSearchOpen(false),
-                                            150,
-                                        )
-                                    }
-                                    placeholder="Cari menu..."
-                                    className="app-topbar-search w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-700 placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                                />
-                            </div>
-
-                            {searchOpen && searchQuery.trim() !== "" && (
-                                <div className="app-popover absolute left-0 top-full z-30 mt-2 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-                                    {searchResults.length === 0 ? (
-                                        <p className="px-4 py-3 text-sm text-slate-400">
-                                            Menu tidak ditemukan.
-                                        </p>
-                                    ) : (
-                                        <div className="max-h-72 overflow-y-auto py-1">
-                                            {searchResults.map((item) => (
-                                                <button
-                                                    key={`${item.href}${item.hash ?? ""}`}
-                                                    type="button"
-                                                    onMouseDown={(e) =>
-                                                        e.preventDefault()
-                                                    }
-                                                    onClick={() =>
-                                                        goToSearchResult(item)
-                                                    }
-                                                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-slate-600 hover:bg-slate-50"
-                                                >
-                                                    <i
-                                                        className={`fi ${item.icon} text-slate-400`}
-                                                    />
-                                                    <span>{item.name}</span>
-                                                    <span className="ml-auto text-xs text-slate-300">
-                                                        {item.group}
-                                                    </span>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
+                        <MenuSearch
+                            items={searchableItems}
+                            className="hidden w-64 sm:block md:w-72 lg:w-80"
+                        />
                     </div>
 
-                    <div className="flex items-center gap-2 sm:gap-3">
+                    <div className={`${mobileSearchOpen ? "hidden sm:flex" : "flex"} items-center gap-2 sm:gap-3`}>
+                        <button
+                            type="button"
+                            onClick={() => setMobileSearchOpen(true)}
+                            className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-50 hover:text-indigo-600 sm:hidden"
+                            aria-label="Cari menu"
+                            title="Cari menu"
+                        >
+                            <i className="fi fi-rr-search text-lg" />
+                        </button>
                         {(user.role === "owner" || (auth.permissions ?? []).includes("supplier-payables.view")) && (
                             <Link
                                 href={route("tenant.supplier-payables.index")}

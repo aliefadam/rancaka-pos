@@ -81,3 +81,35 @@ test('L-03 menahan transaksi dua kali memunculkan satu notifikasi per aksi', asy
     await page.waitForTimeout(1000);
     await expect(toasts(page)).toHaveCount(0);
 });
+
+test('L-04 pencarian menu tersedia di layar HP', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await login(page);
+    await page.getByRole('button', { name: 'Cari menu' }).click();
+    const search = page.getByPlaceholder('Cari menu...').and(page.locator(':visible'));
+    await expect(search).toBeFocused();
+    await search.fill('bahan');
+    await expect(page.getByRole('button', { name: /Stok bahan/ })).toBeVisible();
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/l04.png` });
+    await page.getByRole('button', { name: /Stok bahan/ }).click();
+    await expect(page).toHaveURL(/raw-materials/);
+    await expect(page.getByRole('button', { name: 'Cari menu' })).toBeVisible();
+});
+
+test('L-05 dan L-16 produk jasa berlabel jelas dan tidak ada di pilihan stok', async ({ page }) => {
+    await login(page);
+    await page.goto('/tenant/products');
+    await expect(page.getByText('Stok tidak dilacak').and(page.locator(':visible')).first()).toBeVisible();
+    await page.goto('/tenant/stock/products');
+    await expect(page.getByText('Stok tidak dilacak')).toBeVisible();
+
+    for (const [button, title] of [['Stok Masuk', 'Stok Masuk'], ['Penyesuaian', 'Penyesuaian Stok']]) {
+        await page.getByRole('button', { name: button }).click();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog.getByRole('heading', { name: title })).toBeVisible();
+        await dialog.getByRole('button', { name: /Pilih produk/ }).click();
+        await expect(page.getByText(/E2E Air Mineral \(stok:/)).toBeVisible();
+        await expect(page.getByText(/E2E Jasa Bungkus \(stok:/)).toHaveCount(0);
+        await page.reload();
+    }
+});

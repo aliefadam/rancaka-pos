@@ -25,8 +25,8 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 | L-01 | Tinggi | Pop-up "Transaksi Selesai" tidak menampilkan kembalian | Catatan video (1 Des) | Belum diperbaiki | Perlu diuji |
 | L-02 | Tinggi | Ringkasan Pembayaran di Riwayat Transaksi ikut menghitung transaksi yang dibatalkan | Temuan baru | Baru | Perlu diuji |
 | L-03 | Sedang | Notifikasi ganda untuk satu aksi | S-08 | Belum diperbaiki | Perlu diuji |
-| L-04 | Sedang | Kolom "Cari menu" tidak tersedia di layar HP | Catatan video (1 Des) | Belum diperbaiki | Belum |
-| L-05 | Sedang | Produk yang tidak melacak stok muncul di pilihan Penyesuaian Stok | T-04 | Belum diperbaiki | Belum |
+| L-04 | Sedang | Kolom "Cari menu" tidak tersedia di layar HP | Catatan video (1 Des) | Belum diperbaiki | Perlu diuji |
+| L-05 | Sedang | Produk yang tidak melacak stok muncul di pilihan Penyesuaian Stok | T-04 | Belum diperbaiki | Perlu diuji |
 | L-06 | Sedang | Pengembalian stok akibat pembatalan dicatat bertipe "penyesuaian" | T-08 | Belum diperbaiki | Belum |
 | L-07 | Sedang | Riwayat mutasi tidak punya catatan stok awal | T-07 | Belum diperbaiki | Belum |
 | L-08 | Sedang | Data bahan baku di halaman Produk selalu bertanda stok menipis | T-05 | Belum diperbaiki | Belum |
@@ -37,7 +37,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 | L-13 | Rendah | Tombol ikon tanpa nama di halaman Akses Karyawan | S-09 (sisa) | Sebagian | Belum |
 | L-14 | Rendah | Detail Transaksi tidak menampilkan uang diterima dan kembalian | Temuan baru | Baru | Belum |
 | L-15 | Rendah | Tabel Riwayat Sesi Kasir harus digeser ke samping | Temuan baru | Baru | Belum |
-| L-16 | Rendah | Label "Tanpa stok" untuk produk jasa | T-03 (sisa) | Sebagian | Belum |
+| L-16 | Rendah | Label "Tanpa stok" untuk produk jasa | T-03 (sisa) | Sebagian | Perlu diuji |
 
 ## 3. Rincian Temuan
 
@@ -107,7 +107,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 
 #### L-04 — Kolom "Cari menu" tidak tersedia di layar HP
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Sedang
 - Acuan / status audit: Catatan video (1 Des) · Belum diperbaiki
 - Lokasi: Header, lebar < 640 px (diuji 390 px)
@@ -115,6 +115,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 - Hasil: Input "Cari menu..." tersembunyi (lebar 0) di header maupun di dalam menu hamburger. Tidak ada ikon pencarian pengganti.
 - Dampak: Fitur pencarian menu hilang total bagi pengguna HP.
 - Rekomendasi: Tampilkan ikon kaca pembesar di header HP yang membuka kolom pencarian, atau taruh kolom cari di bagian atas menu hamburger.
+- Implementasi: Di layar HP header punya tombol kaca pembesar yang membuka kolom "Cari menu..." beserta hasilnya (`AdminLayout.jsx`). Tes: `audit-qa.spec.js` pada lebar 390 px.
 
 ![Gambar 7](audit-qa-lanjutan/gambar-07.png)
 
@@ -122,7 +123,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 
 #### L-05 — Produk yang tidak melacak stok muncul di pilihan Penyesuaian Stok
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Sedang
 - Acuan / status audit: T-04 · Belum diperbaiki
 - Lokasi: Produk & Stok › Stok › Penyesuaian
@@ -130,6 +131,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 - Hasil: Grooming Kucing (Mandi + Potong Kuku) dan Penitipan Pet Hotel / hari tampil sebagai "(stok: 0 pcs)", padahal di daftar ditulis "Tanpa stok".
 - Dampak: Penyesuaian atas produk jasa tidak bermakna dan dua istilah berbeda untuk kondisi yang sama.
 - Rekomendasi: Saring pilihan agar hanya produk dengan pelacakan stok aktif. Hal yang sama terjadi di dialog Stok Masuk (sudah dicek).
+- Implementasi: Pilihan produk di Stok Masuk dan Penyesuaian hanya memuat produk yang stoknya dilacak (`StockPage.jsx`), dan server menolak produk lainnya (`ProductStockController.php`). Tes: `AuditQaLanjutanTest.php`, `audit-qa.spec.js`.
 
 ![Gambar 8](audit-qa-lanjutan/gambar-08.png)
 
@@ -294,7 +296,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 
 #### L-16 — Label "Tanpa stok" untuk produk jasa
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Rendah
 - Acuan / status audit: T-03 (sisa) · Sebagian
 - Lokasi: Produk, Stok Produk
@@ -302,6 +304,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 - Hasil: Masih berlabel "Tanpa stok", mudah terbaca sebagai stok habis.
 - Dampak: Kebingungan istilah (terkait L-05).
 - Rekomendasi: Ganti menjadi "Stok tidak dilacak" atau "Jasa".
+- Implementasi: Label menjadi "Stok tidak dilacak" di halaman Produk dan Stok produk. Tes: `audit-qa.spec.js`.
 
 ![Gambar 19](audit-qa-lanjutan/gambar-19.png)
 

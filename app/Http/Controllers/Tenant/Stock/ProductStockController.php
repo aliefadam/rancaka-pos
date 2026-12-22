@@ -17,6 +17,8 @@ use Inertia\Response;
 
 class ProductStockController extends Controller
 {
+    private const UNTRACKED_MESSAGE = 'Produk tidak ditemukan atau stoknya tidak dilacak.';
+
     public function index(Request $request): Response
     {
         $tenantId = $request->user()->tenant_id;
@@ -48,10 +50,10 @@ class ProductStockController extends Controller
         $tenantId = $request->user()->tenant_id;
 
         $validated = $request->validate([
-            'product_id' => ['required', Rule::exists('products', 'id')->where('tenant_id', $tenantId)],
+            'product_id' => $this->trackedProductRules($tenantId),
             'quantity' => ['required', 'integer', 'min:1'],
             'note' => ['nullable', 'string', 'max:255'],
-        ]);
+        ], ['product_id.exists' => self::UNTRACKED_MESSAGE]);
 
         $product = Product::where('tenant_id', $tenantId)->findOrFail($validated['product_id']);
 
@@ -71,11 +73,11 @@ class ProductStockController extends Controller
         $tenantId = $request->user()->tenant_id;
 
         $validated = $request->validate([
-            'product_id' => ['required', Rule::exists('products', 'id')->where('tenant_id', $tenantId)],
+            'product_id' => $this->trackedProductRules($tenantId),
             'direction' => ['required', Rule::in(['increase', 'decrease'])],
             'quantity' => ['required', 'integer', 'min:1'],
             'reason' => ['required', 'string', 'max:255'],
-        ]);
+        ], ['product_id.exists' => self::UNTRACKED_MESSAGE]);
 
         DB::transaction(function () use ($request, $tenantId, $validated) {
             $product = Product::where('tenant_id', $tenantId)
@@ -103,5 +105,18 @@ class ProductStockController extends Controller
         });
 
         return redirect()->route('tenant.stock.products.index')->with('success', 'Penyesuaian stok berhasil disimpan.');
+    }
+
+    /**
+     * Hanya produk toko ini yang stoknya dilacak.
+     *
+     * @return array<int, mixed>
+     */
+    private function trackedProductRules(int $tenantId): array
+    {
+        return [
+            'required',
+            Rule::exists('products', 'id')->where('tenant_id', $tenantId)->where('track_stock', true),
+        ];
     }
 }

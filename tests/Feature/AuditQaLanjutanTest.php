@@ -143,6 +143,32 @@ class AuditQaLanjutanTest extends TestCase
         $this->assertDatabaseMissing('products', ['name' => 'Kandang Besar']);
     }
 
+    public function test_l05_products_without_stock_tracking_cannot_receive_stock_changes(): void
+    {
+        [$owner, $product, $category] = $this->store();
+        $service = Product::factory()->create([
+            'tenant_id' => $owner->tenant_id, 'category_id' => $category->id,
+            'name' => 'Grooming Kucing', 'track_stock' => false, 'stock' => 0,
+        ]);
+        $adjustment = ['direction' => 'increase', 'quantity' => 3, 'reason' => 'Barang ditemukan'];
+
+        $this->actingAs($owner)
+            ->post(route('tenant.stock.products.in'), ['product_id' => $service->id, 'quantity' => 3])
+            ->assertSessionHasErrors('product_id');
+        $this->actingAs($owner)
+            ->post(route('tenant.stock.products.adjustment'), ['product_id' => $service->id, ...$adjustment])
+            ->assertSessionHasErrors('product_id');
+        $this->assertDatabaseCount('stock_movements', 0);
+
+        $this->actingAs($owner)
+            ->post(route('tenant.stock.products.in'), ['product_id' => $product->id, 'quantity' => 3])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($owner)
+            ->post(route('tenant.stock.products.adjustment'), ['product_id' => $product->id, ...$adjustment])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(26, (int) $product->fresh()->stock);
+    }
+
     /**
      * @return array{User, Product, Category}
      */
