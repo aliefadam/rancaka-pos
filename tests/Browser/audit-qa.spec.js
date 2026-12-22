@@ -33,6 +33,38 @@ test('L-01 dan L-03 pop-up tunai menampilkan kembalian dengan satu notifikasi', 
     if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '/l01.png' });
 });
 
+test('L-09 kas aktual kosong dan selisih baru tampil setelah diisi', async ({ page }) => {
+    await login(page);
+    await openPos(page);
+    await page.getByRole('button', { name: 'Mulai sesi' }).click();
+    await page.getByLabel(/Uang di laci saat mulai/).fill('200000');
+    await page.getByRole('button', { name: 'Mulai sesi kasir' }).click();
+    await page.getByRole('button', { name: 'Tutup sesi' }).click();
+
+    const cash = page.getByLabel(/Kas Aktual di Laci/);
+    await expect(cash).toHaveValue('');
+    await expect(page.getByText('Selisih Kas')).toHaveCount(0);
+    await expect(page.getByText(/Kas kurang/)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Isi Kas Aktual Dulu' })).toBeDisabled();
+
+    await cash.fill('150000');
+    await expect(page.getByText('Kas kurang Rp 50.000')).toBeVisible();
+    await expect(page.getByText('Selisih Kas')).toBeVisible();
+    await cash.fill('200000');
+    await expect(page.getByRole('button', { name: 'Tutup Sesi Kasir' })).toBeEnabled();
+});
+
+test('L-10 harga di atas batas langsung diberi pesan', async ({ page }) => {
+    await login(page);
+    await page.goto('/tenant/products');
+    await page.getByRole('button', { name: /Tambah Produk/ }).first().click();
+    const price = page.getByLabel(/Harga jual/);
+    await price.fill('999999999999');
+    await expect(page.getByText('Harga maksimal Rp 99.999.999.')).toBeVisible();
+    await price.fill('99999999');
+    await expect(page.getByText('Harga maksimal Rp 99.999.999.')).toHaveCount(0);
+});
+
 test('L-03 menahan transaksi dua kali memunculkan satu notifikasi per aksi', async ({ page }) => {
     await login(page);
     await openPos(page);

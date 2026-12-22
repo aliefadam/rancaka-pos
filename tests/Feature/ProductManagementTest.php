@@ -68,7 +68,7 @@ class ProductManagementTest extends TestCase
         ]);
     }
 
-    public function test_tenant_can_store_a_price_above_unsigned_integer_range(): void
+    public function test_tenant_can_store_the_highest_supported_price(): void
     {
         $tenant = Tenant::factory()->create();
         $owner = User::factory()->create([
@@ -81,8 +81,8 @@ class ProductManagementTest extends TestCase
             ->post(route('tenant.products.store'), [
                 'name' => 'Produk Harga Tinggi',
                 'category_id' => $category->id,
-                'price' => 9_999_999_999,
-                'cost' => 5_000_000_000,
+                'price' => 99_999_999,
+                'cost' => 50_000_000,
                 'margin_percentage' => 100,
                 'track_stock' => false,
                 'stock' => 0,
@@ -94,7 +94,7 @@ class ProductManagementTest extends TestCase
         $this->assertDatabaseHas('products', [
             'tenant_id' => $tenant->id,
             'name' => 'Produk Harga Tinggi',
-            'price' => 9_999_999_999,
+            'price' => 99_999_999,
         ]);
     }
 
@@ -111,15 +111,15 @@ class ProductManagementTest extends TestCase
             ->post(route('tenant.products.store'), [
                 'name' => 'Produk Terlalu Mahal',
                 'category_id' => $category->id,
-                'price' => 1_000_000_000_000,
-                'cost' => 500_000_000_000,
+                'price' => 100_000_000,
+                'cost' => 50_000_000,
                 'margin_percentage' => 100,
                 'track_stock' => false,
                 'stock' => 0,
                 'is_active' => true,
                 'ingredients' => [],
             ])
-            ->assertSessionHasErrors('price');
+            ->assertSessionHasErrors(['price' => 'Harga maksimal Rp 99.999.999.']);
 
         $this->assertDatabaseMissing('products', [
             'tenant_id' => $tenant->id,

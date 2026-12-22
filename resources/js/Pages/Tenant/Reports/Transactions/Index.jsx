@@ -107,7 +107,7 @@ function TransactionActions({ transaction, onView, onPrint, onVoid }) {
     );
 }
 
-export default function Index({ transactions, paymentSummary, filters, limitedToOwnToday = false, outletScope }) {
+export default function Index({ transactions, paymentSummary, voidedSummary, filters, limitedToOwnToday = false, outletScope }) {
     const toast = useToast();
     const can = usePermission();
     const canVoid = can('transactions.delete');
@@ -127,7 +127,7 @@ export default function Index({ transactions, paymentSummary, filters, limitedTo
     const [voidErrors, setVoidErrors] = useState({});
     const isFirstRun = useRef(true);
 
-    useRefreshOnFocus(!detailTransaction && !voidTarget && !voiding && selected.length === 0, ['transactions', 'paymentSummary']);
+    useRefreshOnFocus(!detailTransaction && !voidTarget && !voiding && selected.length === 0, ['transactions', 'paymentSummary', 'voidedSummary']);
     const selectableTransactions = transactions.data.filter(
         (transaction) => transaction.status === 'completed' && transaction.can_be_voided && can('transactions.delete'),
     );
@@ -158,7 +158,7 @@ export default function Index({ transactions, paymentSummary, filters, limitedTo
                     preserveState: true,
                     preserveScroll: true,
                     replace: true,
-                    only: ['transactions', 'paymentSummary', 'filters'],
+                    only: ['transactions', 'paymentSummary', 'voidedSummary', 'filters'],
                 },
             );
         }, 400);
@@ -390,6 +390,14 @@ export default function Index({ transactions, paymentSummary, filters, limitedTo
                             );
                         })}
                     </div>
+                    {voidedSummary?.transaction_count > 0 && (
+                        <p className="mt-3 text-xs text-slate-500">
+                            <span className="font-semibold text-rose-600">
+                                Dibatalkan: {voidedSummary.transaction_count} · {formatRupiah(voidedSummary.total_amount)}
+                            </span>{' '}
+                            (tidak dihitung dalam ringkasan di atas)
+                        </p>
+                    )}
                 </section>
 
                 {canVoid && <BulkSelectionBar

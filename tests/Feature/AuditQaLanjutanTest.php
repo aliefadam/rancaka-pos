@@ -8,7 +8,9 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Shift;
 use App\Models\Tenant;
+use App\Models\Transaction;
 use App\Models\User;
+use App\Services\TransactionVoidService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -70,6 +72,75 @@ class AuditQaLanjutanTest extends TestCase
         $this->actingAs($owner)
             ->post(route('tenant.pos.checkout'), $this->sale($product, [...$credit, 'credit_initial_payment' => 5000]))
             ->assertSessionHas('success', fn (string $message) => str_starts_with($message, 'Transaksi TRX'));
+    }
+
+    public function test_l02_payment_summary_excludes_voided_transactions_and_reports_them_separately(): void
+    {
+        [$owner, $product] = $this->store();
+
+        foreach (range(1, 2) as $attempt) {
+            $this->actingAs($owner)->post(route('tenant.pos.checkout'), $this->sale($product));
+        }
+        $voided = Transaction::query()->latest('id')->firstOrFail();
+        app(TransactionVoidService::class)->voidMany($owner, [$voided->id], 'Salah input');
+
+        $this->actingAs($owner)
+            ->get(route('tenant.reports.transactions.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('transactions.data', 2)
+                ->where('paymentSummary.0.method', PaymentMethod::Cash->value)
+                ->where('paymentSummary.0.transaction_count', 1)
+                ->where('paymentSummary.0.total_amount', 19000)
+                ->where('voidedSummary.transaction_count', 1)
+                ->where('voidedSummary.total_amount', 19000));
+
+        $this->actingAs($owner)
+            ->get(route('tenant.reports.transactions.index', ['status' => 'completed']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('paymentSummary.0.total_amount', 19000)
+                ->where('voidedSummary.transaction_count', 0));
+    }
+
+    public function test_l09_closing_a_shift_requires_a_counted_amount(): void
+    {
+        [$owner] = $this->store();
+
+        $this->actingAs($owner)
+            ->post(route('tenant.shift.close'), ['closing_cash' => ''])
+            ->assertSessionHasErrors('closing_cash');
+
+        $this->assertNull(Shift::query()->sole()->closed_at);
+    }
+
+    public function test_l10_price_above_the_limit_is_rejected_for_the_product_and_its_price_options(): void
+    {
+        [$owner, , $category] = $this->store();
+        $message = 'Harga maksimal Rp 99.999.999.';
+        $option = fn (string $name, int $price, bool $default) => [
+            'name' => $name, 'price' => $price, 'is_default' => $default, 'is_active' => true,
+        ];
+        $payload = [
+            'name' => 'Kandang Besar',
+            'category_id' => $category->id,
+            'price' => 999_999_999_999,
+            'cost' => 0,
+            'margin_percentage' => 0,
+        ];
+
+        $this->actingAs($owner)
+            ->post(route('tenant.products.store'), $payload)
+            ->assertSessionHasErrors(['price' => $message]);
+        $this->actingAs($owner)
+            ->post(route('tenant.products.store'), [...$payload, 'name' => ''])
+            ->assertSessionHasErrors(['name', 'price' => $message]);
+        $this->actingAs($owner)
+            ->post(route('tenant.products.store'), [
+                ...$payload,
+                'price_options' => [$option('Harga utama', 50000, true), $option('Grosir', 100_000_000, false)],
+            ])
+            ->assertSessionHasErrors(['price_options.1.price' => $message]);
+
+        $this->assertDatabaseMissing('products', ['name' => 'Kandang Besar']);
     }
 
     /**

@@ -59,6 +59,7 @@ class TransactionHistoryController extends Controller
             ->when($paymentMethod, fn ($query, $method) => $query->where('payment_method', $method));
 
         $totalsByMethod = (clone $filteredTransactions)
+            ->where('status', TransactionStatus::Completed)
             ->toBase()
             ->selectRaw('payment_method, COUNT(*) as transaction_count, COALESCE(SUM(total), 0) as total_amount')
             ->groupBy('payment_method')
@@ -74,6 +75,12 @@ class TransactionHistoryController extends Controller
                 'total_amount' => (int) ($total->total_amount ?? 0),
             ];
         })->values();
+
+        $voidedTotals = (clone $filteredTransactions)
+            ->where('status', TransactionStatus::Voided)
+            ->toBase()
+            ->selectRaw('COUNT(*) as transaction_count, COALESCE(SUM(total), 0) as total_amount')
+            ->first();
 
         $transactions = (clone $filteredTransactions)
             ->with(['tenant:id,name', 'user:id,name', 'shift.user:id,name', 'items', 'creditSale.customer:id,name', 'voider:id,name'])
@@ -97,6 +104,10 @@ class TransactionHistoryController extends Controller
         return Inertia::render('Tenant/Reports/Transactions/Index', [
             'transactions' => $transactions,
             'paymentSummary' => $paymentSummary,
+            'voidedSummary' => [
+                'transaction_count' => (int) $voidedTotals->transaction_count,
+                'total_amount' => (int) $voidedTotals->total_amount,
+            ],
             'filters' => [
                 'search' => $search,
                 'date' => $dateFrom === $dateTo ? $dateFrom : '',

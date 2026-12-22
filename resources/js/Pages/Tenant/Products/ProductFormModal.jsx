@@ -24,6 +24,12 @@ function nonNegativeValue(value) {
     return Math.max(0, Number(value));
 }
 
+const MAX_PRICE = 99999999;
+
+function priceLimitMessage(value) {
+    return Number(value) > MAX_PRICE ? 'Harga maksimal Rp 99.999.999.' : null;
+}
+
 function preventNegativeInput(event) {
     if (event.key === '-' || event.key === '+') event.preventDefault();
 }
@@ -481,8 +487,8 @@ export default function ProductFormModal({
                                                     onValueChange={(value) => updatePriceOption(index, 'price', nonNegativeValue(value))}
                                                     className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                                                 />
-                                                {errors[`price_options.${index}.price`] && (
-                                                    <p className="mt-1 text-xs text-rose-600">{errors[`price_options.${index}.price`]}</p>
+                                                {(errors[`price_options.${index}.price`] || priceLimitMessage(option.price)) && (
+                                                    <p className="mt-1 text-xs text-rose-600">{errors[`price_options.${index}.price`] || priceLimitMessage(option.price)}</p>
                                                 )}
                                             </div>
                                             <div className="flex items-end gap-1 self-end pb-0.5">
@@ -638,9 +644,9 @@ export default function ProductFormModal({
                                     className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                                     placeholder="Isi harga jual"
                                 />
-                                {errors.price && (
+                                {(errors.price || priceLimitMessage(data.price)) && (
                                     <p className="mt-1.5 text-sm text-red-600">
-                                        {errors.price}
+                                        {errors.price || priceLimitMessage(data.price)}
                                     </p>
                                 )}
                             </div>

@@ -26,6 +26,10 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ProductController extends Controller
 {
+    private const MAX_PRICE = 99999999;
+
+    private const MAX_PRICE_MESSAGE = 'Harga maksimal Rp 99.999.999.';
+
     public function index(Request $request): Response
     {
         $tenantId = $request->user()->tenant_id;
@@ -191,7 +195,7 @@ class ProductController extends Controller
             }
             $validCost = filter_var($cost, FILTER_VALIDATE_INT) !== false && (int) $cost >= 0 && (int) $cost <= 999999999999;
             $validMargin = is_numeric($margin) && (float) $margin >= 0 && (float) $margin <= 999999.99;
-            $validPrice = filter_var($price, FILTER_VALIDATE_INT) !== false && (int) $price >= 0 && (int) $price <= 999999999999;
+            $validPrice = filter_var($price, FILTER_VALIDATE_INT) !== false && (int) $price >= 0 && (int) $price <= self::MAX_PRICE;
             if (! $validCost) {
                 $rowErrors[] = 'Modal per item harus bilangan bulat antara 0 dan 999.999.999.999';
             }
@@ -199,7 +203,7 @@ class ProductController extends Controller
                 $rowErrors[] = 'keuntungan harus berupa angka minimal 0';
             }
             if (! $validPrice) {
-                $rowErrors[] = 'harga jual harus bilangan bulat antara 0 dan 999.999.999.999';
+                $rowErrors[] = 'harga jual harus bilangan bulat antara 0 dan 99.999.999';
             }
             if ($validCost && $validPrice && (int) $cost > (int) $price) {
                 $rowErrors[] = 'Modal per item tidak boleh melebihi harga jual';
@@ -370,7 +374,7 @@ class ProductController extends Controller
                 'required',
                 Rule::exists('categories', 'id')->where('tenant_id', $tenantId),
             ],
-            'price' => ['required', 'integer', 'min:0', 'max:999999999999'],
+            'price' => ['required', 'integer', 'min:0', 'max:'.self::MAX_PRICE],
             // Bandingkan modal dengan harga jual hanya jika harga jual valid, supaya
             // form kosong tidak memunculkan error modal yang membingungkan.
             'cost' => array_values(array_filter([
@@ -394,10 +398,12 @@ class ProductController extends Controller
             'price_options' => ['nullable', 'array', 'min:1'],
             'price_options.*.id' => ['nullable', 'integer'],
             'price_options.*.name' => ['required_with:price_options', 'string', 'max:100'],
-            'price_options.*.price' => ['required_with:price_options', 'integer', 'min:0', 'max:999999999999'],
+            'price_options.*.price' => ['required_with:price_options', 'integer', 'min:0', 'max:'.self::MAX_PRICE],
             'price_options.*.is_default' => ['required_with:price_options', 'boolean'],
             'price_options.*.is_active' => ['required_with:price_options', 'boolean'],
         ], [
+            'price.max' => self::MAX_PRICE_MESSAGE,
+            'price_options.*.price.max' => self::MAX_PRICE_MESSAGE,
             'cost.lte' => 'Modal per item tidak boleh lebih besar dari harga jual.',
             'barcode.unique' => 'Barcode sudah dipakai produk lain di toko ini.',
             'barcode.max' => 'Barcode maksimal 100 karakter.',

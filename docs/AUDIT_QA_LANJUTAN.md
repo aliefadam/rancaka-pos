@@ -23,15 +23,15 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 | Kode | Tingkat | Temuan | Acuan lama | Status audit | Pengerjaan |
 |---|---|---|---|---|---|
 | L-01 | Tinggi | Pop-up "Transaksi Selesai" tidak menampilkan kembalian | Catatan video (1 Des) | Belum diperbaiki | Perlu diuji |
-| L-02 | Tinggi | Ringkasan Pembayaran di Riwayat Transaksi ikut menghitung transaksi yang dibatalkan | Temuan baru | Baru | Belum |
+| L-02 | Tinggi | Ringkasan Pembayaran di Riwayat Transaksi ikut menghitung transaksi yang dibatalkan | Temuan baru | Baru | Perlu diuji |
 | L-03 | Sedang | Notifikasi ganda untuk satu aksi | S-08 | Belum diperbaiki | Perlu diuji |
 | L-04 | Sedang | Kolom "Cari menu" tidak tersedia di layar HP | Catatan video (1 Des) | Belum diperbaiki | Belum |
 | L-05 | Sedang | Produk yang tidak melacak stok muncul di pilihan Penyesuaian Stok | T-04 | Belum diperbaiki | Belum |
 | L-06 | Sedang | Pengembalian stok akibat pembatalan dicatat bertipe "penyesuaian" | T-08 | Belum diperbaiki | Belum |
 | L-07 | Sedang | Riwayat mutasi tidak punya catatan stok awal | T-07 | Belum diperbaiki | Belum |
 | L-08 | Sedang | Data bahan baku di halaman Produk selalu bertanda stok menipis | T-05 | Belum diperbaiki | Belum |
-| L-09 | Sedang | Kas aktual di dialog Tutup Sesi sudah terisi 0 | Temuan baru | Baru | Belum |
-| L-10 | Sedang | Batas maksimum harga produk tidak divalidasi di form | K-01 (sisa) | Sebagian | Belum |
+| L-09 | Sedang | Kas aktual di dialog Tutup Sesi sudah terisi 0 | Temuan baru | Baru | Perlu diuji |
+| L-10 | Sedang | Batas maksimum harga produk tidak divalidasi di form | K-01 (sisa) | Sebagian | Perlu diuji |
 | L-11 | Rendah | Riwayat mutasi tanpa filter, label tipe mentah | S-18 | Belum diperbaiki | Belum |
 | L-12 | Rendah | ID internal tampil di daftar Transaksi Ditahan | S-21 | Belum diperbaiki | Belum |
 | L-13 | Rendah | Tombol ikon tanpa nama di halaman Akses Karyawan | S-09 (sisa) | Sebagian | Belum |
@@ -65,7 +65,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 
 #### L-02 — Ringkasan Pembayaran di Riwayat Transaksi ikut menghitung transaksi yang dibatalkan
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Tinggi
 - Acuan / status audit: Temuan baru · Baru
 - Lokasi: Kasir › Riwayat transaksi (kartu Ringkasan Pembayaran)
@@ -73,6 +73,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 - Hasil: Kartu Tunai tetap "17 · Rp 2.045.000" (angka sebelum pembatalan). Seharusnya 16 · Rp 1.985.000. Beranda sudah benar (penjualan hari ini Rp 44.000, 2 transaksi).
 - Dampak: Angka antarmenu tidak cocok; rekap kas dari halaman ini akan lebih besar dari uang sebenarnya.
 - Rekomendasi: Kecualikan status Dibatalkan dari ringkasan pembayaran, atau tampilkan terpisah ("Dibatalkan: 1 · Rp 60.000").
+- Implementasi: Ringkasan pembayaran hanya menghitung transaksi selesai (`TransactionHistoryController.php`); yang dibatalkan ditulis terpisah di bawah kartu, misalnya "Dibatalkan: 1 · Rp 60.000". Tes: `AuditQaLanjutanTest.php`.
 
 ![Gambar 3](audit-qa-lanjutan/gambar-03.png)
 
@@ -183,7 +184,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 
 #### L-09 — Kas aktual di dialog Tutup Sesi sudah terisi 0
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Sedang
 - Acuan / status audit: Temuan baru · Baru
 - Lokasi: Kasir › Tutup sesi
@@ -191,6 +192,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 - Hasil: Kolom "Kas Aktual di Laci" langsung berisi 0 sehingga langsung muncul "Kas kurang Rp 219.000" dan Selisih Kas -Rp 219.000 sebelum kasir menghitung uang.
 - Dampak: Kasir bisa menutup sesi tanpa menghitung uang, dan selisih palsu tercatat.
 - Rekomendasi: Biarkan kolom kosong dan wajib diisi; tampilkan selisih setelah angka diketik.
+- Implementasi: Kas Aktual di `CloseShiftModal.jsx` mulai kosong; selisih baru tampil setelah angka diketik dan tombol tutup sesi nonaktif selama kosong. Server tetap mewajibkan isian ini. Tes: `AuditQaLanjutanTest.php`, `audit-qa.spec.js`.
 
 ![Gambar 12](audit-qa-lanjutan/gambar-12.png)
 
@@ -198,7 +200,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 
 #### L-10 — Batas maksimum harga produk tidak divalidasi di form
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Sedang
 - Acuan / status audit: K-01 (sisa) · Sebagian
 - Lokasi: Produk › Tambah Produk
@@ -206,6 +208,8 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 - Hasil: Tidak ada lagi error 500 dan halaman debug tidak bocor (sudah beres). Namun hanya Nama dan Kategori yang diberi pesan; harga 999.999.999.999 tidak ditolak.
 - Dampak: Harga tidak wajar bisa tersimpan atau memicu error saat nama diisi.
 - Rekomendasi: Terapkan aturan numeric|min:0|max:99999999 dengan pesan "Harga maksimal Rp 99.999.999".
+- Implementasi: Harga jual, pilihan harga, dan harga di file impor dibatasi Rp 99.999.999 dengan pesan "Harga maksimal Rp 99.999.999." yang langsung tampil di form (`ProductController.php`, `ProductFormModal.jsx`). Harga 999.999.999.999 juga ditolak server saat isian lain valid. Tes: `AuditQaLanjutanTest.php`, `ProductManagementTest.php`, `audit-qa.spec.js`.
+- Catatan: Batas ini menggantikan batas lama Rp 999.999.999.999 (perubahan 6 Agustus 2026). Produk lama yang harganya di atas batas tidak bisa disimpan ulang sebelum harganya diturunkan.
 
 ![Gambar 13](audit-qa-lanjutan/gambar-13.png)
 

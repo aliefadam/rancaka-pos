@@ -9,11 +9,11 @@ function formatRupiah(value) {
 
 export default function CloseShiftModal({ show, onClose, summary, heldCount = 0 }) {
     const { data, setData, post, processing, errors, reset, clearErrors } =
-        useForm({ closing_cash: '0' });
+        useForm({ closing_cash: '' });
 
     useEffect(() => {
         if (!show) return;
-        setData('closing_cash', '0');
+        setData('closing_cash', '');
         clearErrors();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [show]);
@@ -224,6 +224,7 @@ export default function CloseShiftModal({ show, onClose, summary, heldCount = 0 
                             <MoneyInput
                                 id="closing_cash"
                                 min="0"
+                                required
                                 value={data.closing_cash}
                                 onValueChange={(value) => setData('closing_cash', value)}
                                 onFocus={(event) => event.currentTarget.select()}
@@ -304,7 +305,9 @@ export default function CloseShiftModal({ show, onClose, summary, heldCount = 0 
                         )}
                         {heldCount > 0
                             ? 'Selesaikan Transaksi Ditahan'
-                            : hasFinancialSummary && !isCashMatched
+                            : closingCash === null
+                              ? 'Isi Kas Aktual Dulu'
+                              : hasFinancialSummary && !isCashMatched
                               ? 'Cocokkan atau Bulatkan Kas'
                               : 'Tutup Sesi Kasir'}
                     </button>
