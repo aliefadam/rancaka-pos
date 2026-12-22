@@ -3,13 +3,17 @@
 namespace Tests\Feature;
 
 use App\Enums\PaymentMethod;
+use App\Enums\StockMovementType;
 use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\RawMaterial;
 use App\Models\Shift;
+use App\Models\StockMovement;
 use App\Models\Tenant;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\StockMovementService;
 use App\Services\TransactionVoidService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -167,6 +171,143 @@ class AuditQaLanjutanTest extends TestCase
             ->post(route('tenant.stock.products.adjustment'), ['product_id' => $product->id, ...$adjustment])
             ->assertSessionHasNoErrors();
         $this->assertSame(26, (int) $product->fresh()->stock);
+    }
+
+    public function test_l06_voided_sales_return_stock_with_their_own_movement_type(): void
+    {
+        [$owner, $product] = $this->store();
+        $shampoo = RawMaterial::factory()->create([
+            'tenant_id' => $owner->tenant_id, 'name' => 'Shampoo', 'unit' => 'ml', 'stock' => 4700,
+        ]);
+        $product->rawMaterials()->sync([$shampoo->id => ['quantity' => 50]]);
+
+        $this->actingAs($owner)->post(route('tenant.pos.checkout'), $this->sale($product));
+        app(TransactionVoidService::class)->voidMany($owner, [Transaction::query()->sole()->id], 'Tes QA');
+
+        $this->assertSame(20, (int) $product->fresh()->stock);
+        $this->assertSame('4700.00', $shampoo->fresh()->stock);
+        $this->assertDatabaseHas('stock_movements', ['stockable_type' => Product::class, 'type' => 'sale_void', 'quantity' => 2]);
+        $this->assertDatabaseHas('stock_movements', ['stockable_type' => RawMaterial::class, 'type' => 'sale_void', 'quantity' => 100]);
+        $this->assertDatabaseMissing('stock_movements', ['type' => 'adjustment']);
+    }
+
+    public function test_l06_migration_relabels_only_old_void_movements(): void
+    {
+        [$owner, $product] = $this->store();
+        $void = StockMovementService::record($product, StockMovementType::Adjustment, 2, 'Pembatalan transaksi TRX20261207-0002 (Kasir: Rina; Alasan: Tes)', $owner->id);
+        $manual = StockMovementService::record($product, StockMovementType::Adjustment, 1, 'Penambahan: Pembatalan transaksi', $owner->id);
+        $purchase = StockMovementService::record($product, StockMovementType::Adjustment, -1, 'Pembatalan belanja stok BL-1: salah', $owner->id);
+
+        $migration = require database_path('migrations/2026_12_22_000000_separate_sale_void_stock_movements.php');
+        $migration->up();
+
+        $this->assertSame(StockMovementType::SaleVoid, $void->fresh()->type);
+        $this->assertSame(StockMovementType::Adjustment, $manual->fresh()->type);
+        $this->assertSame(StockMovementType::Adjustment, $purchase->fresh()->type);
+
+        $migration->down();
+        $this->assertSame(StockMovementType::Adjustment, $void->fresh()->type);
+    }
+
+    public function test_l07_new_items_and_direct_stock_edits_keep_the_history_equal_to_the_stock(): void
+    {
+        [$owner, , $category] = $this->store();
+        $productData = [
+            'name' => 'Pasir Kucing', 'category_id' => $category->id, 'price' => 20000, 'cost' => 12000,
+            'margin_percentage' => 66.67, 'track_stock' => true, 'stock' => 200_000_000, 'is_active' => true,
+        ];
+        $materialData = ['name' => 'Shampoo Curah', 'unit' => 'ml', 'stock' => 5000, 'average_cost' => 10, 'is_active' => true];
+
+        $this->actingAs($owner)->post(route('tenant.products.store'), $productData)->assertSessionHasNoErrors();
+        $this->actingAs($owner)->post(route('tenant.products.store'), [...$productData, 'name' => 'Stok Kosong', 'stock' => 0])->assertSessionHasNoErrors();
+        $this->actingAs($owner)->post(route('tenant.raw-materials.store'), $materialData)->assertSessionHasNoErrors();
+
+        $product = Product::where('name', 'Pasir Kucing')->sole();
+        $material = RawMaterial::sole();
+        foreach ([$product, $material] as $item) {
+            $movement = $item->stockMovements()->sole();
+            $this->assertSame(StockMovementType::Opening, $movement->type);
+            $this->assertEquals($item->stock, $movement->quantity);
+        }
+        $this->assertSame(200_000_000, (int) $product->stock);
+        $this->assertSame(12000.0, (float) $product->cost);
+        $this->assertSame(0, Product::where('name', 'Stok Kosong')->sole()->stockMovements()->count());
+
+        // Simpan tanpa mengubah stok tidak menambah catatan; mengubah stok menambah satu penyesuaian.
+        $this->actingAs($owner)->put(route('tenant.products.update', $product), [...$productData, 'price' => 21000])->assertSessionHasNoErrors();
+        $this->assertSame(1, $product->stockMovements()->count());
+        $this->actingAs($owner)->put(route('tenant.products.update', $product), [...$productData, 'stock' => 30])->assertSessionHasNoErrors();
+        $this->actingAs($owner)->put(route('tenant.raw-materials.update', $material), [...$materialData, 'stock' => 4500.5])->assertSessionHasNoErrors();
+
+        foreach ([$product, $material] as $item) {
+            $this->assertSame(2, $item->stockMovements()->count());
+            $this->assertEquals((float) $item->fresh()->stock, (float) $item->stockMovements()->sum('quantity'));
+        }
+    }
+
+    public function test_l07_sample_products_record_opening_stock(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $owner = User::factory()->create(['tenant_id' => $tenant->id, 'role' => UserRole::Owner]);
+
+        $this->actingAs($owner)->post(route('tenant.onboarding.sample-data.store'))->assertSessionHasNoErrors();
+
+        $this->assertSame(5, StockMovement::where('type', StockMovementType::Opening)->count());
+        $this->assertEquals(Product::sum('stock'), StockMovement::sum('quantity'));
+    }
+
+    public function test_l07_backfill_command_previews_then_records_missing_opening_stock_once(): void
+    {
+        [$owner, $product] = $this->store();
+        StockMovementService::record($product, StockMovementType::Sale, -3, 'Terjual', $owner->id);
+
+        $this->artisan('stock:backfill-opening')->assertSuccessful();
+        $this->assertSame(1, $product->stockMovements()->count());
+
+        $this->artisan('stock:backfill-opening', ['--apply' => true])->assertSuccessful();
+        $this->artisan('stock:backfill-opening', ['--apply' => true])->assertSuccessful();
+
+        $opening = $product->stockMovements()->where('type', StockMovementType::Opening)->sole();
+        $this->assertSame('20.00', $opening->quantity);
+        $this->assertSame(17, (int) $product->fresh()->stock);
+        $this->assertEquals(17, $product->stockMovements()->sum('quantity'));
+    }
+
+    public function test_l08_product_page_reports_low_stock_materials_correctly(): void
+    {
+        [$owner] = $this->store();
+        foreach (['Kantong Plastik' => 300, 'Pasir Curah' => 3, 'Shampoo' => 4700] as $name => $stock) {
+            RawMaterial::factory()->create(['tenant_id' => $owner->tenant_id, 'name' => $name, 'stock' => $stock]);
+        }
+
+        $this->actingAs($owner)
+            ->get(route('tenant.products.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('rawMaterials.0.is_low_stock', false)
+                ->where('rawMaterials.1.is_low_stock', true)
+                ->where('rawMaterials.2.is_low_stock', false));
+    }
+
+    public function test_l11_stock_history_can_be_filtered_by_type_and_period(): void
+    {
+        [$owner, $product] = $this->store();
+        $old = StockMovementService::record($product, StockMovementType::In, 5, 'Lama', $owner->id);
+        $old->forceFill(['created_at' => now()->subDays(10)])->saveQuietly();
+        StockMovementService::record($product, StockMovementType::In, 1, 'Baru', $owner->id);
+        StockMovementService::record($product, StockMovementType::Sale, -1, 'Terjual', $owner->id);
+
+        $assertTotal = fn (int $expected, array $filters) => $this->actingAs($owner)
+            ->get(route('tenant.stock.products.index', $filters))
+            ->assertInertia(fn (Assert $page) => $page
+                ->reloadOnly('history', fn (Assert $page) => $page->where('history.total', $expected)));
+
+        $today = now()->toDateString();
+        $assertTotal(3, []);
+        $assertTotal(2, ['history_type' => 'in']);
+        $assertTotal(2, ['history_from' => $today, 'history_to' => $today]);
+        $assertTotal(1, ['history_type' => 'in', 'history_from' => $today]);
+        $assertTotal(1, ['history_to' => now()->subDays(10)->toDateString()]);
+        $assertTotal(3, ['history_type' => 'ngawur', 'history_from' => '2026-99-99']);
     }
 
     /**

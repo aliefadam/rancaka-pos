@@ -69,13 +69,12 @@ export default function StockPage({
     const [adjustOpen, setAdjustOpen] = useState(false);
     const [historyOpen, setHistoryOpen] = useState(false);
     const [historyLoading, setHistoryLoading] = useState(false);
-    const [historySearch, setHistorySearch] = useState('');
+    const [historyFilters, setHistoryFilters] = useState({ search: '', type: '', from: '', to: '' });
     const isFirstRun = useRef(true);
     // Produk yang stoknya tidak dilacak (misalnya jasa) tidak bisa ditambah atau dikurangi stoknya.
     const trackedItems = items.filter((item) => item.track_stock !== false);
 
     useRefreshOnFocus(!inOpen && !adjustOpen && !historyOpen, ['items']);
-    const isHistoryFirstRun = useRef(true);
 
     useEffect(() => {
         if (isFirstRun.current) {
@@ -100,13 +99,16 @@ export default function StockPage({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [search]);
 
-    const loadHistory = (historySearchValue, page) => {
+    const loadHistory = (filterValues, page) => {
         setHistoryLoading(true);
         router.reload({
             only: ['history'],
             data: {
                 ...(search ? { search } : {}),
-                history_search: historySearchValue,
+                history_search: filterValues.search,
+                history_type: filterValues.type,
+                history_from: filterValues.from,
+                history_to: filterValues.to,
                 history_page: page,
             },
             preserveScroll: true,
@@ -117,19 +119,14 @@ export default function StockPage({
 
     useEffect(() => {
         if (!historyOpen) return;
-        if (isHistoryFirstRun.current) {
-            isHistoryFirstRun.current = false;
-            return;
-        }
-
-        const timeout = setTimeout(() => loadHistory(historySearch, 1), 400);
+        const timeout = setTimeout(() => loadHistory(historyFilters, 1), 400);
         return () => clearTimeout(timeout);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [historySearch]);
+    }, [historyFilters]);
 
     const openHistory = () => {
         setHistoryOpen(true);
-        loadHistory(historySearch, 1);
+        loadHistory(historyFilters, 1);
     };
 
     return (
@@ -261,9 +258,9 @@ export default function StockPage({
                 entityLabel={entityLabel}
                 history={history}
                 loading={historyLoading}
-                search={historySearch}
-                onSearchChange={setHistorySearch}
-                onPageChange={(page) => loadHistory(historySearch, page)}
+                filters={historyFilters}
+                onFiltersChange={setHistoryFilters}
+                onPageChange={(page) => loadHistory(historyFilters, page)}
             />
         </AdminLayout>
     );

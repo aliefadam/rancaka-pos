@@ -72,7 +72,7 @@ class TransactionVoidService
                 $original = StockMovement::query()->whereMorphedTo('reference', $item)->whereMorphedTo('stockable', $item->product)->where('type', StockMovementType::Sale)->oldest('id')->first();
                 StockMovementService::record(
                     $item->product,
-                    StockMovementType::Adjustment,
+                    StockMovementType::SaleVoid,
                     $item->quantity,
                     $note,
                     $actor->id,
@@ -84,7 +84,7 @@ class TransactionVoidService
                 $original = StockMovement::query()->whereMorphedTo('reference', $item)->whereMorphedTo('stockable', $rawMaterial)->where('type', StockMovementType::Sale)->oldest('id')->first();
                 StockMovementService::record(
                     $rawMaterial,
-                    StockMovementType::Adjustment,
+                    StockMovementType::SaleVoid,
                     $rawMaterial->pivot->quantity * $item->quantity,
                     $note,
                     $actor->id,

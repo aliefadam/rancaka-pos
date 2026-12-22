@@ -6,8 +6,10 @@ use App\Enums\StockOpnameStatus;
 use App\Http\Controllers\Controller;
 use App\Models\RawMaterial;
 use App\Models\StockOpnameItem;
+use App\Services\StockMovementService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -43,7 +45,10 @@ class RawMaterialController extends Controller
             $validated['opening_cost_confirmed_by'] = $request->user()->id;
         }
 
-        $request->user()->tenant->rawMaterials()->create($validated);
+        DB::transaction(function () use ($request, $validated) {
+            $rawMaterial = $request->user()->tenant->rawMaterials()->create($validated);
+            StockMovementService::logOpening($rawMaterial, $request->user()->id);
+        });
 
         return redirect()->route('tenant.raw-materials.index')->with('success', 'Bahan baku berhasil ditambahkan.');
     }
@@ -68,7 +73,13 @@ class RawMaterialController extends Controller
             }
         }
 
-        $rawMaterial->update($validated);
+        DB::transaction(function () use ($request, $rawMaterial, $validated) {
+            $rawMaterial = RawMaterial::lockForUpdate()->findOrFail($rawMaterial->id);
+            $stockBefore = (float) $rawMaterial->stock;
+            $costBefore = (float) $rawMaterial->average_cost;
+            $rawMaterial->update($validated);
+            StockMovementService::logManualEdit($rawMaterial, $stockBefore, $costBefore, $request->user()->id);
+        });
 
         return redirect()->route('tenant.raw-materials.index')->with('success', 'Bahan baku berhasil diperbarui.');
     }

@@ -263,6 +263,8 @@ class StockOpnameService
             ->where('stockable_type', $item->stockable_type)
             ->where('stockable_id', $item->stockable_id)
             ->where('id', '>', $opname->snapshot_movement_id)
+            // Catatan stok awal tidak mengubah stok, jadi tidak ikut dihitung.
+            ->where('type', '!=', StockMovementType::Opening)
             ->where('created_at', '<=', $countedAt);
         $expected = round((float) $item->system_stock_snapshot + (float) (clone $movements)->sum('quantity'), 4);
         $lastMovement = (clone $movements)->latest('id')->first();

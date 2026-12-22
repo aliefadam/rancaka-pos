@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Services\StockMovementService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,7 @@ class OnboardingSampleDataController extends Controller
             return back()->with('error', 'Data contoh tidak dapat diisi setelah toko mempunyai transaksi.');
         }
 
-        DB::transaction(function () use ($tenant): void {
+        DB::transaction(function () use ($request, $tenant): void {
             $categoryName = $tenant->categories()->where('name', 'Produk Contoh')->exists()
                 ? 'Produk Contoh Rancaka'
                 : 'Produk Contoh';
@@ -52,6 +53,7 @@ class OnboardingSampleDataController extends Controller
                     'is_active' => true,
                     'sort_order' => 0,
                 ]);
+                StockMovementService::logOpening($product, $request->user()->id);
             }
         });
 

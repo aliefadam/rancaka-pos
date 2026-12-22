@@ -37,7 +37,9 @@ class RawMaterialStockController extends Controller
                 ->when($historySearch, function ($query, $historySearch) {
                     $query->whereHasMorph('stockable', [RawMaterial::class], fn ($q) => $q->where('name', 'like', "%{$historySearch}%"));
                 })
+                ->filterHistory($request)
                 ->latest()
+                ->latest('id')
                 ->paginate(8, ['*'], 'history_page')
                 ->withQueryString()),
         ]);

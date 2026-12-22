@@ -1,22 +1,33 @@
+import LocalizedDateInput from '@/Components/LocalizedDateInput';
 import Modal from '@/Components/Modal';
+import Select from '@/Components/Select';
 
 const typeLabels = {
-    in: 'masuk',
-    sale: 'keluar-transaksi',
-    adjustment: 'penyesuaian',
-    transfer_out: 'transfer keluar',
-    transfer_in: 'transfer masuk',
-    transfer_return: 'pengembalian transfer',
+    opening: 'Stok awal',
+    in: 'Stok masuk',
+    sale: 'Terjual',
+    sale_void: 'Pembatalan',
+    adjustment: 'Penyesuaian',
+    transfer_out: 'Pindah stok keluar',
+    transfer_in: 'Pindah stok masuk',
+    transfer_return: 'Pindah stok dikembalikan',
 };
 
 const typeStyles = {
+    opening: 'bg-indigo-50 text-indigo-700',
     in: 'bg-emerald-50 text-emerald-700',
     sale: 'bg-slate-100 text-slate-600',
+    sale_void: 'bg-rose-50 text-rose-700',
     adjustment: 'bg-amber-50 text-amber-700',
     transfer_out: 'bg-orange-50 text-orange-700',
     transfer_in: 'bg-sky-50 text-sky-700',
     transfer_return: 'bg-violet-50 text-violet-700',
 };
+
+const typeOptions = [
+    { value: '', label: 'Semua tipe' },
+    ...Object.entries(typeLabels).map(([value, label]) => ({ value, label })),
+];
 
 function formatDateTime(value) {
     return new Date(value).toLocaleString('id-ID', {
@@ -39,10 +50,20 @@ export default function StockHistoryModal({
     entityLabel,
     history,
     loading,
-    search,
-    onSearchChange,
+    filters,
+    onFiltersChange,
     onPageChange,
 }) {
+    const change = (field, value) => onFiltersChange({ ...filters, [field]: value });
+    // Bahan baku tidak bisa dipindahkan antarcabang.
+    const visibleTypeOptions = entityLabel === 'Produk'
+        ? typeOptions
+        : typeOptions.filter((option) => !option.value.startsWith('transfer_'));
+    const hasFilters = Boolean(filters.search || filters.type || filters.from || filters.to);
+    const emptyMessage = hasFilters
+        ? 'Tidak ada mutasi stok yang cocok dengan filter.'
+        : 'Belum ada riwayat mutasi stok.';
+
     return (
         <Modal show={show} onClose={onClose} maxWidth="4xl">
             <Modal.Header>
@@ -52,17 +73,40 @@ export default function StockHistoryModal({
             </Modal.Header>
 
             <Modal.Body>
-                <div className="relative mb-4">
+                <div className="relative mb-3">
                     <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                         <i className="fi fi-rr-search" />
                     </span>
                     <input
                         type="text"
-                        value={search}
-                        onChange={(e) => onSearchChange(e.target.value)}
+                        value={filters.search}
+                        onChange={(e) => change('search', e.target.value)}
                         placeholder={`Cari ${entityLabel.toLowerCase()}...`}
                         className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                     />
+                </div>
+
+                <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
+                    <div>
+                        <label htmlFor="history_from" className="mb-1 block text-xs font-semibold text-slate-600">Dari tanggal</label>
+                        <LocalizedDateInput id="history_from" value={filters.from} max={filters.to || undefined} onChange={(value) => change('from', value)} />
+                    </div>
+                    <div>
+                        <label htmlFor="history_to" className="mb-1 block text-xs font-semibold text-slate-600">Sampai tanggal</label>
+                        <LocalizedDateInput id="history_to" value={filters.to} min={filters.from || undefined} onChange={(value) => change('to', value)} />
+                    </div>
+                    <div>
+                        <p className="mb-1 text-xs font-semibold text-slate-600">Tipe mutasi</p>
+                        <Select value={filters.type} onChange={(value) => change('type', value)} options={visibleTypeOptions} placeholder="Semua tipe" />
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => onFiltersChange({ search: '', type: '', from: '', to: '' })}
+                        disabled={!hasFilters}
+                        className="h-[42px] rounded-lg px-3.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        Hapus filter
+                    </button>
                 </div>
 
                 {loading || !history ? (
@@ -152,7 +196,7 @@ export default function StockHistoryModal({
                                                 colSpan={6}
                                                 className="py-16 text-center text-sm text-slate-400"
                                             >
-                                                Belum ada riwayat mutasi stok.
+                                                {emptyMessage}
                                             </td>
                                         </tr>
                                     )}
@@ -209,7 +253,7 @@ export default function StockHistoryModal({
 
                             {history.data.length === 0 && (
                                 <p className="py-16 text-center text-sm text-slate-400">
-                                    Belum ada riwayat mutasi stok.
+                                    {emptyMessage}
                                 </p>
                             )}
                         </div>

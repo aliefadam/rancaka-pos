@@ -39,7 +39,9 @@ class ProductStockController extends Controller
                 ->when($historySearch, function ($query, $historySearch) {
                     $query->whereHasMorph('stockable', [Product::class], fn ($q) => $q->where('name', 'like', "%{$historySearch}%"));
                 })
+                ->filterHistory($request)
                 ->latest()
+                ->latest('id')
                 ->paginate(8, ['*'], 'history_page')
                 ->withQueryString()),
         ]);

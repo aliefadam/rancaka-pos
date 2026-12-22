@@ -27,12 +27,12 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 | L-03 | Sedang | Notifikasi ganda untuk satu aksi | S-08 | Belum diperbaiki | Perlu diuji |
 | L-04 | Sedang | Kolom "Cari menu" tidak tersedia di layar HP | Catatan video (1 Des) | Belum diperbaiki | Perlu diuji |
 | L-05 | Sedang | Produk yang tidak melacak stok muncul di pilihan Penyesuaian Stok | T-04 | Belum diperbaiki | Perlu diuji |
-| L-06 | Sedang | Pengembalian stok akibat pembatalan dicatat bertipe "penyesuaian" | T-08 | Belum diperbaiki | Belum |
-| L-07 | Sedang | Riwayat mutasi tidak punya catatan stok awal | T-07 | Belum diperbaiki | Belum |
-| L-08 | Sedang | Data bahan baku di halaman Produk selalu bertanda stok menipis | T-05 | Belum diperbaiki | Belum |
+| L-06 | Sedang | Pengembalian stok akibat pembatalan dicatat bertipe "penyesuaian" | T-08 | Belum diperbaiki | Perlu diuji |
+| L-07 | Sedang | Riwayat mutasi tidak punya catatan stok awal | T-07 | Belum diperbaiki | Perlu diuji |
+| L-08 | Sedang | Data bahan baku di halaman Produk selalu bertanda stok menipis | T-05 | Belum diperbaiki | Perlu diuji |
 | L-09 | Sedang | Kas aktual di dialog Tutup Sesi sudah terisi 0 | Temuan baru | Baru | Perlu diuji |
 | L-10 | Sedang | Batas maksimum harga produk tidak divalidasi di form | K-01 (sisa) | Sebagian | Perlu diuji |
-| L-11 | Rendah | Riwayat mutasi tanpa filter, label tipe mentah | S-18 | Belum diperbaiki | Belum |
+| L-11 | Rendah | Riwayat mutasi tanpa filter, label tipe mentah | S-18 | Belum diperbaiki | Perlu diuji |
 | L-12 | Rendah | ID internal tampil di daftar Transaksi Ditahan | S-21 | Belum diperbaiki | Belum |
 | L-13 | Rendah | Tombol ikon tanpa nama di halaman Akses Karyawan | S-09 (sisa) | Sebagian | Belum |
 | L-14 | Rendah | Detail Transaksi tidak menampilkan uang diterima dan kembalian | Temuan baru | Baru | Belum |
@@ -139,7 +139,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 
 #### L-06 — Pengembalian stok akibat pembatalan dicatat bertipe "penyesuaian"
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Sedang
 - Acuan / status audit: T-08 · Belum diperbaiki
 - Lokasi: Riwayat Mutasi Stok Bahan Baku (dan produk)
@@ -147,6 +147,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 - Hasil: Muncul +50 ml Shampoo Grooming Curah bertipe "penyesuaian" dengan keterangan "Pembatalan transaksi … (Kasir: Rina; Alasan: Tes QA pembatalan)". Stok sudah kembali dengan benar.
 - Dampak: Pembatalan tercampur dengan koreksi stok manual; sulit dipisahkan saat audit.
 - Rekomendasi: Tambahkan tipe mutasi khusus "pembatalan" atau "retur".
+- Implementasi: Tipe mutasi baru "Pembatalan" dipakai saat transaksi dibatalkan (`TransactionVoidService.php`). Migrasi `2026_12_22_000000` juga memindahkan catatan pembatalan lama ke tipe ini. Tes: `AuditQaLanjutanTest.php`.
 
 ![Gambar 9](audit-qa-lanjutan/gambar-09.png)
 
@@ -154,7 +155,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 
 #### L-07 — Riwayat mutasi tidak punya catatan stok awal
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Sedang
 - Acuan / status audit: T-07 · Belum diperbaiki
 - Lokasi: Riwayat Mutasi Stok Bahan Baku
@@ -162,6 +163,8 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 - Hasil: 7 catatan: 6 keluar-transaksi dan 1 penyesuaian; tidak ada catatan masuk untuk stok pembukaan. Stok 4.700 ml tidak bisa dicocokkan dengan jumlah mutasi.
 - Dampak: Riwayat tidak dapat direkonsiliasi.
 - Rekomendasi: Catat mutasi "stok awal" saat produk/bahan baku dibuat dengan stok awal > 0.
+- Implementasi: Mutasi "Stok awal" dicatat saat produk atau bahan baku dibuat, diimpor, atau diisi dari data contoh. Perubahan stok lewat form Edit kini juga tercatat sebagai penyesuaian, karena sebelumnya tidak meninggalkan jejak. Tes: `AuditQaLanjutanTest.php`.
+- Catatan: Barang lama belum punya catatan stok awal. Lihat dulu hasilnya dengan `php artisan stock:backfill-opening`, lalu simpan dengan `php artisan stock:backfill-opening --apply`. Angkanya dihitung dari stok saat ini dikurangi seluruh mutasi; stok barang tidak berubah.
 
 ![Gambar 10](audit-qa-lanjutan/gambar-10.png)
 
@@ -169,7 +172,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 
 #### L-08 — Data bahan baku di halaman Produk selalu bertanda stok menipis
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Sedang
 - Acuan / status audit: T-05 · Belum diperbaiki
 - Lokasi: Respons /tenant/products (prop rawMaterials)
@@ -177,6 +180,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 - Hasil: Ketiga bahan baku bernilai is_low_stock = true, termasuk Kantong Plastik Belanja (300 pcs) dan Shampoo Grooming Curah (4.700 ml). Di /tenant/raw-materials nilainya benar (hanya Pasir Curah 3 kg). Belum terlihat di tampilan.
 - Dampak: Berisiko menampilkan peringatan palsu bila data ini dipakai di form resep.
 - Rekomendasi: Sertakan kolom stock pada query bahan baku di controller Produk.
+- Implementasi: Kolom `stock` disertakan di data bahan baku halaman Produk (`ProductController.php`). Tes: `AuditQaLanjutanTest.php`.
 
 ![Gambar 11](audit-qa-lanjutan/gambar-11.png)
 
@@ -221,7 +225,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 
 #### L-11 — Riwayat mutasi tanpa filter, label tipe mentah
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Rendah
 - Acuan / status audit: S-18 · Belum diperbaiki
 - Lokasi: Riwayat Mutasi Stok Produk & Bahan Baku
@@ -229,6 +233,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 - Hasil: Hanya ada kolom cari nama. Tidak ada filter tanggal atau tipe. Tipe ditulis seperti kode: "keluar-transaksi".
 - Dampak: Sulit menelusuri mutasi pada periode tertentu.
 - Rekomendasi: Tambahkan filter periode dan tipe; ganti label menjadi "Terjual", "Pembatalan", "Stok masuk", dst.
+- Implementasi: Dialog riwayat punya filter tanggal dan tipe, dengan label "Terjual", "Pembatalan", "Stok masuk", "Stok awal", dan seterusnya (`StockHistoryModal.jsx`, `StockMovement.php`). Tes: `AuditQaLanjutanTest.php`, `audit-qa.spec.js`.
 
 ![Gambar 14](audit-qa-lanjutan/gambar-14.png)
 

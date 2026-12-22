@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\StockOpnameItem;
 use App\Services\OptimizedUploadService;
+use App\Services\StockMovementService;
 use App\Support\UploadRules;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -47,7 +48,7 @@ class ProductController extends Controller
         return Inertia::render('Tenant/Products/Index', [
             'products' => $products,
             'categories' => $request->user()->tenant->categories()->orderBy('name')->get(['id', 'name']),
-            'rawMaterials' => $request->user()->tenant->rawMaterials()->orderBy('name')->get(['id', 'name', 'unit']),
+            'rawMaterials' => $request->user()->tenant->rawMaterials()->orderBy('name')->get(['id', 'name', 'unit', 'stock']),
             'filters' => ['search' => $search, 'category_id' => $categoryId],
         ]);
     }
@@ -71,6 +72,7 @@ class ProductController extends Controller
                     'is_default' => true,
                     'is_active' => true,
                 ]]);
+                StockMovementService::logOpening($product, $request->user()->id);
             });
         } catch (\Throwable $error) {
             Product::deleteUnusedImage($validated['image_path'] ?? null);
@@ -255,7 +257,7 @@ class ProductController extends Controller
             return back()->with('import_errors', $errors);
         }
 
-        DB::transaction(function () use ($validRows) {
+        DB::transaction(function () use ($request, $validRows) {
             foreach ($validRows as $row) {
                 $timestamps = ['created_at' => $row['created_at'], 'updated_at' => $row['updated_at']];
                 $product = Product::query()->create(array_diff_key($row, $timestamps));
@@ -266,6 +268,7 @@ class ProductController extends Controller
                     'is_active' => true,
                     'sort_order' => 0,
                 ]);
+                StockMovementService::logOpening($product, $request->user()->id);
             }
         });
 
@@ -291,9 +294,12 @@ class ProductController extends Controller
         unset($validated['image'], $validated['remove_image']);
 
         try {
-            DB::transaction(function () use ($product, $validated, $ingredients, $priceOptions) {
+            DB::transaction(function () use ($request, $product, $validated, $ingredients, $priceOptions) {
                 $product = Product::lockForUpdate()->findOrFail($product->id);
+                $stockBefore = (float) $product->stock;
+                $costBefore = (float) $product->cost;
                 $product->update($validated);
+                StockMovementService::logManualEdit($product, $stockBefore, $costBefore, $request->user()->id);
                 $product->rawMaterials()->sync($ingredients);
                 if ($priceOptions !== null) {
                     $this->syncPriceOptions($product, $priceOptions);

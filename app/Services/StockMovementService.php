@@ -70,6 +70,52 @@ class StockMovementService
         });
     }
 
+    /**
+     * Catat stok pembukaan barang yang baru dibuat. Stok barang tidak diubah.
+     */
+    public static function logOpening(Model $stockable, int $userId): ?StockMovement
+    {
+        return self::logChange($stockable, StockMovementType::Opening, 0, self::averageCost($stockable), 'Stok awal', $userId);
+    }
+
+    /**
+     * Catat perubahan stok yang dilakukan langsung lewat form data barang. Stok barang tidak diubah lagi.
+     */
+    public static function logManualEdit(Model $stockable, float $stockBefore, float $averageBefore, int $userId): ?StockMovement
+    {
+        $label = $stockable instanceof RawMaterial ? 'Bahan Baku' : 'Produk';
+
+        return self::logChange($stockable, StockMovementType::Adjustment, $stockBefore, $averageBefore, "Stok diubah lewat Edit {$label}", $userId);
+    }
+
+    private static function logChange(Model $stockable, StockMovementType $type, float $stockBefore, float $averageBefore, string $note, int $userId): ?StockMovement
+    {
+        $stockAfter = (float) $stockable->stock;
+        $quantity = round($stockAfter - $stockBefore, 2);
+
+        if ($quantity === 0.0) {
+            return null;
+        }
+
+        $averageAfter = self::averageCost($stockable);
+
+        return StockMovement::create([
+            'tenant_id' => $stockable->tenant_id,
+            'stockable_type' => $stockable->getMorphClass(),
+            'stockable_id' => $stockable->id,
+            'type' => $type,
+            'quantity' => $quantity,
+            'note' => $note,
+            'user_id' => $userId,
+            'stock_before' => $stockBefore,
+            'stock_after' => $stockAfter,
+            'average_cost_before' => $averageBefore,
+            'average_cost_after' => $averageAfter,
+            'unit_cost_snapshot' => $averageAfter,
+            'total_cost_snapshot' => round(abs($quantity) * $averageAfter, 4),
+        ]);
+    }
+
     private static function averageCost(Model $stockable): float
     {
         return (float) ($stockable instanceof RawMaterial ? $stockable->average_cost : $stockable->cost);

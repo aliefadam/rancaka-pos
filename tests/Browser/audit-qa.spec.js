@@ -113,3 +113,32 @@ test('L-05 dan L-16 produk jasa berlabel jelas dan tidak ada di pilihan stok', a
         await page.reload();
     }
 });
+
+test('L-06, L-07, L-11 riwayat stok berlabel jelas dan bisa disaring', async ({ page }) => {
+    await login(page);
+    await page.goto('/tenant/stock/products');
+    await page.getByRole('button', { name: 'Penyesuaian' }).click();
+    const form = page.getByRole('dialog');
+    await form.getByRole('button', { name: /Pilih produk/ }).click();
+    await page.getByText(/E2E Kopi Botol \(stok:/).click();
+    await form.getByLabel(/Jumlah/).fill('1');
+    await form.getByRole('button', { name: 'Simpan' }).click();
+    await expect(toasts(page)).toHaveCount(1);
+
+    await page.getByRole('button', { name: 'Riwayat', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('cell', { name: 'Terjual', exact: true }).first()).toBeVisible();
+    await expect(dialog.getByRole('cell', { name: 'Penyesuaian', exact: true })).toBeVisible();
+    await expect(dialog.getByText('keluar-transaksi')).toHaveCount(0);
+
+    // Pilihan filter pertama harus langsung berlaku.
+    await dialog.getByRole('button', { name: 'Semua tipe' }).click();
+    await page.getByRole('button', { name: 'Penyesuaian', exact: true }).or(page.getByRole('option', { name: 'Penyesuaian' })).last().click();
+    await expect(dialog.getByRole('cell', { name: 'Terjual', exact: true })).toHaveCount(0);
+    await expect(dialog.getByRole('cell', { name: 'Penyesuaian', exact: true })).toHaveCount(1);
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/l11.png` });
+    await dialog.getByRole('button', { name: 'Hapus filter' }).click();
+    await expect(dialog.getByRole('cell', { name: 'Terjual', exact: true }).first()).toBeVisible();
+    await dialog.getByLabel('Sampai tanggal').fill('01/01/2020');
+    await expect(dialog.getByText('Tidak ada mutasi stok yang cocok dengan filter.').first()).toBeVisible();
+});
