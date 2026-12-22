@@ -121,6 +121,8 @@ export default function Index({ roles, menus }) {
                                                 onClick={() =>
                                                     openEditModal(role)
                                                 }
+                                                aria-label={`Ubah akses ${role.name}`}
+                                                title="Ubah"
                                                 className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600"
                                             >
                                                 <i className="fi fi-rr-pencil" />
@@ -130,6 +132,8 @@ export default function Index({ roles, menus }) {
                                                 onClick={() =>
                                                     requestDelete(role)
                                                 }
+                                                aria-label={`Hapus akses ${role.name}`}
+                                                title="Hapus"
                                                 className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                                             >
                                                 <i className="fi fi-rr-trash" />
@@ -182,6 +186,8 @@ export default function Index({ roles, menus }) {
                                 <button
                                     type="button"
                                     onClick={() => openEditModal(role)}
+                                    aria-label={`Ubah akses ${role.name}`}
+                                    title="Ubah"
                                     className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600"
                                 >
                                     <i className="fi fi-rr-pencil" />
@@ -189,6 +195,8 @@ export default function Index({ roles, menus }) {
                                 <button
                                     type="button"
                                     onClick={() => requestDelete(role)}
+                                    aria-label={`Hapus akses ${role.name}`}
+                                    title="Hapus"
                                     className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                                 >
                                     <i className="fi fi-rr-trash" />

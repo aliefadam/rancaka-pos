@@ -33,10 +33,10 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 | L-09 | Sedang | Kas aktual di dialog Tutup Sesi sudah terisi 0 | Temuan baru | Baru | Perlu diuji |
 | L-10 | Sedang | Batas maksimum harga produk tidak divalidasi di form | K-01 (sisa) | Sebagian | Perlu diuji |
 | L-11 | Rendah | Riwayat mutasi tanpa filter, label tipe mentah | S-18 | Belum diperbaiki | Perlu diuji |
-| L-12 | Rendah | ID internal tampil di daftar Transaksi Ditahan | S-21 | Belum diperbaiki | Belum |
-| L-13 | Rendah | Tombol ikon tanpa nama di halaman Akses Karyawan | S-09 (sisa) | Sebagian | Belum |
-| L-14 | Rendah | Detail Transaksi tidak menampilkan uang diterima dan kembalian | Temuan baru | Baru | Belum |
-| L-15 | Rendah | Tabel Riwayat Sesi Kasir harus digeser ke samping | Temuan baru | Baru | Belum |
+| L-12 | Rendah | ID internal tampil di daftar Transaksi Ditahan | S-21 | Belum diperbaiki | Perlu diuji |
+| L-13 | Rendah | Tombol ikon tanpa nama di halaman Akses Karyawan | S-09 (sisa) | Sebagian | Perlu diuji |
+| L-14 | Rendah | Detail Transaksi tidak menampilkan uang diterima dan kembalian | Temuan baru | Baru | Perlu diuji |
+| L-15 | Rendah | Tabel Riwayat Sesi Kasir harus digeser ke samping | Temuan baru | Baru | Perlu diuji |
 | L-16 | Rendah | Label "Tanpa stok" untuk produk jasa | T-03 (sisa) | Sebagian | Perlu diuji |
 
 ## 3. Rincian Temuan
@@ -241,7 +241,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 
 #### L-12 — ID internal tampil di daftar Transaksi Ditahan
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Rendah
 - Acuan / status audit: S-21 · Belum diperbaiki
 - Lokasi: Kasir › Ditahan
@@ -249,6 +249,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 - Hasil: Tertulis "Transaksi #113" (ID basis data).
 - Dampak: Nomor tidak bermakna bagi kasir.
 - Rekomendasi: Tampilkan nama pelanggan/catatan atau nomor urut harian, misalnya "Ditahan 1 · 20.34".
+- Implementasi: Daftar Ditahan memakai nomor urut harian dan jam, misalnya "Ditahan 1 · 20.34"; transaksi dari hari lain diberi tanggal (`HeldPanel.jsx`, `heldLabels.mjs`). Tes: `held-labels.test.mjs`, `audit-qa.spec.js`.
 
 ![Gambar 15](audit-qa-lanjutan/gambar-15.png)
 
@@ -256,7 +257,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 
 #### L-13 — Tombol ikon tanpa nama di halaman Akses Karyawan
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Rendah
 - Acuan / status audit: S-09 (sisa) · Sebagian
 - Lokasi: Pengaturan › Karyawan & akses › Akses Karyawan
@@ -264,6 +265,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 - Hasil: Dua tombol ikon per baris tanpa teks/aria-label. Riwayat transaksi sudah beres ("Lihat", "Cetak").
 - Dampak: Tidak jelas fungsinya bagi pembaca layar dan pengguna baru.
 - Rekomendasi: Tambahkan aria-label dan tooltip ("Ubah", "Hapus").
+- Implementasi: Tombol aksi di Akses Karyawan punya nama dan tooltip "Ubah" dan "Hapus" (`Roles/Index.jsx`), di tabel maupun tampilan HP. Tes: `audit-qa.spec.js`.
 
 ![Gambar 16](audit-qa-lanjutan/gambar-16.png)
 
@@ -271,7 +273,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 
 #### L-14 — Detail Transaksi tidak menampilkan uang diterima dan kembalian
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Rendah
 - Acuan / status audit: Temuan baru · Baru
 - Lokasi: Riwayat transaksi › Lihat
@@ -279,6 +281,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 - Hasil: Hanya Subtotal dan Total. Struk sudah memuat Bayar dan Kembalian.
 - Dampak: Saat ada keluhan kembalian, kasir harus membuka struk.
 - Rekomendasi: Samakan isi modal detail dengan struk.
+- Implementasi: Detail transaksi tunai menampilkan Uang diterima dan Kembalian; transaksi bon menampilkan Pelanggan, Sudah dibayar, dan Sisa tagihan seperti di struk (`TransactionDetailModal.jsx`). Tes: `AuditQaLanjutanTest.php`, `audit-qa.spec.js`.
 
 ![Gambar 17](audit-qa-lanjutan/gambar-17.png)
 
@@ -286,7 +289,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 
 #### L-15 — Tabel Riwayat Sesi Kasir harus digeser ke samping
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Rendah
 - Acuan / status audit: Temuan baru · Baru
 - Lokasi: Kasir › Sesi kasir
@@ -294,6 +297,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 - Hasil: Kolom Kas Aktual dan Selisih terpotong; tanggal turun menjadi tiga baris.
 - Dampak: Angka terpenting (selisih) tidak langsung terlihat.
 - Rekomendasi: Ringkas kolom (gabungkan penjualan per metode) atau tampilkan selisih di kolom awal.
+- Implementasi: Tabel sesi kasir diringkas dari 15 menjadi 6 kolom. Selisih dan Kas Aktual ada di awal, penjualan per metode digabung sebagai rincian, dan tanggal tetap satu baris (`Reports/Shifts/Index.jsx`). Tes: `audit-qa.spec.js` pada lebar 1360 px.
 
 ![Gambar 18](audit-qa-lanjutan/gambar-18.png)
 

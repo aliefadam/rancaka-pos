@@ -1,17 +1,13 @@
 import Modal from '@/Components/Modal';
+import { heldLabels } from '@/Pages/Tenant/Pos/heldLabels.mjs';
 
 function formatRupiah(value) {
     return `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
 }
 
-function formatTime(value) {
-    return new Date(value).toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-    });
-}
-
 export default function HeldPanel({ show, onClose, heldTransactions, onResume, onDiscard }) {
+    const labels = heldLabels(heldTransactions);
+
     return (
         <Modal show={show} onClose={onClose} maxWidth="lg">
             <Modal.Header>
@@ -40,10 +36,9 @@ export default function HeldPanel({ show, onClose, heldTransactions, onResume, o
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm font-semibold text-slate-800">
-                                            Transaksi #{held.id}
+                                            {labels.get(held.id)}
                                         </p>
                                         <p className="text-xs text-slate-400">
-                                            {formatTime(held.created_at)} ·{' '}
                                             {held.items.length} item
                                         </p>
                                     </div>
@@ -73,6 +68,8 @@ export default function HeldPanel({ show, onClose, heldTransactions, onResume, o
                                     <button
                                         type="button"
                                         onClick={() => onDiscard(held)}
+                                        aria-label={`Hapus ${labels.get(held.id)}`}
+                                        title="Hapus"
                                         className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                                     >
                                         <i className="fi fi-rr-trash text-xs" />

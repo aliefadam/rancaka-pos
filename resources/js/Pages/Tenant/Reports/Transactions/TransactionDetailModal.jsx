@@ -55,6 +55,8 @@ export default function TransactionDetailModal({
 }) {
     if (!transaction) return null;
 
+    const creditSale = transaction.payment_method === 'credit' ? transaction.credit_sale : null;
+
     return (
         <Modal show={show} onClose={onClose} maxWidth="lg">
             <Modal.Header>
@@ -174,6 +176,36 @@ export default function TransactionDetailModal({
                         <span>Total</span>
                         <span>{formatRupiah(transaction.total)}</span>
                     </div>
+                    {transaction.payment_method === 'cash' && transaction.amount_received !== null && (
+                        <>
+                            <div className="flex items-center justify-between text-slate-500">
+                                <span>Uang diterima</span>
+                                <span>{formatRupiah(transaction.amount_received)}</span>
+                            </div>
+                            <div className="flex items-center justify-between font-semibold text-slate-800">
+                                <span>Kembalian</span>
+                                <span>{formatRupiah(transaction.change_amount)}</span>
+                            </div>
+                        </>
+                    )}
+                    {creditSale && (
+                        <>
+                            {creditSale.customer?.name && (
+                                <div className="flex items-start justify-between gap-4 text-slate-500">
+                                    <span>Pelanggan</span>
+                                    <span className="text-right">{creditSale.customer.name}</span>
+                                </div>
+                            )}
+                            <div className="flex items-center justify-between text-slate-500">
+                                <span>Sudah dibayar</span>
+                                <span>{formatRupiah(creditSale.paid_amount)}</span>
+                            </div>
+                            <div className="flex items-center justify-between font-semibold text-slate-800">
+                                <span>Sisa tagihan</span>
+                                <span>{formatRupiah(Math.max(creditSale.total_amount - creditSale.paid_amount, 0))}</span>
+                            </div>
+                        </>
+                    )}
                 </div>
 
                 {transaction.status === 'voided' && (

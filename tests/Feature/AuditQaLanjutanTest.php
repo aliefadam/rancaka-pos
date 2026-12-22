@@ -288,6 +288,28 @@ class AuditQaLanjutanTest extends TestCase
                 ->where('rawMaterials.2.is_low_stock', false));
     }
 
+    public function test_l14_transaction_detail_data_matches_the_receipt(): void
+    {
+        [$owner, $product] = $this->store();
+        $this->actingAs($owner)->post(route('tenant.pos.checkout'), $this->sale($product, [
+            'payment_method' => PaymentMethod::Credit->value, 'amount_received' => null,
+            'credit_customer_name' => 'Bu Sari', 'credit_initial_payment' => 5000,
+        ]));
+        $this->actingAs($owner)->post(route('tenant.pos.checkout'), $this->sale($product, ['amount_received' => 20000]));
+
+        $this->actingAs($owner)
+            ->get(route('tenant.reports.transactions.index', ['payment_method' => 'cash']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('transactions.data.0.amount_received', 20000)
+                ->where('transactions.data.0.change_amount', 1000));
+        $this->actingAs($owner)
+            ->get(route('tenant.reports.transactions.index', ['payment_method' => 'credit']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('transactions.data.0.credit_sale.customer.name', 'Bu Sari')
+                ->where('transactions.data.0.credit_sale.total_amount', 19000)
+                ->where('transactions.data.0.credit_sale.paid_amount', 5000));
+    }
+
     public function test_l11_stock_history_can_be_filtered_by_type_and_period(): void
     {
         [$owner, $product] = $this->store();

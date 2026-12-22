@@ -142,3 +142,44 @@ test('L-06, L-07, L-11 riwayat stok berlabel jelas dan bisa disaring', async ({ 
     await dialog.getByLabel('Sampai tanggal').fill('01/01/2020');
     await expect(dialog.getByText('Tidak ada mutasi stok yang cocok dengan filter.').first()).toBeVisible();
 });
+
+test('L-12 transaksi ditahan memakai nomor urut, bukan ID', async ({ page }) => {
+    await login(page);
+    await openPos(page);
+    await page.getByRole('button', { name: /^Ditahan/ }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(/^Ditahan 1 · \d{2}\.\d{2}$/)).toBeVisible();
+    await expect(dialog.getByText(/^Ditahan 2 · \d{2}\.\d{2}$/)).toBeVisible();
+    await expect(dialog.getByText(/Transaksi #/)).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: /^Hapus Ditahan 1/ })).toBeVisible();
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/l12.png` });
+});
+
+test('L-13 tombol di Akses Karyawan punya nama', async ({ page }) => {
+    await login(page);
+    await page.goto('/tenant/roles');
+    await expect(page.getByRole('button', { name: 'Ubah akses E2E Lihat Kasir' })).toHaveAttribute('title', 'Ubah');
+    await expect(page.getByRole('button', { name: 'Hapus akses E2E Lihat Kasir' })).toHaveAttribute('title', 'Hapus');
+});
+
+test('L-14 detail transaksi tunai menampilkan uang diterima dan kembalian', async ({ page }) => {
+    await login(page);
+    await page.goto('/tenant/reports/transactions');
+    await page.getByRole('button', { name: /^Lihat transaksi/ }).and(page.locator(':visible')).last().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('Uang diterima')).toBeVisible();
+    await expect(dialog.getByText('Rp 20.000')).toBeVisible();
+    await expect(dialog.getByText('Kembalian')).toBeVisible();
+    await expect(dialog.getByText('Rp 8.000')).toBeVisible();
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/l14.png` });
+});
+
+test('L-15 tabel sesi kasir muat di layar 1360 px tanpa digeser', async ({ page }) => {
+    await page.setViewportSize({ width: 1360, height: 768 });
+    await login(page);
+    await page.goto('/tenant/reports/shifts');
+    await expect(page.getByRole('columnheader', { name: 'Selisih' })).toBeVisible();
+    const overflow = await page.locator('table').evaluate((table) => table.parentElement.scrollWidth - table.parentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/l15.png` });
+});

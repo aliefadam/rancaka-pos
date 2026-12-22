@@ -35,6 +35,23 @@ function formatDifference(value) {
     return `${value > 0 ? '+' : '-'}Rp ${Math.abs(value).toLocaleString('id-ID')}`;
 }
 
+// Rincian kecil di bawah angka utama; baris bernilai nol tidak ditampilkan.
+function AmountList({ rows }) {
+    const visibleRows = rows.filter(([, amount]) => Number(amount) > 0);
+    if (visibleRows.length === 0) return null;
+
+    return (
+        <dl className="mt-1 space-y-0.5 text-xs text-slate-500">
+            {visibleRows.map(([label, amount]) => (
+                <div key={label} className="flex gap-1.5">
+                    <dt className="w-[4.25rem] shrink-0 text-slate-400">{label}</dt>
+                    <dd>{formatRupiah(amount)}</dd>
+                </div>
+            ))}
+        </dl>
+    );
+}
+
 function StatusBadge({ open }) {
     return (
         <span
@@ -170,115 +187,73 @@ export default function Index({ shifts, filters, outletScope }) {
                 </div>
 
                 <div className="scrollbar-thin hidden overflow-x-auto md:block">
-                    <table className="w-full min-w-[1640px] text-left text-sm">
+                    <table className="w-full min-w-[860px] text-left text-sm">
                         <thead>
                             <tr className="border-b border-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                                {outletScope?.can_filter && <th className="px-6 py-3.5 font-semibold">Toko</th>}
-                                <th className="px-6 py-3.5 font-semibold">
-                                    Dibuka Oleh
-                                </th>
-                                <th className="px-6 py-3.5 font-semibold">
-                                    Waktu Buka
-                                </th>
-                                <th className="px-6 py-3.5 font-semibold">
-                                    Waktu Tutup
-                                </th>
-                                <th className="px-6 py-3.5 font-semibold">
-                                    Uang Awal di Laci
-                                </th>
-                                <th className="px-6 py-3.5 font-semibold">
-                                    Penjualan Tunai
-                                </th>
-                                <th className="px-6 py-3.5 font-semibold">
-                                    Penjualan QRIS
-                                </th>
-                                <th className="px-6 py-3.5 font-semibold">Penjualan Online</th>
-                                <th className="px-6 py-3.5 font-semibold">Penjualan Bon</th>
-                                <th className="px-6 py-3.5 font-semibold">Pembayaran Utang</th>
-                                <th className="px-6 py-3.5 font-semibold">
-                                    Kas Seharusnya
-                                </th>
-                                <th className="px-6 py-3.5 font-semibold">
-                                    Kas Aktual
-                                </th>
-                                <th className="px-6 py-3.5 font-semibold">
-                                    Selisih
-                                </th>
-                                <th className="px-6 py-3.5 font-semibold">
-                                    Total Penjualan
-                                </th>
-                                <th className="px-6 py-3.5 font-semibold">
-                                    Transaksi
-                                </th>
-                                <th className="px-6 py-3.5 font-semibold">
-                                    Status
-                                </th>
+                                {outletScope?.can_filter && <th className="px-3 py-3.5 font-semibold">Toko</th>}
+                                <th className="px-3 py-3.5 font-semibold">Kasir</th>
+                                <th className="px-3 py-3.5 font-semibold">Waktu</th>
+                                <th className="px-3 py-3.5 font-semibold">Selisih</th>
+                                <th className="px-3 py-3.5 font-semibold">Kas Aktual</th>
+                                <th className="px-3 py-3.5 font-semibold">Kas Seharusnya</th>
+                                <th className="px-3 py-3.5 font-semibold">Penjualan</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                             {shifts.data.map((shift) => (
                                 <tr
                                     key={shift.id}
-                                    className="transition hover:bg-slate-50/60"
+                                    className="align-top transition hover:bg-slate-50/60"
                                 >
-                                    {outletScope?.can_filter && <td className="px-6 py-4"><span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{shift.tenant?.name ?? '-'}</span></td>}
-                                    <td className="px-6 py-4 font-medium text-slate-800">
-                                        {shift.user?.name ?? '-'}
+                                    {outletScope?.can_filter && <td className="px-3 py-4"><span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{shift.tenant?.name ?? '-'}</span></td>}
+                                    <td className="px-3 py-4">
+                                        <p className="mb-1.5 font-medium text-slate-800">{shift.user?.name ?? '-'}</p>
+                                        <StatusBadge open={shift.closed_at === null} />
                                     </td>
-                                    <td className="px-6 py-4 text-slate-500">
-                                        {formatDateTime(shift.opened_at)}
-                                    </td>
-                                    <td className="px-6 py-4 text-slate-500">
-                                        {formatDateTime(shift.closed_at)}
-                                    </td>
-                                    <td className="px-6 py-4 text-slate-700">
-                                        {formatRupiah(shift.opening_cash)}
-                                    </td>
-                                    <td className="px-6 py-4 text-slate-700">
-                                        {formatRupiah(shift.cash_sales)}
-                                    </td>
-                                    <td className="px-6 py-4 text-slate-700">
-                                        {formatRupiah(shift.qris_sales)}
-                                    </td>
-                                    <td className="px-6 py-4 text-slate-700">{formatRupiah(shift.online_sales)}</td>
-                                    <td className="px-6 py-4 text-slate-700">{formatRupiah(shift.credit_sales)}</td>
-                                    <td className="px-6 py-4 font-medium text-emerald-700">{formatRupiah(shift.debt_payments)}</td>
-                                    <td className="px-6 py-4 font-medium text-slate-800">
-                                        {formatRupiah(
-                                            shift.expected_closing_cash,
-                                        )}
-                                    </td>
-                                    <td className="px-6 py-4 text-slate-700">
-                                        {shift.closing_cash !== null
-                                            ? formatRupiah(shift.closing_cash)
-                                            : '-'}
+                                    <td className="whitespace-nowrap px-3 py-4 text-slate-500">
+                                        <p><span className="inline-block w-12 text-xs text-slate-400">Buka</span>{formatDateTime(shift.opened_at)}</p>
+                                        <p className="mt-1"><span className="inline-block w-12 text-xs text-slate-400">Tutup</span>{formatDateTime(shift.closed_at)}</p>
                                     </td>
                                     <td
-                                        className={`px-6 py-4 font-semibold ${
+                                        className={`whitespace-nowrap px-3 py-4 font-semibold ${
                                             shift.cash_difference === null ||
                                             shift.cash_difference === 0
                                                 ? 'text-slate-500'
                                                 : 'text-amber-600'
                                         }`}
                                     >
-                                        {formatDifference(
-                                            shift.cash_difference,
-                                        )}
+                                        {formatDifference(shift.cash_difference)}
                                         {shift.is_cash_rounding && (
-                                            <span className="ml-2 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">
+                                            <span className="mt-1 block w-fit rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">
                                                 Pembulatan
                                             </span>
                                         )}
                                     </td>
-                                    <td className="px-6 py-4 font-semibold text-slate-900">
-                                        {formatRupiah(shift.total_sales)}
+                                    <td className="whitespace-nowrap px-3 py-4 font-medium text-slate-800">
+                                        {shift.closing_cash !== null ? formatRupiah(shift.closing_cash) : '-'}
                                     </td>
-                                    <td className="px-6 py-4 text-slate-500">
-                                        {shift.transaction_count}
+                                    <td className="whitespace-nowrap px-3 py-4">
+                                        <p className="font-medium text-slate-800">{formatRupiah(shift.expected_closing_cash)}</p>
+                                        <AmountList
+                                            rows={[
+                                                ['Uang awal', shift.opening_cash],
+                                                ['Tunai', shift.cash_sales],
+                                                ['Bayar utang', shift.debt_payments],
+                                            ]}
+                                        />
                                     </td>
-                                    <td className="px-6 py-4">
-                                        <StatusBadge
-                                            open={shift.closed_at === null}
+                                    <td className="whitespace-nowrap px-3 py-4">
+                                        <p className="font-semibold text-slate-900">
+                                            {formatRupiah(shift.total_sales)}
+                                            <span className="ml-1.5 text-xs font-normal text-slate-500">{shift.transaction_count} transaksi</span>
+                                        </p>
+                                        <AmountList
+                                            rows={[
+                                                ['Tunai', shift.cash_sales],
+                                                ['QRIS', shift.qris_sales],
+                                                ['Online', shift.online_sales],
+                                                ['Bon', shift.credit_sales],
+                                            ]}
                                         />
                                     </td>
                                 </tr>
@@ -287,7 +262,7 @@ export default function Index({ shifts, filters, outletScope }) {
                             {shifts.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={15 + (outletScope?.can_filter ? 1 : 0)}
+                                        colSpan={6 + (outletScope?.can_filter ? 1 : 0)}
                                         className="px-6 py-20 text-center"
                                     >
                                         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-50 text-slate-400">
