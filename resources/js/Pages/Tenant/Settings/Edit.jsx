@@ -115,7 +115,6 @@ export default function Edit({ tenant }) {
         post(route('tenant.settings.update'), {
             preserveScroll: true,
             forceFormData: true,
-            onSuccess: () => toast.success('Pengaturan toko berhasil disimpan.'),
             onError: () =>
                 toast.error(
                     'Gagal menyimpan pengaturan. Periksa kembali data yang dimasukkan.',

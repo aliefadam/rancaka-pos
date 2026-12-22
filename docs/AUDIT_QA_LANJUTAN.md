@@ -22,9 +22,9 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 
 | Kode | Tingkat | Temuan | Acuan lama | Status audit | Pengerjaan |
 |---|---|---|---|---|---|
-| L-01 | Tinggi | Pop-up "Transaksi Selesai" tidak menampilkan kembalian | Catatan video (1 Des) | Belum diperbaiki | Belum |
+| L-01 | Tinggi | Pop-up "Transaksi Selesai" tidak menampilkan kembalian | Catatan video (1 Des) | Belum diperbaiki | Perlu diuji |
 | L-02 | Tinggi | Ringkasan Pembayaran di Riwayat Transaksi ikut menghitung transaksi yang dibatalkan | Temuan baru | Baru | Belum |
-| L-03 | Sedang | Notifikasi ganda untuk satu aksi | S-08 | Belum diperbaiki | Belum |
+| L-03 | Sedang | Notifikasi ganda untuk satu aksi | S-08 | Belum diperbaiki | Perlu diuji |
 | L-04 | Sedang | Kolom "Cari menu" tidak tersedia di layar HP | Catatan video (1 Des) | Belum diperbaiki | Belum |
 | L-05 | Sedang | Produk yang tidak melacak stok muncul di pilihan Penyesuaian Stok | T-04 | Belum diperbaiki | Belum |
 | L-06 | Sedang | Pengembalian stok akibat pembatalan dicatat bertipe "penyesuaian" | T-08 | Belum diperbaiki | Belum |
@@ -45,7 +45,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 
 #### L-01 — Pop-up "Transaksi Selesai" tidak menampilkan kembalian
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Tinggi
 - Acuan / status audit: Catatan video (1 Des) · Belum diperbaiki
 - Lokasi: Kasir › Jualan
@@ -53,6 +53,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 - Hasil: Pop-up hanya berisi "Transaksi Selesai!" dan tombol Cetak via Rancaka Print / Buka Struk / Tutup. Kembalian Rp 1.000 hanya terlihat di keranjang sebelum Bayar dan di struk.
 - Dampak: Kasir harus mengingat kembalian sebelum menekan Bayar; rawan salah kembalian saat ramai. Menjadi penghambat Video Tutorial 2.
 - Rekomendasi: Tampilkan Total, Uang diterima, dan Kembalian (huruf besar) di pop-up untuk pembayaran tunai.
+- Implementasi: Pop-up di `Pos/Index.jsx` menampilkan Total, Uang diterima, dan Kembalian (huruf besar) untuk pembayaran tunai. Angkanya dikirim server setelah transaksi tersimpan (`PosController.php`). Tes: `AuditQaLanjutanTest.php`, `audit-qa.spec.js`.
 
 ![Gambar 1](audit-qa-lanjutan/gambar-01.png)
 
@@ -85,7 +86,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 
 #### L-03 — Notifikasi ganda untuk satu aksi
 
-- Status: **Belum**
+- Status: **Perlu diuji**
 - Tingkat: Sedang
 - Acuan / status audit: S-08 · Belum diperbaiki
 - Lokasi: Kasir › Jualan
@@ -93,6 +94,7 @@ Untuk produksi video tutorial, penghambat utamanya tinggal **L-01 (pop-up tanpa 
 - Hasil: Saat bayar muncul dua toast: "Transaksi TRX… berhasil." dan "Pembayaran berhasil.". Saat Tahan muncul "Transaksi ditahan." dua kali, padahal yang tersimpan hanya satu transaksi.
 - Dampak: Membingungkan pengguna (terkesan aksi terjadi dua kali) dan mengganggu rekaman video.
 - Rekomendasi: Satu toast per aksi. Periksa apakah handler sukses terpanggil dua kali (flash message server + toast klien).
+- Implementasi: Penyebabnya pesan server dan pesan dari halaman tampil bersamaan. Kini hanya pesan server yang dipakai saat Bayar dan Tahan, juga saat menyimpan Pengaturan toko, Branding, dan Media yang punya masalah sama. Pesan yang sama dua kali berturut-turut tetap tampil karena `flash.id`. Tes: `AuditQaLanjutanTest.php`, `audit-qa.spec.js`.
 
 ![Gambar 5](audit-qa-lanjutan/gambar-02.png)
 

@@ -389,7 +389,7 @@ export default function AdminLayout({ children }) {
         if (flash?.success) toast.success(flash.success);
         if (flash?.error) toast.error(flash.error);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [flash?.success, flash?.error]);
+    }, [flash?.id]);
 
     useEffect(() => {
         if (route().current("tenant.pos.index")) {

@@ -37,7 +37,6 @@ export default function Index({ folder, breadcrumbs, entries, usedBytes, limitBy
             preserveScroll: true,
             onSuccess: () => {
                 folderForm.reset('name');
-                toast.success('Folder berhasil dibuat.');
             },
             onError: () => toast.error('Folder belum dibuat. Periksa nama folder.'),
         });
@@ -65,7 +64,6 @@ export default function Index({ folder, breadcrumbs, entries, usedBytes, limitBy
             onSuccess: () => {
                 uploadForm.reset('files');
                 if (fileInput.current) fileInput.current.value = '';
-                toast.success('File berhasil diunggah.');
             },
             onError: () => toast.error('Unggahan gagal. Periksa file dan kapasitas tersedia.'),
         });
@@ -79,7 +77,6 @@ export default function Index({ folder, breadcrumbs, entries, usedBytes, limitBy
         setDeleting(true);
         router.delete(route('admin.media.destroy', entry.id), {
             preserveScroll: true,
-            onSuccess: () => toast.success('Item berhasil dihapus.'),
             onError: () => toast.error('Item gagal dihapus.'),
             onFinish: () => setDeleting(false),
         });

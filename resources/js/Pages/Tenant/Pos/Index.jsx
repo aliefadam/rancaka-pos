@@ -601,7 +601,6 @@ export default function Index({
             onSuccess: () => {
                 clearCart();
                 setMobileCartOpen(false);
-                toast.success('Transaksi ditahan.');
             },
             onError: (errors) =>
                 toast.error(
@@ -620,14 +619,8 @@ export default function Index({
         router.post(route('tenant.pos.checkout'), buildPayload(), {
             preserveScroll: true,
             onSuccess: () => {
-                const initialPayment = paymentMethod === 'credit' ? Math.min(Number(creditInitialPayment || 0), total) : null;
                 clearCart();
                 setMobileCartOpen(false);
-                toast.success(
-                    paymentMethod === 'credit' && initialPayment === 0
-                        ? `Bon tercatat. Sisa hutang ${formatRupiah(total)}.`
-                        : 'Pembayaran berhasil.',
-                );
             },
             onError: (errors) =>
                 toast.error(
@@ -817,6 +810,31 @@ export default function Index({
                                             ? 'Struk sedang dikirim ke Rancaka Print secara otomatis.'
                                             : 'Buka struk atau cetak menggunakan Rancaka Print.'}
                                     </p>
+
+                                    {flash?.transaction_summary?.payment_method === 'cash' && (
+                                        <dl className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+                                            <div className="flex items-baseline justify-between gap-4 text-slate-600">
+                                                <dt>Total</dt>
+                                                <dd className="font-semibold tabular-nums text-slate-900">
+                                                    {formatRupiah(flash.transaction_summary.total)}
+                                                </dd>
+                                            </div>
+                                            <div className="mt-1.5 flex items-baseline justify-between gap-4 text-slate-600">
+                                                <dt>Uang diterima</dt>
+                                                <dd className="font-semibold tabular-nums text-slate-900">
+                                                    {formatRupiah(flash.transaction_summary.amount_received)}
+                                                </dd>
+                                            </div>
+                                            <div className="mt-3 border-t border-slate-200 pt-3">
+                                                <dt className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                                                    Kembalian
+                                                </dt>
+                                                <dd className="mt-0.5 break-words text-3xl font-extrabold tabular-nums text-emerald-700">
+                                                    {formatRupiah(flash.transaction_summary.change_amount)}
+                                                </dd>
+                                            </div>
+                                        </dl>
+                                    )}
 
                                     <div className="mt-5 space-y-2.5">
                                         {autoPrintMessage && (

@@ -145,9 +145,20 @@ class PosController extends Controller
 
         $transaction = $this->createSale($request, $data, TransactionStatus::Completed);
 
+        $creditSale = $transaction->creditSale;
+        $remainingCredit = $creditSale ? $creditSale->total_amount - $creditSale->paid_amount : 0;
+
         return redirect()->route('tenant.pos.index')->with([
-            'success' => "Transaksi {$transaction->invoice_number} berhasil.",
+            'success' => $creditSale && (int) $creditSale->paid_amount === 0
+                ? 'Bon tercatat. Sisa hutang Rp '.number_format($remainingCredit, 0, ',', '.').'.'
+                : "Transaksi {$transaction->invoice_number} berhasil.",
             'transaction_id' => $transaction->id,
+            'transaction_summary' => [
+                'payment_method' => $transaction->payment_method->value,
+                'total' => (int) $transaction->total,
+                'amount_received' => $transaction->amount_received,
+                'change_amount' => $transaction->change_amount,
+            ],
             'receipt_url' => route('tenant.transactions.receipt', $transaction),
             'bridge_receipt_url' => URL::temporarySignedRoute(
                 'bridge.receipts.show',

@@ -46,7 +46,6 @@ export default function Edit({ brandingSettings }) {
             preserveScroll: true,
             onSuccess: () => {
                 form.reset();
-                toast.success('Logo aplikasi Rancaka berhasil diperbarui.');
             },
             onError: () =>
                 toast.error('Logo belum tersimpan. Periksa file yang dipilih.'),

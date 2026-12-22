@@ -6,6 +6,7 @@ use App\Models\ApplicationBranding;
 use App\Models\User;
 use App\Notifications\SupplierPayableNotification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -90,9 +91,14 @@ class HandleInertiaRequests extends Middleware
                 'enabled_modules' => $user->tenant->enabled_modules ?? [],
             ] : null,
             'flash' => [
+                // Penanda unik per respons, supaya pesan yang sama dua kali berturut-turut tetap tampil.
+                'id' => fn () => $request->session()->has('success') || $request->session()->has('error')
+                    ? (string) Str::uuid()
+                    : null,
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
                 'transaction_id' => fn () => $request->session()->get('transaction_id'),
+                'transaction_summary' => fn () => $request->session()->get('transaction_summary'),
                 'receipt_url' => fn () => $request->session()->get('receipt_url'),
                 'bridge_receipt_url' => fn () => $request->session()->get('bridge_receipt_url'),
                 'credit_payment_amount' => fn () => $request->session()->get('credit_payment_amount'),
