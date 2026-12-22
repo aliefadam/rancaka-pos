@@ -332,9 +332,13 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 ## 5. Belum Diverifikasi
 
 - Validasi stok bahan baku di sisi server (K-02): batas di layar kasir sudah bekerja, tetapi permintaan langsung ke server tidak diuji.
+  - Hasil cek 22 Des: server menolak permintaan yang melebihi stok bahan baku, tanpa mengubah stok (`StockSynchronizationTest.php`).
 - Apakah harga 999.999.999.999 ditolak server saat semua isian lain valid (L-10).
+  - Hasil cek 22 Des: ditolak dengan pesan "Harga maksimal Rp 99.999.999." (`AuditQaLanjutanTest.php`).
 - Label "Outstanding" di Penjualan bon (catatan 1 Des).
+  - Hasil cek 22 Des: kata itu tidak ada lagi di kode halaman; hanya dipakai sebagai nama status internal.
 - Login sebagai role Kasir/Admin Gudang (belum ada akun karyawan), tampilan HP selain Beranda, dan pencetakan ke printer fisik.
+  - Belum dicek; perlu pengujian manual.
 
 ## 6. Data Uji yang Tertinggal di Akun Test
 
@@ -343,3 +347,7 @@ Data /tenant/products → rawMaterials: Kantong Plastik Belanja is_low_stock=tru
 - TRX20261207-0002: 1× Grooming Kucing (kucing kecil), Tunai Rp 60.000, DIBATALKAN dengan alasan "Tes QA pembatalan". Shampoo Grooming Curah sudah kembali ke 4.700 ml.
 - TRX20261207-0003: 1× Kalung Lonceng Kucing, QRIS Rp 25.000 (berasal dari transaksi ditahan yang dilanjutkan).
 - Tidak ada produk, biaya, atau penyesuaian stok yang tersimpan; form yang diuji dibatalkan tanpa menyimpan.
+
+## 7. Riwayat Perubahan
+
+- 22 Desember 2026: Laporan diubah ke Markdown. L-01 sampai L-16 dikerjakan dan berstatus Perlu diuji.
